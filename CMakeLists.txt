@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.27.8)
+project(MasterSystemEmulator C)
+
+set(CMAKE_C_STANDARD 11)
+
+add_executable(MasterSystemEmulator src/main.c)
