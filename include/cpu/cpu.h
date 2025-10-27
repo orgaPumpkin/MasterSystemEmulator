@@ -1,9 +1,9 @@
-#pragma clang diagnostic push
 #pragma ide diagnostic ignored "bugprone-reserved-identifier"
 #ifndef MASTERSYSTEMEMULATOR_CPU_H
 #define MASTERSYSTEMEMULATOR_CPU_H
 
 #include "../types.h"
+#include "tables.h"
 
 typedef struct cpu_t
 {
@@ -26,5 +26,3 @@ typedef struct cpu_t
 
 
 #endif //MASTERSYSTEMEMULATOR_CPU_H
-
-#pragma clang diagnostic pop

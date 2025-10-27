@@ -7,4 +7,5 @@ add_executable(MasterSystemEmulator src/main.c
         src/cpu/cpu.c
         include/cpu/cpu.h
         src/cpu/tables.c
-        include/cpu/tables.h)
+        include/cpu/tables.h
+        include/types.h)
