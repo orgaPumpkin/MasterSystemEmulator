@@ -3,26 +3,6 @@
 #include "../../include/vdp/vdp_commands.h"
 #include <stdio.h>
 
-// 3E: Memory Enables
-// 3F: Joystick port control
-// 7E: Gun Spot (vertical)
-// 7F: Gun Spot (horizontal)
-// BE: VDP Data port
-// BF: VDP Command(write)/Status port(read)
-// DC: Joystick port
-// DD: Joystick port
-
-struct ports
-{
-    byte memory_enables;
-    byte io_control;
-    byte psg;
-    byte v_counter;
-    byte h_counter;
-    byte vdp_data;
-    byte vdp_status;
-    byte vdp_command;
-};
 
 struct ports ports;
 
@@ -80,19 +60,13 @@ void write_port(byte port, byte value)
             ports.io_control = value;
         }
     } else if (port <= 0x7F) {
-        // counters are read only
-        printf("Warning: write to read only port 0x%02X\n", port);
-        if (port % 2 == 0) {
-            ports.v_counter = value;
-        } else {
-            ports.h_counter = value; // Unused
-        }
+        ports.psg = value;
     } else if (port <= 0xBF) {
         if (port % 2 == 0) {
             ports.vdp_data = value;
         } else {
             ports.vdp_command = value;
-            send_vdp_command(value);
+            send_vdp_command(value);    // notify vdp of command
         }
     } else {
         // io is read only
@@ -100,10 +74,10 @@ void write_port(byte port, byte value)
     }
 }
 
-void write_vdp_status(byte value)
-{
-    ports.vdp_status = value;
-}
+// ports that only the vdp can write to, and are read only to the cpu
+void write_vdp_status(byte value){ ports.vdp_status = value; }
+void write_v_counter(byte value){ ports.v_counter = value; }
+void write_h_counter(byte value){ ports.h_counter = value; }
 
 // Function for debugging purposes only!
 struct ports* get_ports()
