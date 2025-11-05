@@ -1,11 +1,12 @@
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
 
+
 byte* table_r[8];
 word* table_rp[4];
 word* table_rp2[4];
 byte table_cc_mask[8];
-
+alu_handler table_alu[8];
 
 void init_tables(cpu_t* cpu)
 {
@@ -40,17 +41,17 @@ void init_tables(cpu_t* cpu)
     table_cc_mask[5] = 1 << 2;  // Parity/Overflow flag
     table_cc_mask[6] = 1 << 7;  // Not Sign flag (Positive)
     table_cc_mask[7] = 1 << 7;  // Sign flag (Negative)
+
+    // ALU operation handlers
+    table_alu[0] = ADD_A;
+    table_alu[1] = ADC_A;
+    table_alu[2] = SUB;
+    table_alu[3] = SBC_A;
+    table_alu[4] = AND;
+    table_alu[5] = XOR;
+    table_alu[6] = OR;
+    table_alu[7] = CP;
 }
-
-// Getters and Setters function for the tables
-byte* table_r_get(int index) {return table_r[index];}
-void table_r_set(int index, byte value) {*table_r[index] = value;}
-
-word* table_rp_get(int index) {return table_rp[index];}
-void table_rp_set(int index, word value) {*table_rp[index] = value;}
-
-word* table_rp2_get(int index) {return table_rp2[index];}
-void table_rp2_set(int index, word value) {*table_rp2[index] = value;}
 
 bool table_cc_get(cpu_t* cpu, int index)
 {
