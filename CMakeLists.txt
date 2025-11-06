@@ -6,4 +6,11 @@ set(CMAKE_C_STANDARD 11)
 add_executable(MasterSystemEmulator src/main.c
         include/ports/ports.h
         src/ports/ports.c
-        include/vdp/vdp_commands.h)
+        include/vdp/vdp_commands.h
+        src/cpu/cpu.c
+        include/cpu/cpu.h
+        src/cpu/tables.c
+        include/cpu/tables.h
+        include/types.h
+        include/cpu/handlers.h
+        src/cpu/handlers.c)
