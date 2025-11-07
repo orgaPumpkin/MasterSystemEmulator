@@ -8,29 +8,30 @@ word* table_rp2[4];
 byte table_cc_mask[8];
 alu_handler table_alu[8];
 
-void init_tables(cpu_t* cpu)
+
+void init_tables()
 {
     // 8-bit registers (entry 6 is for memory at address HL)
-    table_r[0] = &cpu->B;
-    table_r[1] = &cpu->C;
-    table_r[2] = &cpu->D;
-    table_r[3] = &cpu->E;
-    table_r[4] = &cpu->H;
-    table_r[5] = &cpu->L;
+    table_r[0] = &cpu.B;
+    table_r[1] = &cpu.C;
+    table_r[2] = &cpu.D;
+    table_r[3] = &cpu.E;
+    table_r[4] = &cpu.H;
+    table_r[5] = &cpu.L;
     table_r[6] = NULL;
-    table_r[7] = &cpu->A;
+    table_r[7] = &cpu.A;
 
     // Paired registers containing SP
-    table_rp[0] = &cpu->BC;
-    table_rp[1] = &cpu->DE;
-    table_rp[2] = &cpu->HL;
-    table_rp[3] = &cpu->SP;
+    table_rp[0] = &cpu.BC;
+    table_rp[1] = &cpu.DE;
+    table_rp[2] = &cpu.HL;
+    table_rp[3] = &cpu.SP;
 
     // Paired registers containing AF
-    table_rp2[0] = &cpu->BC;
-    table_rp2[1] = &cpu->DE;
-    table_rp2[2] = &cpu->HL;
-    table_rp2[3] = &cpu->AF;
+    table_rp2[0] = &cpu.BC;
+    table_rp2[1] = &cpu.DE;
+    table_rp2[2] = &cpu.HL;
+    table_rp2[3] = &cpu.AF;
 
 
     table_cc_mask[0] = 1 << 6;  // Not Zero flag
@@ -53,9 +54,9 @@ void init_tables(cpu_t* cpu)
     table_alu[7] = CP;
 }
 
-bool table_cc_get(cpu_t* cpu, int index)
+bool table_cc_get(int index)
 {
     byte cc_mask = table_cc_mask[index];
-    bool set = (cpu->F & cc_mask) != 0;
+    bool set = (cpu.F & cc_mask) != 0;
     return ((index % 2)) == set;    // Odd indexes check for set, even indexes for not set
 }
