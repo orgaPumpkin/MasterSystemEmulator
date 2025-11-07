@@ -31,6 +31,6 @@ void write_vdp_status(byte value);
 void write_v_counter(byte value);
 void write_h_counter(byte value);
 
-struct ports* get_ports()
+struct ports* get_ports();
 
 #endif //MASTERSYSTEMEMULATOR_PORTS_H
