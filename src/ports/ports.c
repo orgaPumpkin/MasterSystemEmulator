@@ -1,6 +1,6 @@
 #include "../../include/ports/ports.h"
-
 #include "../../include/vdp/vdp_commands.h"
+
 #include <stdio.h>
 
 
@@ -18,6 +18,10 @@ byte get_io_b()
 byte read_port(byte port)
 {
     byte res = 0xFF;
+
+    if (ports.memory_enables & (1 << 7))    // io disabled
+        return res;
+
     if (port <= 0x3F) {
         // memory enables and io control are write only
         printf("Warning: read to write only port 0x%02X\n", port);
@@ -53,6 +57,9 @@ byte read_port(byte port)
 
 void write_port(byte port, byte value)
 {
+    if (ports.memory_enables & (1 << 7))    // io disabled
+        return;
+
     if (port <= 0x3F) {
         if (port % 2 == 0) {
             ports.memory_enables = value;
@@ -79,7 +86,7 @@ void write_vdp_status(byte value){ ports.vdp_status = value; }
 void write_v_counter(byte value){ ports.v_counter = value; }
 void write_h_counter(byte value){ ports.h_counter = value; }
 
-// Function for debugging purposes only!
+// Function for debugging/internal purposes only!
 struct ports* get_ports()
 {
     return &ports;

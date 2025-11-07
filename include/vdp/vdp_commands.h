@@ -3,6 +3,6 @@
 
 #include "../types.h"
 
-void send_vdp_command(byte command){};
+void send_vdp_command(byte command){}
 
 #endif //MASTERSYSTEMEMULATOR_VDP_COMMANDS_H
