@@ -1,8 +1,7 @@
 #include "../include/cpu/cpu.h"
-
+#include "../include/cpu/decoders.h"
 int main()
 {
-    cpu_t cpu;
-    init_tables(&cpu);
+    init_tables();
     return 0;
 }

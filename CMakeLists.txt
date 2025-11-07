@@ -10,4 +10,6 @@ add_executable(MasterSystemEmulator src/main.c
         include/cpu/tables.h
         include/types.h
         include/cpu/handlers.h
-        src/cpu/handlers.c)
+        src/cpu/handlers.c
+        src/cpu/decoders.c
+        include/cpu/decoders.h)
