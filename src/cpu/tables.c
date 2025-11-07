@@ -1,5 +1,6 @@
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
+#include "../../include/memory/memory.h"
 
 
 byte* table_r[8];
@@ -18,7 +19,7 @@ void init_tables()
     table_r[3] = &cpu.E;
     table_r[4] = &cpu.H;
     table_r[5] = &cpu.L;
-    table_r[6] = NULL;
+    table_r[6] = get_mem(cpu.HL);  // (HL)
     table_r[7] = &cpu.A;
 
     // Paired registers containing SP

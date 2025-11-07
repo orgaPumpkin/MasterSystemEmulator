@@ -1,9 +1,6 @@
-//
-// Created by Cyber_User on 11/5/2025.
-//
-
 #ifndef MASTERSYSTEMEMULATOR_DECODERS_H
 #define MASTERSYSTEMEMULATOR_DECODERS_H
+
 #include "../types.h"
 
 typedef struct cpu_t cpu_t;
@@ -12,7 +9,7 @@ typedef struct decoded_opcode
     uint8_t x, y, z, p, q;
 }decoded_opcode_t;
 
-decoded_opcode_t decode_opcode(byte opcode);
+decoded_opcode_t split_opcode(byte opcode);
 
 byte x_0_decode(byte opcode);
 

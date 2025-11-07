@@ -1,9 +1,9 @@
-#include <stdio.h>
-#include "../../include/cpu/decoders.h"
+#include"../../include/cpu/decoders.h"
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
+#include "../../include/memory/memory.h"
 
-decoded_opcode_t decode_opcode(byte opcode)
+decoded_opcode_t split_opcode(byte opcode)
 {
     decoded_opcode_t decoded;
     decoded.x = (opcode >> 6) & 0x03;
@@ -17,7 +17,7 @@ decoded_opcode_t decode_opcode(byte opcode)
 
 byte x_0_decode(byte opcode)
 {
-    decoded_opcode_t decoded = decode_opcode(opcode);
+    decoded_opcode_t decoded = split_opcode(opcode);
     cpu.PC += 1;
     switch (decoded.z)
     {
@@ -45,29 +45,42 @@ byte x_0_decode(byte opcode)
 
 byte z_0_decode(decoded_opcode_t decoded)
 {
-
     if (decoded.y >= 4 && decoded.y <= 7)
     {
-        printf("JR %d, d\n", table_cc_get(decoded.y - 4));
+        byte* d = get_mem(cpu.PC);
+        bool cc = table_cc_get(decoded.y - 4);
+        cpu.PC += 1;
+        JR_CC(cc, d);
     }
     else
     {
         switch (decoded.y)
         {
             case 0:
-                printf("NOP\n");
+                NOP();
                 break;
             case 1:
-
-                printf("EX AF, AF'\n");
+            {
+                word *ex_1 = &cpu.AF;
+                word *ex_2 = &cpu._AF;
+                EX_W(ex_1, ex_2);
+            }
                 break;
 
             case 2:
-                printf("DJNZ d\n");
+            {
+                byte *d = get_mem(cpu.PC);
+                cpu.PC += 1;
+                DJNZ(d);
+            }
                 break;
 
             case 3:
-                printf("JR d\n");
+            {
+                byte *d = get_mem(cpu.PC);
+                cpu.PC += 1;
+                JR(d);
+            }
                 break;
 
             default:
@@ -83,9 +96,9 @@ byte z_1_decode(decoded_opcode_t decoded)
     if (decoded.q == 0)
     {
         dst = table_rp[decoded.p];
-
+        src = get_mem_w(cpu.PC);
         cpu.PC += 2;
-        LD_W(dst, 0);
+        LD_W(dst, src);
     }
     else
     {
@@ -100,26 +113,23 @@ byte z_2_decode(decoded_opcode_t decoded)
 {
     if (decoded.p % 2 == 0)
     {
-        // TODO: Replace NULL with get_mem_w(cpu.PC)
-        word* src = decoded.q ? NULL : &cpu.HL;
-        word* dst = decoded.q ? &cpu.HL : NULL;
-        LD_W(dst, src);
+        word* src = decoded.q ? get_mem_w(cpu.PC) : &cpu.HL;
+        word* dst = decoded.q ? &cpu.HL : get_mem_w(cpu.PC);
         cpu.PC += 2;
+        LD_W(dst, src);
     }
     else
     {
         byte *src, *dst;
         if (decoded.p < 3)
         {
-            // TODO: get_mem_w(table_rp[decoded.p])
-            src = decoded.q ? &cpu.A : table_r[decoded.p];
-            dst = decoded.q ? table_r[decoded.p] : &cpu.A;
+            src = decoded.q ? &cpu.A : get_mem(*table_rp[decoded.p]);
+            dst = decoded.q ? get_mem(*table_rp[decoded.p]) : &cpu.A;
         }
         else
         {
-            // TODO: Replace NULL with get_mem_w(cpu.PC)
-            src = decoded.q ? &cpu.A : NULL;
-            dst = decoded.q ? NULL : &cpu.A;
+            src = decoded.q ? &cpu.A : get_mem(cpu.PC);
+            dst = decoded.q ? get_mem(cpu.PC) : &cpu.A;
             cpu.PC += 2;
         }
         LD_B(dst, src);
@@ -150,10 +160,9 @@ byte z_5_decode(decoded_opcode_t decoded)
 byte z_6_decode(decoded_opcode_t decoded)
 {
     byte* r = table_r[decoded.y];
-    byte* const n = NULL;
-    LD_B(r, n);
-
+    byte* const n = get_mem(cpu.PC);
     cpu.PC += 1;
+    LD_B(r, n);
     return 0;
 }
 
