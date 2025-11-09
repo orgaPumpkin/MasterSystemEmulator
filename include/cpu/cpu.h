@@ -19,8 +19,12 @@ typedef struct cpu_t
     union{struct{byte _L, _H;}; word _HL;};
     union{struct{byte _F, _A;}; word _AF;};
 
+    // Lower and Higher bytes of the index registers and their 16-bit combinations
+    union {struct {byte IXL, IXH;}; word IX;};
+    union {struct {byte IYL, IYH;}; word IY;};
+
     // 16-bit registers
-    word SP, PC, IX, IY;
+    word SP, PC;
 } cpu_t;
 
 extern cpu_t cpu;
