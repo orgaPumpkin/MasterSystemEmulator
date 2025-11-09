@@ -1,6 +1,7 @@
 #include "../../include/ports/ports.h"
 #include "../../include/vdp/vdp_commands.h"
-
+#include "../../include/cpu/cpu.h"
+#include "../../include/memory/memory.h"
 #include <stdio.h>
 
 
@@ -17,7 +18,7 @@ byte get_io_b()
 
 byte read_port(byte port)
 {
-    byte res = 0xFF;
+    byte res = *get_mem_read(cpu.PC - 1);
 
     if (ports.memory_enables & (1 << 7))    // io disabled
         return res;

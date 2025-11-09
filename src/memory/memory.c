@@ -3,7 +3,7 @@
 #pragma ide diagnostic ignored "misc-no-recursion"
 #include "../../include/memory/memory.h"
 #include "../../include/ports/ports.h"
-
+#include "../../include/cpu/cpu.h"
 #include <stdio.h>
 
 #define CART_MASK (1 << 6)
@@ -15,40 +15,39 @@ struct memory mem;
 
 byte* const get_mem(word addr)
 {
-    byte* result = mem.rom;  // TODO: return last byte of opcode that read memory
     const byte mem_enables = get_ports()->memory_enables;
 
     if (addr < 0x2000) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM (has precedence over internal)
-            result = mem.cartridge + addr;
+            return mem.cartridge + addr;
         } else if (!(mem_enables & CARD_MASK)) {    // card ROM
-            result = mem.card + addr;
+            return mem.card + addr;
         } else if (!(mem_enables & BIOS_MASK)) {     // internal ROM
-            result = mem.rom + addr;
+            return mem.rom + addr;
         } else if (addr < 0x400){
-            result = mem.ram + addr;    // make sure first 1k is always available
+            return mem.ram + addr;    // make sure first 1k is always available
         }
 
     } else if (addr < 0x8000) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            result = mem.cartridge + addr;
+            return mem.cartridge + addr;
         } else if (!(mem_enables & CARD_MASK)) {    // card ROM
-            result = mem.card + addr;
+            return mem.card + addr;
         }
 
     } else if (addr < 0xC000) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            result = mem.banks[mem.bank_select-2] + (addr - 0x8000);
+            return mem.banks[mem.bank_select-2] + (addr - 0x8000);
         }
 
     } else {
         if (!(mem_enables & RAM_MASK)) {  // RAM
             if (addr > 0xE000) addr -= 0x2000; // mirror last 8K
-            result = mem.ram + (addr - 0xC000);
+            return mem.ram + (addr - 0xC000);
         }
     }
 
-    return result;
+    return get_mem(cpu.PC - 1);
 }
 
 const byte* const get_mem_read(word addr)

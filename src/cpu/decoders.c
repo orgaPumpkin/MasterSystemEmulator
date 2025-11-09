@@ -15,39 +15,39 @@ decoded_opcode_t split_opcode(byte opcode)
 }
 
 
-byte x_0_decode(byte opcode)
+byte x0_decode(byte opcode)
 {
     decoded_opcode_t decoded = split_opcode(opcode);
     cpu.PC += 1;
     switch (decoded.z)
     {
         case 0:
-            return z_0_decode(decoded);
+            return x0_z0_decode(decoded);
         case 1:
-            return z_1_decode(decoded);
+            return x0_z1_decode(decoded);
         case 2:
-            return z_2_decode(decoded);
+            return x0_z2_decode(decoded);
         case 3:
-            return z_3_decode(decoded);
+            return x0_z3_decode(decoded);
         case 4:
-            return z_4_decode(decoded);
+            return x0_z4_decode(decoded);
         case 5:
-            return z_5_decode(decoded);
+            return x0_z5_decode(decoded);
         case 6:
-            return z_6_decode(decoded);
+            return x0_z6_decode(decoded);
         case 7:
-            return z_7_decode(decoded);
+            return x0_z7_decode(decoded);
         default:
             break;
     }
     return 0;
 }
 
-byte z_0_decode(decoded_opcode_t decoded)
+byte x0_z0_decode(decoded_opcode_t decoded)
 {
     if (decoded.y >= 4 && decoded.y <= 7)
     {
-        byte* d = get_mem(cpu.PC);
+        const byte* d = get_mem_read(cpu.PC);
         bool cc = table_cc_get(decoded.y - 4);
         cpu.PC += 1;
         JR_CC(cc, d);
@@ -69,7 +69,7 @@ byte z_0_decode(decoded_opcode_t decoded)
 
             case 2:
             {
-                byte *d = get_mem(cpu.PC);
+                const byte* d = get_mem_read(cpu.PC);
                 cpu.PC += 1;
                 DJNZ(d);
             }
@@ -77,7 +77,7 @@ byte z_0_decode(decoded_opcode_t decoded)
 
             case 3:
             {
-                byte *d = get_mem(cpu.PC);
+                const byte* d = get_mem_read(cpu.PC);
                 cpu.PC += 1;
                 JR(d);
             }
@@ -90,13 +90,14 @@ byte z_0_decode(decoded_opcode_t decoded)
     return 0;
 }
 
-byte z_1_decode(decoded_opcode_t decoded)
+byte x0_z1_decode(decoded_opcode_t decoded)
 {
-    word *src, *dst;
+    word *src;
+    const word* dst;
     if (decoded.q == 0)
     {
         dst = table_rp[decoded.p];
-        src = get_mem_w(cpu.PC);
+        src = get_mem_read_w(cpu.PC);
         cpu.PC += 2;
         LD_W(dst, src);
     }
@@ -109,12 +110,13 @@ byte z_1_decode(decoded_opcode_t decoded)
     return 0;
 }
 
-byte z_2_decode(decoded_opcode_t decoded)
+byte x0_z2_decode(decoded_opcode_t decoded)
 {
     if (decoded.p % 2 == 0)
     {
-        word* src = decoded.q ? get_mem_w(cpu.PC) : &cpu.HL;
-        word* dst = decoded.q ? &cpu.HL : get_mem_w(cpu.PC);
+        const word nn = *get_mem_read_w(cpu.PC);
+        word* src = decoded.q ? get_mem_read_w(nn) : &cpu.HL;
+        word* dst = decoded.q ? &cpu.HL : get_mem_write_w(nn);
         cpu.PC += 2;
         LD_W(dst, src);
     }
@@ -123,13 +125,14 @@ byte z_2_decode(decoded_opcode_t decoded)
         byte *src, *dst;
         if (decoded.p < 3)
         {
-            src = decoded.q ? &cpu.A : get_mem(*table_rp[decoded.p]);
-            dst = decoded.q ? get_mem(*table_rp[decoded.p]) : &cpu.A;
+            src = decoded.q ? &cpu.A : get_mem_read_w(*table_rp[decoded.p]);
+            dst = decoded.q ? get_mem_write_w(*table_rp[decoded.p]) : &cpu.A;
         }
         else
         {
-            src = decoded.q ? &cpu.A : get_mem(cpu.PC);
-            dst = decoded.q ? get_mem(cpu.PC) : &cpu.A;
+            const word nn = *get_mem_read_w(cpu.PC);
+            src = decoded.q ? &cpu.A : get_mem_read(nn);
+            dst = decoded.q ? get_mem_write(nn) : &cpu.A;
             cpu.PC += 2;
         }
         LD_B(dst, src);
@@ -137,36 +140,36 @@ byte z_2_decode(decoded_opcode_t decoded)
     return 0;
 }
 
-byte z_3_decode(decoded_opcode_t decoded)
+byte x0_z3_decode(decoded_opcode_t decoded)
 {
     word* rp = table_rp2[decoded.p];
     return decoded.q ? INC_W(rp) : DEC_W(rp);
 }
 
-byte z_4_decode(decoded_opcode_t decoded)
+byte x0_z4_decode(decoded_opcode_t decoded)
 {
     byte* r = table_r[decoded.y];
     INC_B(r);
     return 0;
 }
 
-byte z_5_decode(decoded_opcode_t decoded)
+byte x0_z5_decode(decoded_opcode_t decoded)
 {
     byte* r = table_r[decoded.y];
     DEC_B(r);
     return 0;
 }
 
-byte z_6_decode(decoded_opcode_t decoded)
+byte x0_z6_decode(decoded_opcode_t decoded)
 {
     byte* r = table_r[decoded.y];
-    byte* const n = get_mem(cpu.PC);
+    const byte* n = get_mem_read(cpu.PC);
     cpu.PC += 1;
     LD_B(r, n);
     return 0;
 }
 
-byte z_7_decode(decoded_opcode_t decoded)
+byte x0_z7_decode(decoded_opcode_t decoded)
 {
     switch (decoded.y)
     {

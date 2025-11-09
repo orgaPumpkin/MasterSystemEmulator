@@ -11,22 +11,22 @@ typedef struct decoded_opcode
 
 decoded_opcode_t split_opcode(byte opcode);
 
-byte x_0_decode(byte opcode);
+byte x0_decode(byte opcode);
 
-byte z_0_decode(decoded_opcode_t decoded);
+byte x0_z0_decode(decoded_opcode_t decoded);
 
-byte z_1_decode(decoded_opcode_t decoded);
+byte x0_z1_decode(decoded_opcode_t decoded);
 
-byte z_2_decode(decoded_opcode_t decoded);
+byte x0_z2_decode(decoded_opcode_t decoded);
 
-byte z_3_decode(decoded_opcode_t decoded);
+byte x0_z3_decode(decoded_opcode_t decoded);
 
-byte z_4_decode(decoded_opcode_t decoded);
+byte x0_z4_decode(decoded_opcode_t decoded);
 
-byte z_5_decode(decoded_opcode_t decoded);
+byte x0_z5_decode(decoded_opcode_t decoded);
 
-byte z_6_decode(decoded_opcode_t decoded);
+byte x0_z6_decode(decoded_opcode_t decoded);
 
-byte z_7_decode(decoded_opcode_t decoded);
+byte x0_z7_decode(decoded_opcode_t decoded);
 
 #endif //MASTERSYSTEMEMULATOR_DECODERS_H
