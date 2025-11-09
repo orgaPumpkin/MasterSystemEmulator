@@ -12,7 +12,7 @@ extern word* table_rp2[4];
 extern alu_handler table_alu[8];
 
 
-void init_tables(cpu_t* cpu);
-bool table_cc_get(cpu_t* cpu, int index);
+void init_tables();
+bool table_cc_get(int index);
 
 #endif //MASTERSYSTEMEMULATOR_TABLES_H

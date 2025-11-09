@@ -23,6 +23,8 @@ typedef struct cpu_t
     word SP, PC, IX, IY;
 } cpu_t;
 
+extern cpu_t cpu;
+
 
 
 #endif //MASTERSYSTEMEMULATOR_CPU_H

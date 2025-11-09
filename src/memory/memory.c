@@ -1,3 +1,6 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "readability-const-return-type"
+#pragma ide diagnostic ignored "misc-no-recursion"
 #include "../../include/memory/memory.h"
 #include "../../include/ports/ports.h"
 
@@ -120,3 +123,5 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
 
 }
 
+
+#pragma clang diagnostic pop

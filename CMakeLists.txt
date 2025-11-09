@@ -15,4 +15,6 @@ add_executable(MasterSystemEmulator src/main.c
         include/cpu/handlers.h
         src/cpu/handlers.c
         include/memory/memory.h
-        src/memory/memory.c)
+        src/memory/memory.c
+        src/cpu/decoders.c
+        include/cpu/decoders.h)
