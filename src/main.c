@@ -6,7 +6,7 @@
 
 int main()
 {
-    init_mem("../roms/bios.sms", "../roms/card.sms", "../roms/cartridge.sms");
+    init_mem("roms/bios.sms", "roms/card.sms", "roms/cartridge.sms");
     get_ports()->memory_enables = 0b11100011;
     return 0;
 }

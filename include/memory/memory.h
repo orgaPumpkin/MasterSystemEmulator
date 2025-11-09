@@ -9,10 +9,14 @@ struct memory {
     byte card[0x8000];      // 32K card
     byte cartridge[0x8000]; // 32K cartridge
     byte banks[6][0x4000];  // 6 banks of 16K ROM from cartridge
+    byte bank_select;
+    bool changedDFFF;
 }__attribute__((packed));
 
-byte* const get_mem(word addr);
-word* const get_mem_w(word addr);
+const byte* const get_mem_read(word addr);
+const word* const get_mem_read_w(word addr);
+byte* const get_mem_write(word addr);
+word* const get_mem_write_w(word addr);
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path);
 

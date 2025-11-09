@@ -35,7 +35,7 @@ byte* const get_mem(word addr)
 
     } else if (addr < 0xC000) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            result = mem.banks[*get_mem(0xFFFF)-2] + (addr - 0x8000);
+            result = mem.banks[mem.bank_select-2] + (addr - 0x8000);
         }
 
     } else {
@@ -48,12 +48,42 @@ byte* const get_mem(word addr)
     return result;
 }
 
-word* const get_mem_w(word addr)
+const byte* const get_mem_read(word addr)
+{
+    if ((addr == 0xFFFF || addr == 0xDFFF) && !mem.changedDFFF) {
+        return &mem.bank_select;
+    }
+    return get_mem(addr);
+}
+
+const word* const get_mem_read_w(word addr)
 {
     if (addr == 0x7FFF || addr == 0xBFFF)
         printf("Warning: unaligned word read at address 0x%04X\n", addr);
-    return (word*)get_mem(addr);
+    return (word* const)get_mem_read(addr);
 }
+
+byte* const get_mem_write(word addr)
+{
+    if (addr < 0xC000) {
+        printf("Warning: write to ROM at address 0x%04X\n", addr);
+        return NULL;
+    }
+
+    if (addr == 0xFFFF) {
+        mem.changedDFFF = false;
+        return &mem.bank_select;
+    }
+    if (addr == 0xDFFF) mem.changedDFFF = true;
+    return get_mem(addr);
+}
+
+
+word* const get_mem_write_w(word addr)
+{
+    return (word* const)get_mem_write(addr);
+}
+
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path)
 {
