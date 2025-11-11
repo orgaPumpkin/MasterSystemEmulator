@@ -19,7 +19,7 @@ void init_tables()
     table_r[3] = &cpu.E;
     table_r[4] = &cpu.H;
     table_r[5] = &cpu.L;
-    table_r[6] = get_mem(cpu.HL);  // (HL)
+    table_r[6] = get_mem(cpu.HL);  // (HL) Note: how does this update?
     table_r[7] = &cpu.A;
 
     // Paired registers containing SP

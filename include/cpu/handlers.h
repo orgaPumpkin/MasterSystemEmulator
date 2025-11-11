@@ -39,6 +39,8 @@ byte CPL();
 byte SCF();
 byte CCF();
 
+byte HALT();
+
 
 // DEBUG
 void trace_instruction(const char* format, ...);
