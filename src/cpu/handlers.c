@@ -139,6 +139,11 @@ byte CCF()
     return 0;
 }
 
+byte HALT()
+{
+    trace_instruction("HALT\n");
+    return 0;
+}
 
 
 void trace_instruction(const char* format, ...)

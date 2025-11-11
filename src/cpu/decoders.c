@@ -14,10 +14,28 @@ decoded_opcode_t split_opcode(byte opcode)
     return decoded;
 }
 
-
-byte x0_decode(byte opcode)
+byte decode(byte opcode)
 {
-    decoded_opcode_t decoded = split_opcode(opcode);
+    decoded_opcode_t split = split_opcode(opcode);
+    switch (split.x)
+    {
+        case 0:
+            return x0_decode(split);
+        case 1:
+            return x1_decode(split);
+        case 2:
+            return x2_decode(split);
+        case 3:
+            return x3_decode(split);
+        default:
+            break;
+    }
+    return 0;
+}
+
+// x = 0
+byte x0_decode(decoded_opcode_t decoded)
+{
     cpu.PC += 1;
     switch (decoded.z)
     {
@@ -47,10 +65,7 @@ byte x0_z0_decode(decoded_opcode_t decoded)
 {
     if (decoded.y >= 4 && decoded.y <= 7)
     {
-        const byte* d = get_mem_read(cpu.PC);
-        bool cc = table_cc_get(decoded.y - 4);
-        cpu.PC += 1;
-        JR_CC(cc, d);
+        return x0_z0_y4to7_decode(decoded);
     }
     else
     {
@@ -87,7 +102,14 @@ byte x0_z0_decode(decoded_opcode_t decoded)
                 break;
         }
     }
-    return 0;
+}
+
+byte x0_z0_y4to7_decode(decoded_opcode_t decoded)
+{
+    const byte* d = get_mem_read(cpu.PC);
+    bool cc = table_cc_get(decoded.y - 4);
+    cpu.PC += 1;
+    return JR_CC(cc, d);
 }
 
 byte x0_z1_decode(decoded_opcode_t decoded)
@@ -200,5 +222,35 @@ byte x0_z7_decode(decoded_opcode_t decoded)
         default:
             break;
     }
+    return 0;
+}
+
+// x = 1
+byte x1_decode(decoded_opcode_t decoded)
+{
+    if (decoded.z == 6 && decoded.y == 6)
+    {
+        return HALT();
+    }
+
+    return x1_ld_decode(decoded);
+}
+
+byte x1_ld_decode(decoded_opcode_t decoded)
+{
+    // lD r[y], r[z]
+    return LD_B(table_r[decoded.y], table_r[decoded.z]);
+}
+
+// x = 2
+byte x2_decode(decoded_opcode_t decoded)
+{
+    return table_alu[decoded.y](table_r[decoded.z]);
+}
+
+// x = 3
+byte x3_decode(decoded_opcode_t decoded)
+{
+    // to be implemented
     return 0;
 }
