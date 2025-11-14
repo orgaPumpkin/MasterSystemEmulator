@@ -3,14 +3,16 @@
 
 #include "../../include/types.h"
 
+#define PAGE_SIZE 0x4000
+
 struct memory {
-    byte rom[0x2000];       // 8K OS ROM
-    byte ram[0x2000];       // 8K RAM
-    byte card[0x8000];      // 32K card
-    byte cartridge[0x8000]; // 32K cartridge
-    byte banks[6][0x4000];  // 6 banks of 16K ROM from cartridge
-    byte bank_select;
-    bool changedDFFF;
+    byte rom[PAGE_SIZE/2];      // 8K OS ROM
+    byte ram[PAGE_SIZE/2];      // 8K RAM
+    byte card[PAGE_SIZE*2];     // 32K card
+    byte cartridge[PAGE_SIZE*2];// 32K cartridge
+    byte banks[6][PAGE_SIZE];   // 6 banks of 16K ROM from cartridge
+    byte bank_select;           // banks select register, starts from 2 up to 8 (when select = 2 - the bank is bank 0)
+    bool ram_copy_changed;      // is the copy of the banks select that's in ram different from the banks select register
 }__attribute__((packed));
 
 const byte* const get_mem_read(word addr);

@@ -8,7 +8,8 @@ word* table_rp[4];
 word* table_rp2[4];
 byte table_cc_mask[8];
 alu_handler table_alu[8];
-
+rot_handler table_rot[8];
+bli_handler table_bli[4][4];
 
 void init_tables()
 {
@@ -19,8 +20,9 @@ void init_tables()
     table_r[3] = &cpu.E;
     table_r[4] = &cpu.H;
     table_r[5] = &cpu.L;
-    table_r[6] = get_mem(cpu.HL);  // (HL) Note: how does this update?
+    table_r[6] = NULL;  // Entry 6 is reserved for (HL) memory access
     table_r[7] = &cpu.A;
+
 
     // Paired registers containing SP
     table_rp[0] = &cpu.BC;
@@ -53,7 +55,39 @@ void init_tables()
     table_alu[5] = XOR;
     table_alu[6] = OR;
     table_alu[7] = CP;
+
+
+    // ROT operation handlers
+    table_rot[0] = RLC;
+    table_rot[1] = RRC;
+    table_rot[2] = RL;
+    table_rot[3] = RR;
+    table_rot[4] = SLA;
+    table_rot[5] = SRA;
+    table_rot[6] = SLL;
+    table_rot[7] = SRL;
+
+    // BLI operation handlers
+    table_bli[0][0] = LDI;
+    table_bli[0][1] = CPI;
+    table_bli[0][2] = INI;
+    table_bli[0][3] = OUTI;
+    table_bli[1][0] = LDD;
+    table_bli[1][1] = CPD;
+    table_bli[1][2] = IND;
+    table_bli[1][3] = OUTD;
+    table_bli[2][0] = LDIR;
+    table_bli[2][1] = CPIR;
+    table_bli[2][2] = INIR;
+    table_bli[2][3] = OTIR;
+    table_bli[3][0] = LDDR;
+    table_bli[3][1] = CPDR;
+    table_bli[3][2] = INDR;
+    table_bli[3][3] = OTDR;
 }
+
+
+
 
 bool table_cc_get(int index)
 {
