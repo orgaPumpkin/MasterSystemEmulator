@@ -362,7 +362,6 @@ byte x3_z5_q1_decode(decoded_opcode_t* decoded)
             cpu.PC += 2;
             return CALL(nn);
         }
-        // TODO: implement prefixed opcodes
         case 1: return _D_prefix(true);
         case 2: return ED_prefix();
         case 3: return _D_prefix(false);
@@ -388,12 +387,12 @@ byte CB_prefix()
     // Handle CB prefixed opcodes
     decoded_opcode_t CB_decoded = split_opcode(*get_mem_read(cpu.PC));
     cpu.PC++;
-    printf("table mode: %s  d: %d  z: %d\n", table_state == DEFAULT ? "DEFAULT" : (table_state == IX_D ? "IX+D" : "IY+D"), d, CB_decoded.z);
+    // Get the register or memory location to operate on (depending on table_state)
     byte* reg = table_state == DEFAULT ? (byte*) TABLE_R(CB_decoded.z) : table_r_indirect();
     byte* copy_reg_res = (byte*) TABLE_R(CB_decoded.z);
     switch (CB_decoded.x)
     {
-        // ROT operations or BIT/RES/SET operations
+        // ROT operations or BIT/RES/SET operations (if table_state set to either IX_D or IY_D, use LD versions)
         case 0: return table_state == DEFAULT ? table_rot[CB_decoded.y]((byte*) reg) : ld_table_rot[CB_decoded.y](reg, copy_reg_res);
         case 1: return BIT(CB_decoded.y, reg);
         case 2: return table_state == DEFAULT ? RES(CB_decoded.y, reg) : RES_LD(CB_decoded.y, reg, copy_reg_res);
@@ -477,10 +476,10 @@ byte ED_z7(decoded_opcode_t* ED_decoded)
 
 bool uses_mem_hl(byte opcode)
 {
+    // Return true if the opcode uses (HL) memory access
     decoded_opcode_t decoded = split_opcode(opcode);
-
-    return opcode != 0x76 && (
-            ((decoded.x == 1 || decoded.x == 2) && decoded.z == 6) ||
+    return opcode != 0x76 &&
+            (((decoded.x == 1 || decoded.x == 2) && decoded.z == 6) ||
             (decoded.x == 1 && decoded.y == 6) ||
             (opcode >= 0x34 && opcode <= 0x36));
 }
@@ -490,20 +489,25 @@ byte _D_prefix(bool is_ix)
     byte opcode = *get_mem_read(cpu.PC);
     cpu.PC++;
     byte cycles = 0;
+    // Handle DD, ED or FD prefixed opcodes (NONI)
     if (opcode == 0xDD || opcode == 0xED || opcode == 0xFD) return NONI();
+    // if the opcode uses (HL), or is CB, read the displacement byte
     if (uses_mem_hl(opcode) || opcode == 0xCB)
     {
         d = *get_mem_read(cpu.PC);
         cpu.PC++;
+        // change the table state to IX_D or IY_D
         table_state = is_ix ? IX_D : IY_D;
+        // decode the opcode
         cycles = decode(opcode);
         table_state = DEFAULT;
     }
     else
     {
+        // remap HL to IX or IY
         remap_tables_hl(is_ix);
-        cycles = decode(opcode);
-        restore_tables();
+        cycles = decode(opcode); // decode the opcode
+        restore_tables(); // restore HL mapping
     }
     return cycles;
 }
