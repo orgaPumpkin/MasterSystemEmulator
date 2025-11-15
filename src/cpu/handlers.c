@@ -87,6 +87,54 @@ byte SRL(byte* reg)
     return 0;
 }
 
+
+
+byte RLC_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RLC_LD %02X\n", *reg);
+    return 0;
+}
+byte RRC_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RRC_LD %02X\n", *reg);
+    return 0;
+}
+byte RL_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RL_LD %02X\n", *reg);
+    return 0;
+}
+byte RR_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RR_LD %02X\n", *reg);
+    return 0;
+}
+byte SLA_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SLA_LD %02X\n", *reg);
+    return 0;
+}
+byte SRA_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SRA_LD %02X\n", *reg);
+    return 0;
+}
+byte SLL_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SLL_LD %02X\n", *reg);
+    return 0;
+}
+byte SRL_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SRL_LD %02X\n", *reg);
+    return 0;
+}
+
+
+
+
+
+
 byte LDI()
 {
     trace_instruction("LDI\n");
@@ -424,6 +472,17 @@ byte RES(const byte bit, const byte* reg)
 byte SET(const byte bit, const byte* reg)
 {
     trace_instruction("SET %d, %02X\n", bit, *reg);
+    return 0;
+}
+
+byte RES_LD(const byte bit, const byte* reg, byte* copy_reg)
+{
+    trace_instruction("RES_LD %d, %02X\n", bit, *reg);
+    return 0;
+}
+byte SET_LD(const byte bit, const byte* reg, byte* copy_reg)
+{
+    trace_instruction("SET_LD %d, %02X\n", bit, *reg);
     return 0;
 }
 

@@ -25,6 +25,16 @@ byte SRA(byte* reg);
 byte SLL(byte* reg);
 byte SRL(byte* reg);
 
+// LD ROT handlers
+byte RLC_LD(byte* reg, byte* copy_reg);
+byte RRC_LD(byte* reg, byte* copy_reg);
+byte RL_LD(byte* reg, byte* copy_reg);
+byte RR_LD(byte* reg, byte* copy_reg);
+byte SLA_LD(byte* reg, byte* copy_reg);
+byte SRA_LD(byte* reg, byte* copy_reg);
+byte SLL_LD(byte* reg, byte* copy_reg);
+byte SRL_LD(byte* reg, byte* copy_reg);
+
 // BLI Table handlers
 byte LDI();
 byte CPI();
@@ -96,6 +106,8 @@ byte EI();
 byte BIT(const byte bit, const byte* reg);
 byte RES(const byte bit, const byte* reg);
 byte SET(const byte bit, const byte* reg);
+byte RES_LD(const byte bit, const byte* reg, byte* copy_reg);
+byte SET_LD(const byte bit, const byte* reg, byte* copy_reg);
 
 // ED prefixed
 byte SBC(word* dst, const word* src);

@@ -1,5 +1,4 @@
 #include "../include/cpu/cpu.h"
-#include "../include/memory/memory.h"
 #include "../include/ports/ports.h"
 
 int main()

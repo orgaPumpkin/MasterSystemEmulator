@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include"../../include/cpu/decoders.h"
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
@@ -37,7 +38,6 @@ byte decode(byte opcode)
 // x = 0
 byte x0_decode(decoded_opcode_t* decoded)
 {
-    cpu.PC += 1;
     switch (decoded->z)
     {
         case 0:
@@ -128,7 +128,7 @@ byte x0_z1_q0_decode(decoded_opcode_t* decoded)
 byte x0_z1_q1_decode(decoded_opcode_t* decoded)
 {
     // Add register pair rp[p] to HL
-    word* dst  = &cpu.HL;
+    word* dst  = table_rp[2]; // HL, also could be IX or IY if remapped
     const word* src = table_rp[decoded->p];
     return ADD_W(dst, src);
 }
@@ -145,8 +145,8 @@ byte x0_z2_p_even_decode(decoded_opcode_t* decoded)
 {
     // Load/store word between HL and memory address at nn
     const word nn = *get_mem_read_w(cpu.PC);
-    const word* src = decoded->q ? get_mem_read_w(nn) : &cpu.HL;
-    word* dst = decoded->q ? &cpu.HL : get_mem_write_w(nn);
+    const word* src = decoded->q ? get_mem_read_w(nn) : table_rp[2]; // HL, also could be IX or IY if remapped
+    word* dst = decoded->q ? table_rp[2] : get_mem_write_w(nn); // HL, also could be IX or IY if remapped
     cpu.PC += 2;
     return LD_W(dst, src);
 }
@@ -228,7 +228,6 @@ byte x0_z7_decode(decoded_opcode_t* decoded)
 // x = 1
 byte x1_decode(decoded_opcode_t* decoded)
 {
-    cpu.PC += 1;
     if (decoded->z == 6 && decoded->y == 6) return HALT();
     return LD_B((byte*) TABLE_R(decoded->y), TABLE_R(decoded->z)); // lD r[y], r[z]
 }
@@ -237,7 +236,6 @@ byte x1_decode(decoded_opcode_t* decoded)
 // x = 2
 byte x2_decode(decoded_opcode_t* decoded)
 {
-    cpu.PC += 1;
     // ALU operations between A and r[z]
     return table_alu[decoded->y]((byte*) TABLE_R(decoded->z));
 }
@@ -245,7 +243,6 @@ byte x2_decode(decoded_opcode_t* decoded)
 // x = 3
 byte x3_decode(decoded_opcode_t* decoded)
 {
-    cpu.PC += 1;
     switch (decoded->z)
     {
         case 0: RET_CC(table_cc_get(decoded->y));
@@ -276,8 +273,8 @@ byte x3_z1_q1_decode(decoded_opcode_t* decoded)
         // q = 1, p = 0 to 3
         case 0: return RET();
         case 1: return EXX();
-        case 2: return JP(&cpu.HL);
-        case 3: return LD_W(&cpu.SP, &cpu.HL);
+        case 2: return JP(table_rp[2]); // HL, also could be IX or IY if remapped
+        case 3: return LD_W(&cpu.SP, table_rp[2]); // HL, also could be IX or IY if remapped
         default:
             break;
     }
@@ -303,8 +300,8 @@ byte x3_z3_decode(decoded_opcode_t* decoded)
         case 1: return CB_prefix(); // CB Prefixed
         case 2: return x3_z3_y2_decode(); // out (n), A
         case 3: return x3_z3_y3_decode(); // in A, (n)
-        case 4: return EX_W(get_mem_write_w(cpu.SP), &cpu.HL); // exchange contents of (SP) and HL
-        case 5: return EX_W(&cpu.DE, &cpu.HL); // exchange contents of DE and HL
+        case 4: return EX_W(get_mem_write_w(cpu.SP), table_rp[2]); // exchange contents of (SP) and HL (also could be IX or IY if remapped)
+        case 5: return EX_W(&cpu.DE, table_rp[2]); // exchange contents of DE and HL (also could be IX or IY if remapped)
         case 6: return DI(); // disable interrupts
         case 7: return EI(); // enable interrupts
         default:
@@ -391,13 +388,16 @@ byte CB_prefix()
     // Handle CB prefixed opcodes
     decoded_opcode_t CB_decoded = split_opcode(*get_mem_read(cpu.PC));
     cpu.PC++;
+    printf("table mode: %s  d: %d  z: %d\n", table_state == DEFAULT ? "DEFAULT" : (table_state == IX_D ? "IX+D" : "IY+D"), d, CB_decoded.z);
+    byte* reg = table_state == DEFAULT ? (byte*) TABLE_R(CB_decoded.z) : table_r_indirect();
+    byte* copy_reg_res = (byte*) TABLE_R(CB_decoded.z);
     switch (CB_decoded.x)
     {
         // ROT operations or BIT/RES/SET operations
-        case 0: return table_rot[CB_decoded.y]((byte*) TABLE_R(CB_decoded.z));
-        case 1: return BIT(CB_decoded.y, TABLE_R(CB_decoded.z));
-        case 2: return RES(CB_decoded.y, TABLE_R(CB_decoded.z));
-        case 3: return SET(CB_decoded.y, TABLE_R(CB_decoded.z));
+        case 0: return table_state == DEFAULT ? table_rot[CB_decoded.y]((byte*) reg) : ld_table_rot[CB_decoded.y](reg, copy_reg_res);
+        case 1: return BIT(CB_decoded.y, reg);
+        case 2: return table_state == DEFAULT ? RES(CB_decoded.y, reg) : RES_LD(CB_decoded.y, reg, copy_reg_res);
+        case 3: return table_state == DEFAULT ? SET(CB_decoded.y, reg) : SET_LD(CB_decoded.y, reg, copy_reg_res);
         default:
             break;
     }
@@ -449,8 +449,9 @@ byte ED_z1(decoded_opcode_t* ED_decoded)
 
 byte ED_z2(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->q == 0) return SBC(&cpu.HL, table_rp[ED_decoded->p]);
-    return ADC(&cpu.HL, table_rp[ED_decoded->p]);
+    if (ED_decoded->q == 0) return SBC(table_rp[2], table_rp[ED_decoded->p]); // HL, also could be IX or IY if remapped
+                 // HL, also could be IX or IY if remapped
+    return ADC(table_rp[2], table_rp[ED_decoded->p]);
 }
 
 byte ED_z3(decoded_opcode_t* ED_decoded)
@@ -488,17 +489,21 @@ byte _D_prefix(bool is_ix)
 {
     byte opcode = *get_mem_read(cpu.PC);
     cpu.PC++;
+    byte cycles = 0;
     if (opcode == 0xDD || opcode == 0xED || opcode == 0xFD) return NONI();
-    if (uses_mem_hl(opcode))
+    if (uses_mem_hl(opcode) || opcode == 0xCB)
     {
         d = *get_mem_read(cpu.PC);
         cpu.PC++;
         table_state = is_ix ? IX_D : IY_D;
-        return decode(opcode);
+        cycles = decode(opcode);
+        table_state = DEFAULT;
     }
-
-    remap_tables_hl(is_ix);
-    byte cycles = decode(opcode);
-    restore_tables();
+    else
+    {
+        remap_tables_hl(is_ix);
+        cycles = decode(opcode);
+        restore_tables();
+    }
     return cycles;
 }

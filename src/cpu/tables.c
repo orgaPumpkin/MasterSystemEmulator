@@ -8,6 +8,7 @@ word* table_rp2[4];
 byte table_cc_mask[8];
 alu_handler table_alu[8];
 rot_handler table_rot[8];
+ld_rot_handler ld_table_rot[8];
 bli_handler table_bli[4][4];
 table_state_t table_state = DEFAULT;
 byte d = 0;
@@ -67,6 +68,17 @@ void init_tables()
     table_rot[5] = SRA;
     table_rot[6] = SLL;
     table_rot[7] = SRL;
+
+
+    // LD ROT operation handlers
+    ld_table_rot[0] = RLC_LD;
+    ld_table_rot[1] = RRC_LD;
+    ld_table_rot[2] = RL_LD;
+    ld_table_rot[3] = RR_LD;
+    ld_table_rot[4] = SLA_LD;
+    ld_table_rot[5] = SRA_LD;
+    ld_table_rot[6] = SLL_LD;
+    ld_table_rot[7] = SRL_LD;
 
     // BLI operation handlers
     table_bli[0][0] = LDI;
