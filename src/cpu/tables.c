@@ -1,6 +1,5 @@
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
-#include "../../include/memory/memory.h"
 
 
 byte* table_r[8];
@@ -10,6 +9,8 @@ byte table_cc_mask[8];
 alu_handler table_alu[8];
 rot_handler table_rot[8];
 bli_handler table_bli[4][4];
+table_state_t table_state = DEFAULT;
+byte d = 0;
 
 void init_tables()
 {
@@ -87,11 +88,50 @@ void init_tables()
 }
 
 
-
-
 bool table_cc_get(int index)
 {
     byte cc_mask = table_cc_mask[index];
     bool set = (cpu.F & cc_mask) != 0;
     return ((index % 2)) == set;    // Odd indexes check for set, even indexes for not set
+}
+
+byte* table_r_indirect()
+{
+    switch (table_state)
+    {
+        case DEFAULT:
+            return (byte*) get_mem_read(cpu.HL);
+        case IX_D:
+            return (byte*) get_mem_read(cpu.IX + d);
+        case IY_D:
+            return (byte*) get_mem_read(cpu.IY + d);
+        default:
+            return (byte*) get_mem_read(cpu.HL);
+    }
+    return NULL;
+}
+
+void remap_tables_hl(bool is_ix)
+{
+    if (is_ix)
+    {
+        table_r[4] = &cpu.IXH;
+        table_r[5] = &cpu.IXL;
+        table_rp[2] = &cpu.IX;
+        table_rp2[2] = &cpu.IX;
+        return;
+    }
+
+    table_r[4] = &cpu.IYH;
+    table_r[5] = &cpu.IYL;
+    table_rp[2] = &cpu.IY;
+    table_rp2[2] = &cpu.IY;
+}
+
+void restore_tables()
+{
+    table_r[4] = &cpu.H;
+    table_r[5] = &cpu.L;
+    table_rp[2] = &cpu.HL;
+    table_rp2[2] = &cpu.HL;
 }

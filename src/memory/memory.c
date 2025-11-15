@@ -77,6 +77,7 @@ const word* const get_mem_read_w(word addr)
 
 byte* const get_mem_write(word addr)
 {
+    //
     if (addr < PAGE_2_END) {
         printf("Warning: write to ROM at address 0x%04X\n", addr);
         return NULL;

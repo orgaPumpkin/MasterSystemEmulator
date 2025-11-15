@@ -85,7 +85,7 @@ byte PUSH(const word* value);
 byte RST(const byte value);
 byte OUT(const byte* port, const byte* value);
 byte IN(const byte* port, const byte* value);
-
+byte IN_FLAGS(const byte* port);
 
 byte DI();
 byte EI();
@@ -96,6 +96,16 @@ byte EI();
 byte BIT(const byte bit, const byte* reg);
 byte RES(const byte bit, const byte* reg);
 byte SET(const byte bit, const byte* reg);
+
+// ED prefixed
+byte SBC(word* dst, const word* src);
+byte ADC(word* dst, const word* src);
+byte NEG(byte* reg);
+byte NEG_W(word* rp);
+byte RETN();
+byte RETI();
+byte IM(byte mode);
+byte NONI();
 
 // DEBUG
 void trace_instruction(const char* format, ...);

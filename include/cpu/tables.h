@@ -3,17 +3,33 @@
 
 
 #include "handlers.h"
+#include "../memory/memory.h"
 
 typedef struct cpu_t cpu_t;
 
 // Function pointer types for ALU and ROT handlers
 typedef byte (*alu_handler)(byte*);
 typedef byte (*rot_handler)(byte*);
-typedef byte (*bli_handler)(byte*);
+typedef byte (*bli_handler)();
+
 
 // Macro to get the appropriate register or memory location based on index for "r_table"
+typedef enum table_state
+{
+    DEFAULT, IX_D, IY_D
+}table_state_t;
+
+
+extern table_state_t table_state;
+extern byte d;
+
+byte* table_r_indirect();
+
+void remap_tables_hl(bool is_ix);
+void restore_tables();
+
 #define TABLE_R(index) \
-    ((index) == 6 ? get_mem_write(cpu.HL) : table_r[index])
+    ((index) == 6 ? table_r_indirect() : table_r[index])
 
 // extern declarations for tables
 extern byte* table_r[8];
