@@ -1,15 +1,237 @@
 #include "../../include/cpu/handlers.h"
+#include "../../include/cpu/cpu.h"
 #include <stdarg.h>
 #include <stdio.h>
 
-int ADD_A(byte* reg) {return 0;}
-int ADC_A(byte* reg) {return 0;}
-int SUB(byte* reg) {return 0;}
-int SBC_A(byte* reg) {return 0;}
-int AND(byte* reg) {return 0;}
-int XOR(byte* reg) {return 0;}
-int OR(byte* reg) {return 0;}
-int CP(byte* reg) {return 0;}
+// UNIMPLEMENTED HANDLERS
+byte ADD_A(byte* reg)
+{
+    trace_instruction("ADD A, %02X\n", *reg);
+    return 0;
+}
+byte ADC_A(byte* reg)
+{
+    trace_instruction("ADC A, %02X\n", *reg);
+    return 0;
+}
+byte SUB(byte* reg)
+{
+    trace_instruction("SUB %02X\n", *reg);
+    return 0;
+}
+byte SBC_A(byte* reg)
+{
+    trace_instruction("SBC A, %02X\n", *reg);
+    return 0;
+}
+byte AND(byte* reg)
+{
+    trace_instruction("AND %02X\n", *reg);
+    return 0;
+}
+byte XOR(byte* reg)
+{
+    trace_instruction("XOR %02X\n", *reg);
+    return 0;
+}
+byte OR(byte* reg)
+{
+    trace_instruction("OR %02X\n", *reg);
+    return 0;
+}
+byte CP(byte* reg)
+{
+    trace_instruction("CP %02X\n", *reg);
+    return 0;
+}
+
+// ROT handlers
+byte RLC(byte* reg)
+{
+    trace_instruction("RLC %02X\n", *reg);
+    return 0;
+}
+byte RRC(byte* reg)
+{
+    trace_instruction("RRC %02X\n", *reg);
+    return 0;
+}
+byte RL(byte* reg)
+{
+    trace_instruction("RL %02X\n", *reg);
+    return 0;
+}
+byte RR(byte* reg)
+{
+    trace_instruction("RR %02X\n", *reg);
+    return 0;
+}
+byte SLA(byte* reg)
+{
+    trace_instruction("SLA %02X\n", *reg);
+    return 0;
+}
+byte SRA(byte* reg)
+{
+    trace_instruction("SRA %02X\n", *reg);
+    return 0;
+}
+byte SLL(byte* reg)
+{
+    trace_instruction("SLL %02X\n", *reg);
+    return 0;
+}
+byte SRL(byte* reg)
+{
+    trace_instruction("SRL %02X\n", *reg);
+    return 0;
+}
+
+
+
+byte RLC_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RLC_LD %02X\n", *reg);
+    return 0;
+}
+byte RRC_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RRC_LD %02X\n", *reg);
+    return 0;
+}
+byte RL_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RL_LD %02X\n", *reg);
+    return 0;
+}
+byte RR_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("RR_LD %02X\n", *reg);
+    return 0;
+}
+byte SLA_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SLA_LD %02X\n", *reg);
+    return 0;
+}
+byte SRA_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SRA_LD %02X\n", *reg);
+    return 0;
+}
+byte SLL_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SLL_LD %02X\n", *reg);
+    return 0;
+}
+byte SRL_LD(byte* reg, byte* copy_reg)
+{
+    trace_instruction("SRL_LD %02X\n", *reg);
+    return 0;
+}
+
+
+
+
+
+
+byte LDI()
+{
+    trace_instruction("LDI\n");
+    return 0;
+}
+byte CPI()
+{
+    trace_instruction("CPI\n");
+    return 0;
+}
+
+byte INI()
+{
+    trace_instruction("INI\n");
+    return 0;
+}
+
+byte OUTI()
+{
+    trace_instruction("OUTI\n");
+    return 0;
+}
+
+byte LDD()
+{
+    trace_instruction("LDD\n");
+    return 0;
+}
+
+byte CPD()
+{
+    trace_instruction("CPD\n");
+    return 0;
+}
+
+byte IND()
+{
+    trace_instruction("IND\n");
+    return 0;
+}
+
+byte OUTD()
+{
+    trace_instruction("OUTD\n");
+    return 0;
+}
+
+byte LDIR()
+{
+    trace_instruction("LDIR\n");
+    return 0;
+}
+
+byte CPIR()
+{
+    trace_instruction("CPIR\n");
+    return 0;
+}
+
+byte INIR()
+{
+    trace_instruction("INIR\n");
+    return 0;
+}
+
+byte OTIR()
+{
+    trace_instruction("OTIR\n");
+    return 0;
+}
+
+byte LDDR()
+{
+    trace_instruction("LDDR\n");
+    return 0;
+}
+
+byte CPDR()
+{
+    trace_instruction("CPDR\n");
+    return 0;
+}
+
+byte INDR()
+{
+    trace_instruction("INDR\n");
+    return 0;
+}
+
+byte OTDR()
+{
+    trace_instruction("OTDR\n");
+    return 0;
+}
+
+
+
 
 byte NOP()
 {
@@ -23,19 +245,19 @@ byte EX_W(word* ex_1, word* ex_2)
     return 0;
 }
 
-byte DJNZ(byte* d)
+byte DJNZ(const byte* d)
 {
     trace_instruction("DJNZ %02X\n", *d);
     return 0;
 }
 
-byte JR(byte* d)
+byte JR(const byte* d)
 {
     trace_instruction("JR %02X\n", *d);
     return 0;
 }
 
-byte JR_CC(bool cc, byte* d)
+byte JR_CC(bool cc, const byte* d)
 {
     trace_instruction("JR_%d %02X\n", cc, *d);
     return 0;
@@ -43,25 +265,25 @@ byte JR_CC(bool cc, byte* d)
 
 
 
-byte LD_W(word* dst, word* src)
+byte LD_W(word* dst, const word* src)
 {
     trace_instruction("LD %04X, %04X\n", *dst, *src);
     return 0;
 }
 
-byte LD_B(byte* dst, byte* src)
+byte LD_B(byte* dst, const byte* src)
 {
     trace_instruction("LD %02X, %02X\n", *dst, *src);
     return 0;
 }
 
-byte ADD_W(word* dst, word* src)
+byte ADD_W(word* dst, const word* src)
 {
     trace_instruction("ADD %04X, %04X\n", *dst, *src);
     return 0;
 }
 
-byte ADD_B(byte* dst, byte* src)
+byte ADD_B(byte* dst, const byte* src)
 {
     trace_instruction("ADD %02X, %02X\n", *dst, *src);
     return 0;
@@ -145,6 +367,173 @@ byte HALT()
     return 0;
 }
 
+
+byte RET_CC(byte cc)
+{
+    trace_instruction("RET %d\n", cc);
+    return 0;
+}
+
+byte RET()
+{
+    trace_instruction("RET\n");
+    return 0;
+}
+
+byte POP(word* dst)
+{
+    trace_instruction("POP %04X\n", *dst);
+    return 0;
+}
+
+byte EXX()
+{
+    trace_instruction("EXX\n");
+    return 0;
+}
+
+byte JP(const word* addr)
+{
+    trace_instruction("JP %04X\n", *addr);
+    return 0;
+}
+
+byte JP_CC(bool cc, const word* addr)
+{
+    trace_instruction("JP_%d %04X\n", cc, *addr);
+    return 0;
+}
+
+byte CALL_CC(bool cc, const word* addr)
+{
+    trace_instruction("CALL_%d %04X\n", cc, *addr);
+    return 0;
+}
+
+byte CALL(const word* addr)
+{
+    trace_instruction("CALL %04X\n", *addr);
+    return 0;
+}
+
+byte PUSH(const word* value)
+{
+    trace_instruction("PUSH %04X\n", *value);
+    return 0;
+}
+
+byte RST(const byte value)
+{
+    trace_instruction("RST %02X\n", value);
+    return 0;
+}
+
+byte OUT(const byte* port, const byte* value)
+{
+    trace_instruction("OUT %02X, %02X\n", *port, *value);
+    return 0;
+}
+byte IN(const byte* port, const byte* value)
+{
+    trace_instruction("IN %02X, %02X\n", *port, *value);
+    return 0;
+}
+
+byte IN_FLAGS(const byte* port)
+{
+    trace_instruction("IN_FLAGS %02X\n", *port);
+    return 0;
+}
+
+byte DI()
+{
+    trace_instruction("DI\n");
+    return 0;
+}
+
+byte EI()
+{
+    trace_instruction("EI\n");
+    return 0;
+}
+
+
+// CB prefixed
+byte BIT(const byte bit, const byte* reg)
+{
+    trace_instruction("BIT %d, %02X\n", bit, *reg);
+    return 0;
+}
+byte RES(const byte bit, const byte* reg)
+{
+    trace_instruction("RES %d, %02X\n", bit, *reg);
+    return 0;
+}
+byte SET(const byte bit, const byte* reg)
+{
+    trace_instruction("SET %d, %02X\n", bit, *reg);
+    return 0;
+}
+
+byte RES_LD(const byte bit, const byte* reg, byte* copy_reg)
+{
+    trace_instruction("RES_LD %d, %02X\n", bit, *reg);
+    return 0;
+}
+byte SET_LD(const byte bit, const byte* reg, byte* copy_reg)
+{
+    trace_instruction("SET_LD %d, %02X\n", bit, *reg);
+    return 0;
+}
+
+
+// ED prefixed
+byte SBC(word* dst, const word* src)
+{
+    trace_instruction("SBC %04X, %04X\n", *dst, *src);
+    return 0;
+}
+byte ADC(word* dst, const word* src)
+{
+    trace_instruction("ADC %04X, %04X\n", *dst, *src);
+    return 0;
+}
+
+byte NEG(byte* reg)
+{
+    trace_instruction("NEG %02X\n", *reg);
+    return 0;
+}
+
+byte NEG_W(word* rp)
+{
+    trace_instruction("NEG_W %04X\n", *rp);
+    return 0;
+}
+
+byte RETN()
+{
+    trace_instruction("RETN\n");
+    return 0;
+}
+
+byte RETI()
+{
+    trace_instruction("RETI\n");
+    return 0;
+}
+
+byte IM(byte mode)
+{
+    trace_instruction("IM %d\n", mode);
+    return 0;
+}
+
+byte NONI()
+{
+    trace_instruction("NONI\n");
+    return 0;
+}
 
 void trace_instruction(const char* format, ...)
 {
