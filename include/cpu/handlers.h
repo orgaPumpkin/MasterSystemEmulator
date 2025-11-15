@@ -59,7 +59,7 @@ byte NOP();
 byte EX_W(word* ex_1, word* ex_2);
 byte DJNZ(const byte* d);
 byte JR(const byte* d);
-byte JR_CC(bool cc, const byte* d);
+byte JR_CC(byte condition, const byte* d);
 
 byte LD_W(word* dst, const word* src);
 byte LD_B(byte* dst, const byte* src);
@@ -81,18 +81,18 @@ byte CCF();
 
 byte HALT();
 
-byte RET_CC(byte cc);
+byte RET_CC(byte condition);
 byte RET();
 byte POP(word* dst);
 byte EXX();
 byte JP(const word* addr);
-byte JP_CC(bool cc, const word* addr);
+byte JP_CC(byte condition, const word* addr);
 
-byte CALL_CC(bool cc, const word* addr);
+byte CALL_CC(byte condition, const word* addr);
 byte CALL(const word* addr);
 byte PUSH(const word* value);
 
-byte RST(const byte value);
+byte RST(byte value);
 byte OUT(const byte* port, const byte* value);
 byte IN(const byte* port, const byte* value);
 byte IN_FLAGS(const byte* port);
@@ -103,11 +103,11 @@ byte EI();
 
 
 // CB prefixed
-byte BIT(const byte bit, const byte* reg);
-byte RES(const byte bit, const byte* reg);
-byte SET(const byte bit, const byte* reg);
-byte RES_LD(const byte bit, const byte* reg, byte* copy_reg);
-byte SET_LD(const byte bit, const byte* reg, byte* copy_reg);
+byte BIT(byte bit, const byte* reg);
+byte RES(byte bit, const byte* reg);
+byte SET(byte bit, const byte* reg);
+byte RES_LD(byte bit, const byte* reg, byte* copy_reg);
+byte SET_LD(byte bit, const byte* reg, byte* copy_reg);
 
 // ED prefixed
 byte SBC(word* dst, const word* src);

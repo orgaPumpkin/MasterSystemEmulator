@@ -86,16 +86,15 @@ byte x0_z0_y4to7_decode(decoded_opcode_t* decoded)
 {
     // Jump relative if condition met (JR CC[y - 4], d)
     const byte* d = get_mem_read(cpu.PC);
-    bool cc = table_cc_get(decoded->y - 4);
-    cpu.PC += 1;
-    return JR_CC(cc, d);
+    cpu.PC++;
+    return JR_CC(decoded->y - 4, d);
 }
 
 byte x0_z0_y2_decode()
 {
     // Decrement B and Jump if not zero (DJNZ d)
     const byte* d = get_mem_read(cpu.PC);
-    cpu.PC += 1;
+    cpu.PC++;
     return DJNZ(d);
 }
 
@@ -103,7 +102,7 @@ byte x0_z0_y3_decode()
 {
     // Jump relative (JR d)
     const byte* d = get_mem_read(cpu.PC);
-    cpu.PC += 1;
+    cpu.PC++;
     return JR(d);
 }
 
@@ -201,7 +200,7 @@ byte x0_z6_decode(decoded_opcode_t* decoded)
     // Load immediate 8-bit value into register r[y]
     byte* r = (byte*) TABLE_R(decoded->y);
     const byte* n = get_mem_read(cpu.PC);
-    cpu.PC += 1;
+    cpu.PC++;
     return LD_B(r, n);
 }
 
@@ -245,7 +244,7 @@ byte x3_decode(decoded_opcode_t* decoded)
 {
     switch (decoded->z)
     {
-        case 0: RET_CC(table_cc_get(decoded->y));
+        case 0: RET_CC(decoded->y);
         case 1: return x3_z1_decode(decoded);
         case 2: return x3_z2_decode(decoded);
         case 3: return x3_z3_decode(decoded);
@@ -285,10 +284,9 @@ byte x3_z1_q1_decode(decoded_opcode_t* decoded)
 byte x3_z2_decode(decoded_opcode_t* decoded)
 {
     // Jump to address nn if condition met (JP CC[y], nn)
-    bool cc = table_cc_get(decoded->y);
     const word* addr = get_mem_read_w(cpu.PC);
     cpu.PC += 2;
-    return JP_CC(cc, addr);
+    return JP_CC(decoded->y, addr);
 }
 
 // x = 3, z = 3
@@ -321,7 +319,7 @@ byte x3_z3_y2_decode()
 {
     // Output contents of A to port n (OUT (n), A)
     const byte* n = get_mem_read(cpu.PC);
-    cpu.PC += 1;
+    cpu.PC++;
 
     return OUT(get_mem_read(*n), &cpu.A);
 }
@@ -330,7 +328,7 @@ byte x3_z3_y3_decode()
 {
     // Input contents from port n to A (IN A, (n))
     const byte* n = get_mem_read(cpu.PC);
-    cpu.PC += 1;
+    cpu.PC++;
     return IN(&cpu.A, get_mem_read(*n));
 }
 
@@ -339,10 +337,9 @@ byte x3_z3_y3_decode()
 byte x3_z4_decode(decoded_opcode_t* decoded)
 {
     // Call function at address nn if condition met (CALL CC[y], nn)
-    bool cc = table_cc_get(decoded->y);
     const word* nn = get_mem_read_w(cpu.PC);
     cpu.PC += 2;
-    return CALL_CC(cc, nn);
+    return CALL_CC(decoded->y, nn);
 }
 
 // x = 3, z = 5
@@ -376,7 +373,7 @@ byte x3_z6_decode(decoded_opcode_t* decoded)
 {
     // ALU operations between A and immediate 8-bit value n
     byte* n = (byte*) get_mem_read(cpu.PC);
-    cpu.PC += 1;
+    cpu.PC++;
     return table_alu[decoded->y](n);
 }
 
@@ -408,7 +405,7 @@ byte ED_prefix()
 {
     // decode next byte
     decoded_opcode_t ED_decoded = split_opcode(*get_mem_read(cpu.PC));
-    cpu.PC += 1;
+    cpu.PC++;
     if (ED_decoded.x  == 0 || ED_decoded.x == 3) return 1; // undefined opcodes
 
     // x = 1

@@ -104,7 +104,7 @@ bool table_cc_get(int index)
 {
     byte cc_mask = table_cc_mask[index];
     bool set = (cpu.F & cc_mask) != 0;
-    return ((index % 2)) == set;    // Odd indexes check for set, even indexes for not set
+    return set == index % 2;    // Odd indexes check for set, even indexes for not set
 }
 
 byte* table_r_indirect()
@@ -120,7 +120,6 @@ byte* table_r_indirect()
         default:
             return (byte*) get_mem_read(cpu.HL);
     }
-    return NULL;
 }
 
 void remap_tables_hl(bool is_ix)

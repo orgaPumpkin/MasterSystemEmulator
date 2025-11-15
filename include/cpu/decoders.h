@@ -36,7 +36,6 @@ byte x0_z7_decode(decoded_opcode_t* decoded);
 
 byte x1_decode(decoded_opcode_t* decoded);
 
-
 byte x2_decode(decoded_opcode_t* decoded);
 
 byte x3_decode(decoded_opcode_t* decoded);
