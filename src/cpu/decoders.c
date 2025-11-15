@@ -175,7 +175,7 @@ byte x0_z3_decode(decoded_opcode_t* decoded)
 {
     // Increment/decrement register pair rp2[p] (according to q)
     word* rp = table_rp2[decoded->p];
-    return decoded->q ? INC_W(rp) : DEC_W(rp);
+    return decoded->q ? DEC_W(rp) : INC_W(rp);
 }
 
 // x = 0, z = 4
@@ -390,10 +390,10 @@ byte CB_prefix()
     switch (CB_decoded.x)
     {
         // ROT operations or BIT/RES/SET operations (if table_state set to either IX_D or IY_D, use LD versions)
-        case 0: return table_state == DEFAULT ? table_rot[CB_decoded.y]((byte*) reg) : ld_table_rot[CB_decoded.y](reg, copy_reg_res);
+        case 0: return CB_decoded.z == 6 ? table_rot[CB_decoded.y]((byte*) reg) : ld_table_rot[CB_decoded.y](reg, copy_reg_res);
         case 1: return BIT(CB_decoded.y, reg);
-        case 2: return table_state == DEFAULT ? RES(CB_decoded.y, reg) : RES_LD(CB_decoded.y, reg, copy_reg_res);
-        case 3: return table_state == DEFAULT ? SET(CB_decoded.y, reg) : SET_LD(CB_decoded.y, reg, copy_reg_res);
+        case 2: return CB_decoded.z == 6 ? RES(CB_decoded.y, reg) : RES_LD(CB_decoded.y, reg, copy_reg_res);
+        case 3: return CB_decoded.z == 6 ? SET(CB_decoded.y, reg) : SET_LD(CB_decoded.y, reg, copy_reg_res);
         default:
             break;
     }
