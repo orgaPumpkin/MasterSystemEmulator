@@ -525,17 +525,28 @@ byte RETI()
 
 byte IM(byte mode)
 {
-    trace_instruction("IM %d\n", mode);
     if (mode != 2 && mode != 6)
     {
         printf("Warning: Interrupt mode set to unsupported mode %d\n", mode);
     }
+    else trace_instruction("IM 1\n");
     return 0;
 }
 
 byte NONI()
 {
     trace_instruction("NONI\n");
+    return 0;
+}
+
+byte RRD()
+{
+    trace_instruction("RRD\n");
+    return 0;
+}
+byte RLD()
+{
+    trace_instruction("RLD\n");
     return 0;
 }
 

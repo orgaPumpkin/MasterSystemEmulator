@@ -23,6 +23,9 @@ typedef struct cpu_t
     union {struct {byte IXL, IXH;}; word IX;};
     union {struct {byte IYL, IYH;}; word IY;};
 
+    // Memory Refresh and Interrupt Vector 8-bit registers
+    byte R, I;
+
     // 16-bit registers
     word SP, PC;
 } cpu_t;

@@ -119,6 +119,10 @@ byte RETI();
 byte IM(byte mode);
 byte NONI();
 
+
+byte RRD();
+byte RLD();
+
 // DEBUG
 void trace_instruction(const char* format, ...);
 

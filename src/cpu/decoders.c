@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include"../../include/cpu/decoders.h"
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
@@ -85,25 +84,25 @@ byte x0_z0_decode(decoded_opcode_t* decoded)
 byte x0_z0_y4to7_decode(decoded_opcode_t* decoded)
 {
     // Jump relative if condition met (JR CC[y - 4], d)
-    const byte* d = get_mem_read(cpu.PC);
+    const byte* _d = get_mem_read(cpu.PC);
     cpu.PC++;
-    return JR_CC(decoded->y - 4, d);
+    return JR_CC(decoded->y - 4, _d);
 }
 
 byte x0_z0_y2_decode()
 {
     // Decrement B and Jump if not zero (DJNZ d)
-    const byte* d = get_mem_read(cpu.PC);
+    const byte* _d = get_mem_read(cpu.PC);
     cpu.PC++;
-    return DJNZ(d);
+    return DJNZ(_d);
 }
 
 byte x0_z0_y3_decode()
 {
     // Jump relative (JR d)
-    const byte* d = get_mem_read(cpu.PC);
+    const byte* _d = get_mem_read(cpu.PC);
     cpu.PC++;
-    return JR(d);
+    return JR(_d);
 }
 
 
@@ -467,6 +466,18 @@ byte ED_z5(decoded_opcode_t* ED_decoded)
 
 byte ED_z7(decoded_opcode_t* ED_decoded)
 {
+    switch (ED_decoded->y)
+    {
+        case 0: return LD_B(&cpu.I, &cpu.A);
+        case 1: return LD_B(&cpu.R, &cpu.A);
+        case 2: return LD_B(&cpu.A, &cpu.I);
+        case 3: return LD_B(&cpu.A, &cpu.R);
+        case 4: return RRD();
+        case 5: return RLD();
+        case 6: return NOP();
+        case 7: return NOP();
+
+    }
     return 0;
 }
 
@@ -485,7 +496,7 @@ byte _D_prefix(bool is_ix)
 {
     byte opcode = *get_mem_read(cpu.PC);
     cpu.PC++;
-    byte cycles = 0;
+    byte cycles;
     // Handle DD, ED or FD prefixed opcodes (NONI)
     if (opcode == 0xDD || opcode == 0xED || opcode == 0xFD) return NONI();
     // if the opcode uses (HL), or is CB, read the displacement byte
