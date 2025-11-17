@@ -73,7 +73,7 @@ byte x0_z0_decode(decoded_opcode_t* decoded)
     {
         case 0: return NOP();
         case 1:
-            return EX_W(&cpu.AF, &cpu._AF);
+            return EX_RP_RP(&cpu.AF, &cpu._AF);
         case 2:
             return x0_z0_y2_decode(); // Decrement B and Jump if not zero (DJNZ d)
         case 3:
@@ -86,7 +86,7 @@ byte x0_z0_decode(decoded_opcode_t* decoded)
 byte x0_z0_y4to7_decode(decoded_opcode_t* decoded)
 {
     // Jump relative if condition met (JR CC[y - 4], d)
-    const byte* _d = get_mem_read(cpu.PC);
+    const byte _d = *get_mem_read(cpu.PC);
     cpu.PC++;
     return JR_CC(decoded->y - 4, _d);
 }
@@ -94,7 +94,7 @@ byte x0_z0_y4to7_decode(decoded_opcode_t* decoded)
 byte x0_z0_y2_decode()
 {
     // Decrement B and Jump if not zero (DJNZ d)
-    const byte* _d = get_mem_read(cpu.PC);
+    const byte _d = *get_mem_read(cpu.PC);
     cpu.PC++;
     return DJNZ(_d);
 }
@@ -102,7 +102,7 @@ byte x0_z0_y2_decode()
 byte x0_z0_y3_decode()
 {
     // Jump relative (JR d)
-    const byte* _d = get_mem_read(cpu.PC);
+    const byte _d = *get_mem_read(cpu.PC);
     cpu.PC++;
     return JR(_d);
 }
@@ -120,9 +120,9 @@ byte x0_z1_q0_decode(decoded_opcode_t* decoded)
 {
     // Load immediate 16-bit value into register pair rp[p]
     word* dst = table_rp[decoded->p];
-    const word* src = get_mem_read_w(cpu.PC);
+    const word src = *get_mem_read_w(cpu.PC);
     cpu.PC += 2;
-    return LD_W(dst, src);
+    return LD_RP_NN(dst, src);
 }
 
 byte x0_z1_q1_decode(decoded_opcode_t* decoded)
