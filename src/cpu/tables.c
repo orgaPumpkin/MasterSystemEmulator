@@ -6,7 +6,8 @@ byte* table_r[8];
 word* table_rp[4];
 word* table_rp2[4];
 byte table_cc_mask[8];
-alu_handler table_alu[8];
+alu_handler table_alu_r[8];
+alu_handler table_alu_n[8];
 rot_handler table_rot[8];
 ld_rot_handler ld_table_rot[8];
 bli_handler table_bli[4][4];
@@ -48,15 +49,26 @@ void init_tables()
     table_cc_mask[6] = 1 << 7;  // Not Sign flag (Positive)
     table_cc_mask[7] = 1 << 7;  // Sign flag (Negative)
 
-    // ALU operation handlers
-    table_alu[0] = ADD_A;
-    table_alu[1] = ADC_A;
-    table_alu[2] = SUB;
-    table_alu[3] = SBC_A;
-    table_alu[4] = AND;
-    table_alu[5] = XOR;
-    table_alu[6] = OR;
-    table_alu[7] = CP;
+    // ALU_r operation handlers
+    table_alu_r[0] = ADD_A;
+    table_alu_r[1] = ADC_A;
+    table_alu_r[2] = SUB;
+    table_alu_r[3] = SBC_A;
+    table_alu_r[4] = AND;
+    table_alu_r[5] = XOR;
+    table_alu_r[6] = OR;
+    table_alu_r[7] = CP;
+
+
+    // ALU_n operation handlers
+    table_alu_n[0] = ADD_A_N;
+    table_alu_n[1] = ADC_A_N;
+    table_alu_n[2] = SUB_N;
+    table_alu_n[3] = SBC_A_N;
+    table_alu_n[4] = AND_N;
+    table_alu_n[5] = XOR_N;
+    table_alu_n[6] = OR_N;
+    table_alu_n[7] = CP_N;
 
 
     // ROT operation handlers

@@ -4,16 +4,28 @@
 
 #ifndef MASTERSYSTEMEMULATOR_HANDLERS_H
 #define MASTERSYSTEMEMULATOR_HANDLERS_H
-#include "../types.h"
+
+
 // ALU handlers
-byte ADD_A(byte*);
-byte ADC_A(byte*);
-byte SUB(byte*);
-byte SBC_A(byte*);
-byte AND(byte*);
-byte XOR(byte*);
-byte OR(byte*);
-byte CP(byte*);
+byte ADD_A(byte* reg);
+byte ADC_A(byte* reg);
+byte SUB(byte* reg);
+byte SBC_A(byte* reg);
+byte AND(byte* reg);
+byte XOR(byte* reg);
+byte OR(byte* reg);
+byte CP(byte* reg);
+
+// ALU_n handlers
+byte ADD_A_N(byte* reg);
+byte ADC_A_N(byte* reg);
+byte SUB_N(byte* reg);
+byte SBC_A_N(byte* reg);
+byte AND_N(byte* reg);
+byte XOR_N(byte* reg);
+byte OR_N(byte* reg);
+byte CP_N(byte* reg);
+
 
 // ROT handlers
 byte RLC(byte* reg);
@@ -25,15 +37,91 @@ byte SRA(byte* reg);
 byte SLL(byte* reg);
 byte SRL(byte* reg);
 
-// LD ROT handlers
-byte RLC_LD(byte* reg, byte* copy_reg);
-byte RRC_LD(byte* reg, byte* copy_reg);
-byte RL_LD(byte* reg, byte* copy_reg);
-byte RR_LD(byte* reg, byte* copy_reg);
-byte SLA_LD(byte* reg, byte* copy_reg);
-byte SRA_LD(byte* reg, byte* copy_reg);
-byte SLL_LD(byte* reg, byte* copy_reg);
-byte SRL_LD(byte* reg, byte* copy_reg);
+
+
+byte NOP();
+byte EX_RP_RP(word* reg_1, word* reg_2);
+byte EX_MEM_RP_RP(word* reg_1, word* reg_2);
+byte DJNZ(byte _d);
+byte JR(byte _d);
+byte JR_CC(byte index, byte _d);
+
+byte LD_RP_NN(word* rp, word nn);
+byte ADD_RP_RP(word* reg_1, word* reg_2);
+
+byte LD_MEM_RP_R(word* rp, byte* reg);
+byte LD_R_MEM_RP(byte* reg, word* rp);
+byte LD_MEM_NN_RP(word nn, word* rp);
+byte LD_MEM_NN_R(word nn, byte* reg);
+byte LD_RP_MEM_NN(word* rp, word nn);
+byte LD_R_MEM_NN(byte* r, word nn);
+byte LD_R_N(byte* r, byte n);
+
+byte INC_RP(word* rp);
+byte DEC_RP(word* rp);
+byte INC_R(byte* reg);
+byte DEC_R(byte* reg);
+
+byte RLCA();
+byte RRCA();
+byte RLA();
+byte RRA();
+byte DAA();
+byte CPL();
+byte SCF();
+byte CCF();
+
+byte LD_R_R(byte* reg_1, byte* reg_2);
+byte LD_RP_RP(word* reg_1, word* reg_2);
+byte HALT();
+
+
+
+byte RET_CC(byte index);
+byte POP_RP(word* rp);
+byte RET();
+byte EXX();
+byte JP_RP(word* rp);
+
+byte JP_CC(byte index, word nn);
+
+byte JP_NN(word nn);
+
+byte OUT(const byte* port, const byte* value);
+byte IN(const byte* port, const byte* value);
+
+byte DI();
+byte EI();
+
+byte CALL_CC(byte index, word nn);
+
+byte PUSH_RP(word* rp);
+byte CALL_NN(word nn);
+
+// ALU n
+
+byte RST(byte value);
+
+
+// CB prefixed
+byte BIT(byte bit, const byte* reg);
+byte RES(byte bit, const byte* reg);
+byte SET(byte bit, const byte* reg);
+byte RES_LD(byte bit, const byte* reg, byte* copy_reg);
+byte SET_LD(byte bit, const byte* reg, byte* copy_reg);
+
+byte IN_FLAGS(const byte* port);
+
+// ED prefixed
+byte SBC_RP(word* reg_1, word* reg_2);
+byte ADC_RP(word* reg_1, word* reg_2);
+byte NEG_R(byte* reg);
+byte NEG_RP(word* rp);
+byte RETN();
+byte RETI();
+byte IM(byte mode);
+byte NONI();
+
 
 // BLI Table handlers
 byte LDI();
@@ -54,77 +142,18 @@ byte INDR();
 byte OTDR();
 
 
-
-byte NOP();
-byte EX_W(word* ex_1, word* ex_2);
-byte DJNZ(const byte* d);
-byte JR(const byte* d);
-byte JR_CC(byte condition, const byte* d);
-
-byte LD_W(word* dst, const word* src);
-byte LD_B(byte* dst, const byte* src);
-byte ADD_W(word* dst, const word* src);
-byte ADD_B(byte* dst, const byte* src);
-byte INC_W(word* dst);
-byte INC_B(byte* dst);
-byte DEC_W(word* dst);
-byte DEC_B(byte* dst);
-
-byte RLCA();
-byte RRCA();
-byte RLA();
-byte RRA();
-byte DAA();
-byte CPL();
-byte SCF();
-byte CCF();
-
-byte HALT();
-
-byte RET_CC(byte condition);
-byte RET();
-byte POP(word* dst);
-byte EXX();
-byte JP(const word* addr);
-byte JP_CC(byte condition, const word* addr);
-
-byte CALL_CC(byte condition, const word* addr);
-byte CALL(const word* addr);
-byte PUSH(const word* value);
-
-byte RST(byte value);
-byte OUT(const byte* port, const byte* value);
-byte IN(const byte* port, const byte* value);
-byte IN_FLAGS(const byte* port);
-
-byte DI();
-byte EI();
-
-
-
-// CB prefixed
-byte BIT(byte bit, const byte* reg);
-byte RES(byte bit, const byte* reg);
-byte SET(byte bit, const byte* reg);
-byte RES_LD(byte bit, const byte* reg, byte* copy_reg);
-byte SET_LD(byte bit, const byte* reg, byte* copy_reg);
-
-// ED prefixed
-byte SBC(word* dst, const word* src);
-byte ADC(word* dst, const word* src);
-byte NEG(byte* reg);
-byte NEG_W(word* rp);
-byte RETN();
-byte RETI();
-byte IM(byte mode);
-byte NONI();
+// LD ROT handlers
+byte RLC_LD(byte* i__d, byte* copy_reg);
+byte RRC_LD(byte* i__d, byte* copy_reg);
+byte RL_LD(byte* i__d, byte* copy_reg);
+byte RR_LD(byte* i__d, byte* copy_reg);
+byte SLA_LD(byte* i__d, byte* copy_reg);
+byte SRA_LD(byte* i__d, byte* copy_reg);
+byte SLL_LD(byte* i__d, byte* copy_reg);
+byte SRL_LD(byte* i__d, byte* copy_reg);
 
 
 byte RRD();
 byte RLD();
-
-// DEBUG
-void trace_instruction(const char* format, ...);
-
 
 #endif //MASTERSYSTEMEMULATOR_HANDLERS_H

@@ -2,7 +2,7 @@
 #define MASTERSYSTEMEMULATOR_DECODERS_H
 
 #include "../types.h"
-
+#include "handlers.h"
 typedef struct cpu_t cpu_t;
 typedef struct decoded_opcode
 {
