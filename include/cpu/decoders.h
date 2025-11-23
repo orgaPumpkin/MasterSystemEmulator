@@ -2,7 +2,7 @@
 #define MASTERSYSTEMEMULATOR_DECODERS_H
 
 #include "../types.h"
-
+#include "handlers.h"
 typedef struct cpu_t cpu_t;
 typedef struct decoded_opcode
 {
@@ -59,7 +59,7 @@ byte x3_z6_decode(decoded_opcode_t* decoded);
 
 
 byte CB_prefix();
-byte _D_prefix(bool is_ix);
+byte _D_prefix(bool is_ix); // NOLINT(*-reserved-identifier)
 byte ED_prefix();
 byte ED_z0(decoded_opcode_t* ED_decoded);
 byte ED_z1(decoded_opcode_t* ED_decoded);

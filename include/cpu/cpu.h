@@ -5,6 +5,13 @@
 #include "../types.h"
 #include "tables.h"
 
+#define FLAG_Z  (1 << 6)   // Zero flag
+#define FLAG_N  (1 << 5)   // Add/Subtract
+#define FLAG_H  (1 << 4)   // Half Carry
+#define FLAG_C  (1 << 0)   // Carry flag
+#define FLAG_PV (1 << 2)   // Parity/Overflow
+#define FLAG_S  (1 << 7)   // Sign flag
+
 typedef struct cpu_t
 {
     // 8-bit registers and their 16-bit combinations
@@ -23,12 +30,18 @@ typedef struct cpu_t
     union {struct {byte IXL, IXH;}; word IX;};
     union {struct {byte IYL, IYH;}; word IY;};
 
+    // Memory Refresh and Interrupt Vector 8-bit registers
+    byte R, I;
+
     // 16-bit registers
     word SP, PC;
 } cpu_t;
 
 extern cpu_t cpu;
 
-
+void set_flag(byte mask);
+void clear_flag(byte mask);
+byte check_flag(byte mask);
+void update_flag(byte flag_mask, bool condition);
 
 #endif //MASTERSYSTEMEMULATOR_CPU_H
