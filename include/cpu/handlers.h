@@ -85,7 +85,7 @@ byte JP_CC(byte index, word nn);
 byte JP_NN(word nn);
 
 byte OUT(const byte* port, const byte* value);
-byte IN(const byte* port, const byte* value);
+byte IN(byte* reg, const byte* port);
 
 byte DI();
 byte EI();
@@ -102,10 +102,10 @@ byte RST(byte value);
 
 // CB prefixed
 byte BIT(byte bit, const byte* reg);
-byte RES(byte bit, const byte* reg);
-byte SET(byte bit, const byte* reg);
-byte RES_LD(byte bit, const byte* reg, byte* copy_reg);
-byte SET_LD(byte bit, const byte* reg, byte* copy_reg);
+byte RES(byte bit, byte* reg);
+byte SET(byte bit, byte* reg);
+byte RES_LD(byte bit, byte* reg, byte* copy_reg);
+byte SET_LD(byte bit, byte* reg, byte* copy_reg);
 
 byte IN_FLAGS(const byte* port);
 
@@ -113,7 +113,6 @@ byte IN_FLAGS(const byte* port);
 byte SBC_RP(word* reg_1, word* reg_2);
 byte ADC_RP(word* reg_1, word* reg_2);
 byte NEG_R(byte* reg);
-byte NEG_RP(word* rp);
 byte RETN();
 byte RETI();
 byte IM(byte mode);

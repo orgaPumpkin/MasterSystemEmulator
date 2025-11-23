@@ -294,7 +294,7 @@ byte x3_z3_decode(decoded_opcode_t* decoded)
         case 1: return CB_prefix(); // CB Prefixed
         case 2: return x3_z3_y2_decode(); // out (n), A
         case 3: return x3_z3_y3_decode(); // in A, (n)
-        case 4: return EX_MEM_RP_RP(get_mem_write_w(cpu.SP), table_rp[2]); // exchange contents of (SP) and HL (also could be IX or IY if remapped)
+        case 4: return EX_MEM_RP_RP(&cpu.SP, table_rp[2]); // exchange contents of (SP) and HL (also could be IX or IY if remapped)
         case 5: return EX_RP_RP(&cpu.DE, table_rp[2]); // exchange contents of DE and HL (also could be IX or IY if remapped)
         case 6: return DI(); // disable interrupts
         case 7: return EI(); // enable interrupts
@@ -317,7 +317,7 @@ byte x3_z3_y2_decode()
     const byte* n = get_mem_read(cpu.PC);
     cpu.PC++;
 
-    return OUT(get_mem_read(*n), &cpu.A);
+    return OUT(n, &cpu.A);
 }
 
 byte x3_z3_y3_decode()
@@ -433,7 +433,7 @@ byte ED_prefix()
 
 byte ED_z0(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->y != 6) return IN(get_mem_read(cpu.BC), TABLE_R(ED_decoded->y));
+    if (ED_decoded->y != 6) return IN(TABLE_R(ED_decoded->y), (byte*) cpu.BC);
     return IN_FLAGS(get_mem_read(cpu.BC));
 }
 
