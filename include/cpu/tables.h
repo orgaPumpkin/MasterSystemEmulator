@@ -3,7 +3,7 @@
 
 
 #include "handlers.h"
-#include "../memory/memory.h"
+#include "memory/memory.h"
 
 typedef struct cpu_t cpu_t;
 

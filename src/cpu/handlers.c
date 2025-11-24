@@ -1,9 +1,9 @@
 #include <stdarg.h>
 #include <stdio.h>
-#include "../../include/cpu/handlers.h"
-#include "../../include/cpu/cpu.h"
-#include "../../include/cpu/helpers.h"
-#include "../../include/ports/ports.h"
+#include "cpu/handlers.h"
+#include "cpu/cpu.h"
+#include "cpu/helpers.h"
+#include "ports/ports.h"
 
 #define RP_LO(reg) ((byte*)(reg))
 #define RP_HI(reg) ((byte*)(reg) + 1)

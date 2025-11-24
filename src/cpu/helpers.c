@@ -1,6 +1,6 @@
-#include "../../include/cpu/helpers.h"
-#include "../../include/cpu/cpu.h"
-void update_flags(bool z_flag, bool s_flag, bool pv_flag, bool is_parity, byte old_val, byte new_val, byte operand);
+#include "cpu/helpers.h"
+#include "cpu/cpu.h"
+
 
 void stack_push(byte value)
 {

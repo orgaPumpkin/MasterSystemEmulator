@@ -1,6 +1,6 @@
-#include"../../include/cpu/decoders.h"
-#include "../../include/cpu/tables.h"
-#include "../../include/cpu/cpu.h"
+#include"cpu/decoders.h"
+#include "cpu/tables.h"
+#include "cpu/cpu.h"
 #pragma ide diagnostic ignored "misc-no-recursion"
 
 
