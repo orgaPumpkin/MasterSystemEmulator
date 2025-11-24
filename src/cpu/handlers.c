@@ -9,7 +9,22 @@
 #define RP_HI(reg) ((byte*)(reg) + 1)
 
 
+
 void trace_instruction(const char* format, ...);
+
+byte get_reg_cycles(byte default_cycles, byte hl_cycles, byte ixiy_d_cycles, byte ixiy_l_h_cycles, const byte* reg)
+{
+    if (reg == TABLE_R(2)) return hl_cycles;
+    if (table_state == IX_D || table_state == IY_D) return ixiy_d_cycles;
+    if (reg == &cpu.IXL || reg == &cpu.IXH || reg == &cpu.IYL || reg == &cpu.IYH) return ixiy_l_h_cycles;
+    return default_cycles;
+}
+
+byte get_rp_cycles(byte default_cycles, byte ixiy_cycles, const word* reg)
+{
+    if (table_state == IX_D || table_state == IY_D) return ixiy_cycles;
+    return default_cycles;
+}
 
 char* rp_to_str(const word* reg)
 {
@@ -59,49 +74,49 @@ byte ADD_A(byte* reg)
 {
     trace_instruction("ADD A, %s\n", r_to_str(reg));
     ADD_B(&cpu.A, reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte ADC_A(byte* reg)
 {
     trace_instruction("ADC A, %s\n", r_to_str(reg));
     ADC_B(&cpu.A, reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte SUB(byte* reg)
 {
     trace_instruction("SUB %s\n", r_to_str(reg));
     SUB_B(&cpu.A, reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte SBC_A(byte* reg)
 {
     trace_instruction("SBC A, %s\n", r_to_str(reg));
     SBC_B(&cpu.A, reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte AND(byte* reg)
 {
     trace_instruction("AND %s\n", r_to_str(reg));
     AND_B(reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte XOR(byte* reg)
 {
     trace_instruction("XOR %s\n", r_to_str(reg));
     XOR_B(reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte OR(byte* reg)
 {
     trace_instruction("OR %s\n", r_to_str(reg));
     OR_B(reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 byte CP(byte* reg)
 {
     trace_instruction("CP %s\n", r_to_str(reg));
     CP_B(reg);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg);
 }
 
 // ALU_n handlers
@@ -109,49 +124,49 @@ byte ADD_A_N(byte* n)
 {
     trace_instruction("ADD A, 0x%02X\n", *n);
     ADD_B(&cpu.A, n);
-    return 0;
+    return 7;
 }
 byte ADC_A_N(byte* n)
 {
     trace_instruction("ADC A, 0x%02X\n", *n);
     ADC_B(&cpu.A, n);
-    return 0;
+    return 7;
 }
 byte SUB_N(byte* n)
 {
     trace_instruction("SUB 0x%02X\n", *n);
     SUB_B(&cpu.A, n);
-    return 0;
+    return 7;
 }
 byte SBC_A_N(byte* n)
 {
     trace_instruction("SBC A, 0x%02X\n", *n);
     SBC_B(&cpu.A, n);
-    return 0;
+    return 7;
 }
 byte AND_N(byte* n)
 {
     trace_instruction("AND 0x%02X\n", *n);
     AND_B(n);
-    return 0;
+    return 7;
 }
 byte XOR_N(byte* n)
 {
     trace_instruction("XOR 0x%02X\n", *n);
     XOR_B(n);
-    return 0;
+    return 7;
 }
 byte OR_N(byte* n)
 {
     trace_instruction("OR 0x%02X\n", *n);
     OR_B(n);
-    return 0;
+    return 7;
 }
 byte CP_N(byte* n)
 {
     trace_instruction("CP 0x%02X\n", *n);
     CP_B(n);
-    return 0;
+    return 7;
 }
 
 
@@ -163,7 +178,7 @@ byte RLC(byte* reg)
     byte rotated_out = (*reg & 0x80) >> 7;
     *reg = (*reg << 1) | rotated_out;
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte RRC(byte* reg)
 {
@@ -171,7 +186,7 @@ byte RRC(byte* reg)
     byte rotated_out = *reg & 0x01;
     *reg = (*reg >> 1) | (rotated_out << 7);
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte RL(byte* reg)
 {
@@ -180,7 +195,7 @@ byte RL(byte* reg)
     byte rotated_out = (*reg & 0x80) >> 7;
     *reg = (*reg << 1) | old_c;
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte RR(byte* reg)
 {
@@ -189,7 +204,7 @@ byte RR(byte* reg)
     byte rotated_out = *reg & 0x01;
     *reg = (*reg >> 1) | (old_c << 7);
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte SLA(byte* reg)
 {
@@ -197,7 +212,7 @@ byte SLA(byte* reg)
     byte rotated_out = (*reg & 0x80) >> 7;
     *reg = *reg << 1;
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte SRA(byte* reg)
 {
@@ -205,7 +220,7 @@ byte SRA(byte* reg)
     byte rotated_out = *reg & 0x01;
     *reg = (*reg >> 1) | (*reg & 0x80);
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte SLL(byte* reg)
 {
@@ -213,7 +228,7 @@ byte SLL(byte* reg)
     byte rotated_out = (*reg & 0x80) >> 7;
     *reg = (*reg << 1) | 1;
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte SRL(byte* reg)
 {
@@ -221,130 +236,136 @@ byte SRL(byte* reg)
     byte rotated_out = *reg & 0x01;
     *reg = *reg >> 1;
     update_flags_rotate(*reg, rotated_out, 0);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 
 
 byte NOP()
 {
     trace_instruction("NOP\n");
-    return 0;
+    return 4;
 }
 byte EX_RP_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("EX %s, %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
     EX_W(reg_1, reg_2);
-    return 0;
+    return get_rp_cycles(4, 0, reg_1);
 }
 byte EX_MEM_RP_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("EX (%s), %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
     EX_B(get_mem_write(*reg_1), RP_LO(reg_2));
     EX_B(get_mem_write((*reg_1 + 1)), RP_HI(reg_2));
-    return 0;
+    return get_rp_cycles(19, 23, reg_1);
 }
 byte DJNZ(byte _d)
 {
     trace_instruction("DJNZ %d\n", (cpu.PC + (int8_t) _d));
     cpu.B--;
     if (cpu.B != 0)
+    {
         cpu.PC += (int8_t) _d;
-    return 0;
+        return 13;
+    }
+    return 8;
 }
 byte JR(byte _d)
 {
     trace_instruction("JR %d\n", (cpu.PC + (int8_t) _d));
     cpu.PC += (int8_t) _d;
-    return 0;
+    return 12;
 }
 byte JR_CC(byte index, byte _d)
 {
     trace_instruction("JR_CC_%d %d\n", table_cc_get(index), (cpu.PC + (int8_t) _d));
     if (table_cc_get(index))
+    {
         cpu.PC += (int8_t) _d;
-    return 0;
+        return 12;
+    }
+    return 7;
 }
 
 byte LD_RP_NN(word* rp, word nn)
 {
     trace_instruction("LD %s, 0x%04X\n", rp_to_str(rp), nn);
     LD_W(rp, &nn);
-    return 0;
+    return get_rp_cycles(10, 14, rp);
 }
 byte ADD_RP_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("ADD %s, %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
     ADD_W(reg_1, reg_2);
-    return 0;
+    return get_rp_cycles(7, 15, reg_1);
 }
 
 byte LD_MEM_RP_R(word* rp, byte* reg)
 {
     trace_instruction("LD (%s), %s\n", rp_to_str(rp), r_to_str(reg));
     LD_B(get_mem_write(*rp), reg);
-    return 0;
+    return 7;
 }
 
 byte LD_R_MEM_RP(byte* reg, word* rp)
 {
     trace_instruction("LD %s, (%s)\n", r_to_str(reg), rp_to_str(rp));
     LD_B(reg, get_mem_read(*rp));
-    return 0;
+    return 7;
 }
 byte LD_MEM_NN_RP(word nn, word* rp)
 {
     trace_instruction("LD (0x%04X), %s\n", nn, rp_to_str(rp));
     LD_W(get_mem_write_w(nn), rp);
-    return 0;
+    return 20;
 }
 byte LD_MEM_NN_R(word nn, byte* reg)
 {
     trace_instruction("LD (0x%04X), %s\n", nn, r_to_str(reg));
     LD_B(get_mem_write(nn), reg);
-    return 0;
+    return 13;
 }
 byte LD_RP_MEM_NN(word* rp, word nn)
 {
     trace_instruction("LD %s, (0x%04X)\n", rp_to_str(rp), nn);
     LD_W(rp, get_mem_read_w(nn));
-    return 0;
+    return 20;
 }
 byte LD_R_MEM_NN(byte* r, word nn)
 {
     trace_instruction("LD %s, (0x%04X)\n", r_to_str(r), nn);
     LD_B(r, get_mem_read(nn));
-    return 0;
+    return 13;
 }
 byte LD_R_N(byte* r, byte n)
 {
     trace_instruction("LD %s, 0x%02X\n", r_to_str(r), n);
     LD_B(r, &n);
-    return 0;
+    return get_reg_cycles(7, 10, 19, 11, r);
 }
 
 byte INC_RP(word* rp)
 {
     trace_instruction("INC %s\n", rp_to_str(rp));
     INC_W(rp);
-    return 0;
+    return get_rp_cycles(6, 10, rp);
 }
 byte DEC_RP(word* rp)
 {
     trace_instruction("DEC %s\n", rp_to_str(rp));
     DEC_W(rp);
-    return 0;
+    return get_rp_cycles(6, 10, rp);
 }
 byte INC_R(byte* reg)
 {
     trace_instruction("INC %s\n", r_to_str(reg));
     INC_B(reg);
-    return 0;
+    return get_reg_cycles(4, 11, 23, 8, reg);
 }
 byte DEC_R(byte* reg)
 {
     trace_instruction("DEC %s\n", r_to_str(reg));
     DEC_B(reg);
-    return 0;
+    return get_reg_cycles(4, 11, 23, 8, reg);
 }
 
 
@@ -355,7 +376,7 @@ byte RLCA()
     byte rotated_out = (cpu.A & 0x80) >> 7;
     cpu.A = (cpu.A << 1) | rotated_out;
     update_flags_rotate(cpu.A, rotated_out, 1);   // accumulator mode
-    return 0;
+    return 4;
 }
 byte RRCA()
 {
@@ -363,7 +384,7 @@ byte RRCA()
     byte rotated_out = cpu.A & 0x01;
     cpu.A = (cpu.A >> 1) | (rotated_out << 7);
     update_flags_rotate(cpu.A, rotated_out, 1);    // accumulator mode
-    return 0;
+    return 4;
 }
 byte RLA()
 {
@@ -372,7 +393,7 @@ byte RLA()
     byte rotated_out = (cpu.A & 0x80) >> 7;
     cpu.A = (cpu.A << 1) | old_c;
     update_flags_rotate(cpu.A, rotated_out, 1);
-    return 0;
+    return 4;
 }
 byte RRA()
 {
@@ -381,12 +402,34 @@ byte RRA()
     byte rotated_out = cpu.A & 0x01;
     cpu.A = (cpu.A >> 1) | (old_c << 7);
     update_flags_rotate(cpu.A, rotated_out, 1);
-    return 0;
+    return 4;
 }
 byte DAA()
 {
     trace_instruction("DAA\n");
-    return 0;
+    byte correction = 0;
+    byte oldA = cpu.A;
+    bool carry = check_flag(FLAG_C);
+    if (!check_flag(FLAG_N)) // addition
+    {
+        if (check_flag(FLAG_H) || (cpu.A & 0x0F) > 9) correction |= 0x06;
+        if (carry || cpu.A > 0x99)
+        {
+            correction |= 0x60;
+            carry = true;
+        }
+        cpu.A += correction;
+    }
+    else // subtraction
+    {
+        if (check_flag(FLAG_H)) correction |= 0x06;
+        if (carry) correction |= 0x60;
+        cpu.A -= correction;
+    }
+    update_flag(FLAG_H,  ((oldA ^ cpu.A) & 0x10) != 0);
+    update_flag(FLAG_C, carry);
+    update_flags(true, true, true, true, oldA, cpu.A, 0);
+    return 4;
 }
 byte CPL()
 {
@@ -394,7 +437,7 @@ byte CPL()
     cpu.A = ~cpu.A;
     set_flag(FLAG_N);
     set_flag(FLAG_H);
-    return 0;
+    return 4;
 }
 byte SCF()
 {
@@ -402,7 +445,7 @@ byte SCF()
     set_flag(FLAG_C);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
-    return 0;
+    return 4;
 }
 byte CCF()
 {
@@ -412,45 +455,46 @@ byte CCF()
 
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
-    return 0;
+    return 4;
 }
 
 byte LD_R_R(byte* reg_1, byte* reg_2)
 {
     trace_instruction("LD %s, %s\n", r_to_str(reg_1), r_to_str(reg_2));
     LD_B(reg_1, reg_2);
-    return 0;
+    return get_reg_cycles(4, 7, 19, 8, reg_1);
 }
 byte LD_RP_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("LD %s, %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
     LD_W(reg_1, reg_2);
-    return 0;
+    return get_rp_cycles(6, 10, reg_2);
 }
 byte HALT()
 {
     trace_instruction("HALT\n");
-    //for (;;);
-    return 0;
+    byte next = *get_mem_read(cpu.PC);
+    if (!(next >= 0xC7 && next <= 0xF7)) cpu.PC--; // stay on HALT unless next is RST
+    return 4;
 }
 
 byte RET_CC(byte index)
 {
     trace_instruction("RET_CC_%d\n", table_cc_get(index));
-    if (table_cc_get(index)) {cpu.PC = stack_pop_w(); return 0;}
-    return 0;
+    if (table_cc_get(index)) {cpu.PC = stack_pop_w(); return 11;}
+    return 5;
 }
 byte POP_RP(word* rp)
 {
     trace_instruction("POP %s\n", rp_to_str(rp));
     *rp = stack_pop_w();
-    return 0;
+    return get_rp_cycles(10, 14, rp);
 }
 byte RET()
 {
     trace_instruction("RET\n");
     cpu.PC = stack_pop_w();
-    return 0;
+    return 10;
 }
 byte EXX()
 {
@@ -458,71 +502,74 @@ byte EXX()
     EX_W(&cpu.BC, &cpu._BC);
     EX_W(&cpu.DE, &cpu._DE);
     EX_W(&cpu.HL, &cpu._HL);
-    return 0;
+    return 4;
 }
 byte JP_RP(word* rp)
 {
     trace_instruction("JP %s\n", rp_to_str(rp));
     JP(rp);
-    return 0;
+    return get_rp_cycles(4, 8, rp);
 }
 
 byte JP_CC(byte index, word nn)
 {
     trace_instruction("JP_CC_%d 0x%04X\n", table_cc_get(index), nn);
     if (table_cc_get(index)) JP(&nn);
-    return 0;
+    return 10;
 }
 
 byte JP_NN(word nn)
 {
     trace_instruction("JP 0x%04X\n", nn);
     JP(&nn);
-    return 0;
+    return 10;
 }
 
 byte OUT(const byte* port, const byte* value)
 {
     trace_instruction("OUT (0x%02X), %s\n", *port, r_to_str(value));
     write_port(*port, *value);
-    return 0;
+    return 11;
 }
 byte IN(byte* reg, const byte* port)
 {
     trace_instruction("IN %s, (0x%02X)\n", r_to_str(reg), *port);
     *reg = read_port(*port);
-    return 0;
+    return 11;
 }
 
 byte DI()
 {
     trace_instruction("DI\n");
-    return 0;
+    cpu.IFF = 0;
+    return 4;
 }
 byte EI()
 {
     trace_instruction("EI\n");
-    return 0;
+    cpu.IFF |= 3; // set both IFF1 and IFF2
+    cpu.nmi_enabled = false; // EI disables NMI until after the next instruction
+    return 4;
 }
 
 byte CALL_CC(byte index, word nn)
 {
     trace_instruction("CALL_CC_%d 0x%04X\n", table_cc_get(index), nn);
-    if (table_cc_get(index)) CALL(&nn);
-    return 0;
+    if (table_cc_get(index)){ CALL(&nn); return 17;}
+    return 10;
 }
 
 byte PUSH_RP(word* rp)
 {
     trace_instruction("PUSH %s\n", rp_to_str(rp));
     stack_push_w(*rp);
-    return 0;
+    return get_rp_cycles(11, 15, rp);
 }
 byte CALL_NN(word nn)
 {
     trace_instruction("CALL 0x%04X\n", nn);
     CALL(&nn);
-    return 0;
+    return 17;
 }
 
 // RST
@@ -531,7 +578,7 @@ byte RST(byte value)
     trace_instruction("RST 0x%02X\n", value);
     stack_push_w(cpu.PC + 1);
     cpu.PC = value;
-    return 0;
+    return 11;
 }
 
 // CB prefixed
@@ -544,19 +591,19 @@ byte BIT(byte bit, const byte* reg)
     bit_value == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z);
     bit_value == 0 ? set_flag(FLAG_PV) : clear_flag(FLAG_PV);
     bit == 7 && bit_value ? set_flag(FLAG_S) : clear_flag(FLAG_S);
-    return 0;
+    return get_reg_cycles(8,12, 20, 0, reg);
 }
 byte RES(byte bit, byte* reg)
 {
     trace_instruction("RES %d %s\n", bit, r_to_str(reg));
     *reg &= ~(1 << bit);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte SET(byte bit, byte* reg)
 {
     trace_instruction("SET %d %s\n", bit, r_to_str(reg));
     *reg |= (1 << bit);
-    return 0;
+    return get_reg_cycles(8,15, 23, 0, reg);
 }
 
 byte RES_LD(byte bit, byte* reg, byte* copy_reg)
@@ -564,7 +611,7 @@ byte RES_LD(byte bit, byte* reg, byte* copy_reg)
     trace_instruction("LD %s, [RES %d, %s]\n", r_to_str(copy_reg), bit, r_to_str(reg));
     *reg &= ~(1 << bit);
     *copy_reg = *reg;
-    return 0;
+    return 23;
 }
 
 byte SET_LD(byte bit, byte* reg, byte* copy_reg)
@@ -572,25 +619,40 @@ byte SET_LD(byte bit, byte* reg, byte* copy_reg)
     trace_instruction("LD %s, [SET %d, %s]\n", r_to_str(copy_reg), bit, r_to_str(reg));
     *reg |= (1 << bit);
     *copy_reg = *reg;
-    return 0;
+    return 23;
 }
 
 byte IN_FLAGS(const byte* port)
 {
     trace_instruction("IN_FLAGS (0x%02X)\n", *port);
-    return 0;
+    byte data = read_port(*port);
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_H);
+    update_flag(FLAG_S, data & 0x80);
+    update_flag(FLAG_Z, data == 0);
+    int parity = 0;
+    byte tmp = data;
+    for (int i = 0; i < 8; i++)
+    {
+        if (tmp & 1) parity++;
+        tmp >>= 1;
+    }
+    (parity % 2 == 0) ? set_flag(FLAG_PV) : clear_flag(FLAG_PV);
+    return 12;
 }
 
 // ED prefixed
 byte SBC_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("SBC %s, %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
-    return 0;
+    SBC_W(reg_1, reg_2);
+    return 15;
 }
 byte ADC_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("ADC %s, %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
-    return 0;
+    ADC_W(reg_1, reg_2);
+    return 15;
 }
 
 byte NEG_R(byte* reg)
@@ -605,111 +667,248 @@ byte NEG_R(byte* reg)
     update_flag(FLAG_H, (original & 0x0F) != 0);
     update_flag(FLAG_Z, res == 0);
     update_flag(FLAG_S, res & 0x80);
-    return 0;
+    return 8;
 }
 
 byte RETN()
 {
     trace_instruction("RETN\n");
-    return 0;
+    cpu.PC = stack_pop_w();
+    cpu.IFF = (cpu.IFF & 2) ? (cpu.IFF | 1) : (cpu.IFF & ~1); // IFF1 = IFF2
+    return 14;
 }
 byte RETI()
 {
     trace_instruction("RETI\n");
-    return 0;
+    cpu.PC = stack_pop_w();
+    // TODO: signal I/O device the interrupt has finished
+    return 14;
 }
 byte IM(byte mode)
 {
     if (mode != 2 && mode != 6) printf("Warning: Interrupt mode set to unsupported mode %d\n", mode);
-    else trace_instruction("IM 1\n");
-    return 0;
+    else
+    {
+        trace_instruction("IM 1\n");
+        cpu.IM = mode;
+    }
+    return 8;
 }
 byte NONI()
 {
     trace_instruction("NONI\n");
-    return 0;
+    return 8;
 }
 
 // BLI Table handlers
 byte LDI()
 {
     trace_instruction("LDI\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    *get_mem_write(cpu.DE) = data;
+    cpu.HL++;
+    cpu.DE++;
+    cpu.BC--;
+    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_H);
+    return 16;
 }
 byte CPI()
 {
     trace_instruction("CPI\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    byte result = cpu.A - data;
+    cpu.HL++;
+    cpu.BC--;
+    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    set_flag(FLAG_N);
+    update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
+    update_flag(FLAG_Z, result == 0);
+    update_flag(FLAG_S, result & 0x80);
+    return 16;
 }
 byte INI()
 {
     trace_instruction("INI\n");
-    return 0;
+    byte data = read_port(cpu.C); // BC register pair, C is port
+    *get_mem_write(cpu.HL) = data;
+    cpu.HL++;
+    cpu.B--;
+    set_flag(FLAG_N);
+    return 16;
 }
 byte OUTI()
 {
     trace_instruction("OUTI\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    write_port(cpu.C, data); // BC register pair, C is port
+    cpu.HL++;
+    set_flag(FLAG_N);
+    return 16;
 }
 byte LDD()
 {
     trace_instruction("LDD\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    *get_mem_write(cpu.DE) = data;
+    cpu.HL--;
+    cpu.DE--;
+    cpu.BC--;
+    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_H);
+    return 16;
 }
 byte CPD()
 {
     trace_instruction("CPD\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    byte result = cpu.A - data;
+    cpu.HL--;
+    cpu.BC--;
+    set_flag(FLAG_N);
+    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
+    update_flag(FLAG_Z, result == 0);
+    update_flag(FLAG_S, result & 0x80);
+    return 16;
 }
 byte IND()
 {
     trace_instruction("IND\n");
-    return 0;
+    byte data = read_port(cpu.C); // BC register pair, C is port
+    *get_mem_write(cpu.HL) = data;
+    cpu.HL--;
+    cpu.B--;
+    set_flag(FLAG_N);
+    return 16;
 }
 byte OUTD()
 {
     trace_instruction("OUTD\n");
-    return 0;
+    cpu.B--;
+    byte data = *get_mem_read(cpu.HL);
+    write_port(cpu.C, data); // BC register pair, C is port
+    cpu.HL--;
+    set_flag(FLAG_N);
+    return 16;
 }
 byte LDIR()
 {
     trace_instruction("LDIR\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    *get_mem_write(cpu.DE) = data;
+    cpu.HL++;
+    cpu.DE++;
+    cpu.BC--;
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_PV);
+    clear_flag(FLAG_H);
+    if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    return 16;
 }
 byte CPIR()
 {
     trace_instruction("CPIR\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    byte result = cpu.A - data;
+    cpu.HL++;
+    cpu.BC--;
+    set_flag(FLAG_N);
+    update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
+    update_flag(FLAG_Z, result == 0);
+    update_flag(FLAG_S, result & 0x80);
+    if (cpu.BC != 0 && result != 0)
+    {
+        cpu.PC -= 2; // repeat instruction
+        clear_flag(FLAG_PV);
+        return 21;
+    }
+    set_flag(FLAG_PV);
+    return 16;
 }
 byte INIR()
 {
     trace_instruction("INIR\n");
-    return 0;
+    byte data = read_port(cpu.C); // BC register pair, C is port
+    *get_mem_write(cpu.HL) = data;
+    cpu.HL++;
+    cpu.B--;
+    set_flag(FLAG_N);
+    set_flag(FLAG_Z);
+    if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    return 16;
 }
 byte OTIR()
 {
     trace_instruction("OTIR\n");
-    return 0;
+    cpu.B--;
+    byte data = *get_mem_read(cpu.HL);
+    write_port(cpu.C, data); // BC register pair, C is port
+    cpu.HL++;
+    set_flag(FLAG_N);
+    set_flag(FLAG_Z);
+    if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    return 16;
 }
 byte LDDR()
 {
     trace_instruction("LDDR\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    *get_mem_write(cpu.DE) = data;
+    cpu.HL--;
+    cpu.DE--;
+    cpu.BC--;
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_PV);
+    clear_flag(FLAG_H);
+    if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    return 16;
 }
 byte CPDR()
 {
     trace_instruction("CPDR\n");
-    return 0;
+    byte data = *get_mem_read(cpu.HL);
+    byte result = cpu.A - data;
+    cpu.HL--;
+    cpu.BC--;
+    set_flag(FLAG_N);
+    update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
+    update_flag(FLAG_Z, result == 0);
+    update_flag(FLAG_S, result & 0x80);
+    if (cpu.BC != 0 && result != 0)
+    {
+        cpu.PC -= 2; // repeat instruction
+        clear_flag(FLAG_PV);
+        return 21;
+    }
+    set_flag(FLAG_PV);
+    return 16;
 }
 byte INDR()
 {
     trace_instruction("INDR\n");
-    return 0;
+    byte data = read_port(cpu.C); // BC register pair, C is port
+    *get_mem_write(cpu.HL) = data;
+    cpu.HL--;
+    cpu.B--;
+    set_flag(FLAG_N);
+    set_flag(FLAG_Z);
+    if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    return 16;
 }
 byte OTDR()
 {
     trace_instruction("OTDR\n");
-    return 0;
+    cpu.B--;
+    byte data = *get_mem_read(cpu.HL);
+    write_port(cpu.C, data); // BC register pair, C is port
+    cpu.HL--;
+    set_flag(FLAG_N);
+    set_flag(FLAG_Z);
+    if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    return 16;
 }
 
 
@@ -721,7 +920,7 @@ byte RLC_LD(byte* i__d, byte* copy_reg)
     *i__d = (*i__d << 1) | rotated_out;
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte RRC_LD(byte* i__d, byte* copy_reg)
 {
@@ -730,7 +929,7 @@ byte RRC_LD(byte* i__d, byte* copy_reg)
     *i__d = (*i__d >> 1) | (rotated_out << 7);
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte RL_LD(byte* i__d, byte* copy_reg)
 {
@@ -740,7 +939,7 @@ byte RL_LD(byte* i__d, byte* copy_reg)
     *i__d = (*i__d << 1) | old_c;
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte RR_LD(byte* i__d, byte* copy_reg)
 {
@@ -750,7 +949,7 @@ byte RR_LD(byte* i__d, byte* copy_reg)
     *i__d = (*i__d >> 1) | (old_c << 7);
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte SLA_LD(byte* i__d, byte* copy_reg)
 {
@@ -759,7 +958,7 @@ byte SLA_LD(byte* i__d, byte* copy_reg)
     *i__d = *i__d << 1;
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte SRA_LD(byte* i__d, byte* copy_reg)
 {
@@ -768,7 +967,7 @@ byte SRA_LD(byte* i__d, byte* copy_reg)
     *i__d = (*i__d >> 1) | (*i__d & 0x80);
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte SLL_LD(byte* i__d, byte* copy_reg)
 {
@@ -777,7 +976,7 @@ byte SLL_LD(byte* i__d, byte* copy_reg)
     *i__d = (*i__d << 1) | 1;
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 byte SRL_LD(byte* i__d, byte* copy_reg)
 {
@@ -786,18 +985,68 @@ byte SRL_LD(byte* i__d, byte* copy_reg)
     *i__d = *i__d >> 1;
     update_flags_rotate(*i__d, rotated_out, 0);
     *copy_reg = *i__d;
-    return 0;
+    return 23;
 }
 
 byte RRD()
 {
     trace_instruction("RRD\n");
-    return 0;
+
+    byte mem = *get_mem_read(cpu.HL);
+
+    byte oldA = cpu.A;
+    // A and (HL) low nibbles
+    byte a_low = oldA & 0x0F;
+    byte m_low = mem & 0x0F;
+    cpu.A = (oldA & 0xF0) | m_low;
+    mem = (mem & 0xF0) | a_low;
+    *get_mem_write(cpu.HL) = mem;
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_H);
+    update_flag(FLAG_S, cpu.A & 0x80);
+    update_flag(FLAG_Z, cpu.A == 0);
+    int parity = 0;
+    byte A = cpu.A;
+    for (int i = 0; i < 8; i++)
+    {
+        if (A & 1) parity++;
+        A >>= 1;
+    }
+    update_flag(FLAG_PV, (parity % 2) == 0);
+
+    return 18;
 }
+
+
 byte RLD()
 {
     trace_instruction("RLD\n");
-    return 0;
+    byte mem = *get_mem_read(cpu.HL);
+    byte oldA = cpu.A;
+
+    // A and (HL) high and low nibbles
+    byte a_low  = oldA & 0x0F;
+    byte m_high = (mem & 0xF0) >> 4;
+    byte m_low  =  mem & 0x0F;
+    cpu.A = (oldA & 0xF0) | m_high;
+    mem = (m_low << 4) | a_low;
+    *get_mem_write(cpu.HL) = mem;
+
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_H);
+    update_flag(FLAG_S, cpu.A & 0x80);
+    update_flag(FLAG_Z, cpu.A == 0);
+
+    int parity = 0;
+    byte A = cpu.A;
+    for (int i = 0; i < 8; i++)
+    {
+        if (A & 1) parity++;
+        A >>= 1;
+    }
+    update_flag(FLAG_PV, (parity % 2) == 0);
+
+    return 18;
 }
 
 void trace_instruction(const char* format, ...)

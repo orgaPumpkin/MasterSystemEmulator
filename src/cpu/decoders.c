@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include"../../include/cpu/decoders.h"
 #include "../../include/cpu/tables.h"
 #include "../../include/cpu/cpu.h"
@@ -19,6 +18,8 @@ decoded_opcode_t split_opcode(byte opcode)
 byte decode(byte opcode)
 {
     decoded_opcode_t split = split_opcode(opcode);
+    // Enable NMI after executing any instruction (can be enabled now because interrupts are checked before decoding)
+    cpu.nmi_enabled = true;
     switch (split.x)
     {
         case 0:
@@ -433,7 +434,7 @@ byte ED_prefix()
 
 byte ED_z0(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->y != 6) return IN(TABLE_R(ED_decoded->y), (byte*) cpu.BC);
+    if (ED_decoded->y != 6) return IN(TABLE_R(ED_decoded->y), (const byte*) &cpu.BC);
     return IN_FLAGS(get_mem_read(cpu.BC));
 }
 

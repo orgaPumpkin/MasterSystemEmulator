@@ -112,7 +112,23 @@ void ADC_B(byte* dst, byte* src)
 
     *dst = result;
 }
-void ADC_W(word* dst, word* src) {}
+void ADC_W(word* dst, word* src)
+{
+    word hl = *dst;
+    word rp = *src;
+    word carry = check_flag(FLAG_C);
+
+    int full = hl + rp + carry;
+    word result = (word)full;
+    clear_flag(FLAG_N);
+    update_flag(FLAG_C, (full & 0x10000) != 0);
+    update_flag(FLAG_H, ((hl ^ rp ^ result) & 0x1000) != 0);
+    update_flag(FLAG_PV, (~(hl ^ rp) & (hl ^ result) & 0x8000) != 0);
+    update_flag(FLAG_S, (result & 0x8000) != 0);
+    update_flag(FLAG_Z, result == 0);
+
+    *dst = result;
+}
 
 void SUB_B(byte* dst, byte* src)
 {
@@ -141,7 +157,26 @@ void SBC_B(byte* dst, byte* src)
     update_flag(FLAG_C, old < (*src + carry));
     *dst = result;
 }
-void SBC_W(word* dst, word* src) {}
+void SBC_W(word* dst, word* src)
+{
+    word hl = *dst;
+    word rp = *src;
+    word carry = check_flag(FLAG_C);
+
+    int full = hl - rp - carry;
+    word result = (word)full;
+    set_flag(FLAG_N);
+    update_flag(FLAG_C, (full & 0x10000) != 0);
+    update_flag(FLAG_H, ((hl ^ rp ^ result) & 0x1000) != 0);
+    update_flag(FLAG_PV, ((hl ^ rp) & (hl ^ result) & 0x8000) != 0);
+    update_flag(FLAG_S, (result & 0x8000) != 0);
+    update_flag(FLAG_Z, result == 0);
+
+    *dst = result;
+}
+
+
+
 
 void AND_B(byte* src)
 {

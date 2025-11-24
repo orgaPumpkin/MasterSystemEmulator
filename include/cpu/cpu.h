@@ -35,6 +35,10 @@ typedef struct cpu_t
 
     // 16-bit registers
     word SP, PC;
+
+    byte IFF; // Interrupt Flip-Flop (IFF1 - bit 0 and IFF2 - bit 1), to check if set use (cpu.IFF & 1) or (cpu.IFF & 2)
+    bool nmi_enabled; // Non-Maskable Interrupt enabled
+    byte IM; // Interrupt Mode (Only support mode 1)
 } cpu_t;
 
 extern cpu_t cpu;
