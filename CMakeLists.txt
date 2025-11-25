@@ -3,6 +3,7 @@ project(MasterSystemEmulator C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_modules)
+set(SDL2_PATH ${CMAKE_SOURCE_DIR}/libraries/SDL)
 find_package(SDL2 REQUIRED)
 include_directories(${SDL2_INCLUDE_DIRS})
 include_directories(${CMAKE_SOURCE_DIR}/include)
@@ -29,7 +30,9 @@ add_executable(MasterSystemEmulator src/main.c
         src/vdp/vram.c
         src/cpu/helpers.c
         include/gui/gui.h
-        src/gui/gui.c)
+        src/gui/gui.c
+        include/gui/keyboard.h
+        src/gui/keyboard.c)
 
 
 if(WIN32)

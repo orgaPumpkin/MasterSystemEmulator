@@ -84,8 +84,12 @@ byte JP_CC(byte index, word nn);
 
 byte JP_NN(word nn);
 
-byte OUT(const byte* port, const byte* value);
-byte IN(byte* reg, const byte* port);
+byte OUT_N_R(const byte* port, const byte* value_reg);
+byte OUT_R_R(const byte* port, const byte* value_reg);
+byte OUT_R_0(const byte* port);
+
+byte IN_R_N(byte* reg, const byte* port);
+byte IN_R_R(byte* dst_reg, const byte* port_reg);
 
 byte DI();
 byte EI();
@@ -107,7 +111,7 @@ byte SET(byte bit, byte* reg);
 byte RES_LD(byte bit, byte* reg, byte* copy_reg);
 byte SET_LD(byte bit, byte* reg, byte* copy_reg);
 
-byte IN_FLAGS(const byte* port);
+byte IN_FLAGS(const byte* port_reg);
 
 // ED prefixed
 byte SBC_RP(word* reg_1, word* reg_2);

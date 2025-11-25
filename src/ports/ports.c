@@ -1,26 +1,20 @@
 #include "ports/ports.h"
+#include <stdio.h>
+
 #include "vdp/vdp_commands.h"
 #include "cpu/cpu.h"
-#include <stdio.h>
+#include "gui/keyboard.h"
 
 
 struct ports ports;
-
-byte get_io_a()
-{
-    return 0x00; // TODO: get and parse input from keyboard
-}
-byte get_io_b()
-{
-    return 0x00; // TODO: get and parse input from keyboard
-}
 
 byte read_port(byte port)
 {
     byte res = *get_mem_read(cpu.PC - 1);
 
-    if (ports.memory_enables & (1 << 7))    // io disabled
+    if (!(ports.memory_enables & (1 << 7)))    // io disabled
         return res;
+
 
     if (port <= 0x3F) {
         // memory enables and io control are write only

@@ -318,7 +318,7 @@ byte x3_z3_y2_decode()
     const byte* n = get_mem_read(cpu.PC);
     cpu.PC++;
 
-    return OUT(n, &cpu.A);
+    return OUT_N_R(n, &cpu.A);
 }
 
 byte x3_z3_y3_decode()
@@ -326,7 +326,7 @@ byte x3_z3_y3_decode()
     // Input contents from port n to A (IN A, (n))
     const byte* n = get_mem_read(cpu.PC);
     cpu.PC++;
-    return IN(&cpu.A, get_mem_read(*n));
+    return IN_R_N(&cpu.A, n);
 }
 
 
@@ -434,15 +434,15 @@ byte ED_prefix()
 
 byte ED_z0(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->y != 6) return IN(TABLE_R(ED_decoded->y), (const byte*) &cpu.BC);
-    return IN_FLAGS(get_mem_read(cpu.BC));
+    if (ED_decoded->y != 6) return IN_R_R(TABLE_R(ED_decoded->y), (const byte*) &cpu.BC);
+    return IN_FLAGS((byte*)&cpu.BC);
 }
 
 
 byte ED_z1(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->y != 6) return OUT(get_mem_read(cpu.BC), TABLE_R(ED_decoded->y));
-    return OUT(get_mem_read(cpu.BC), 0);
+    if (ED_decoded->y != 6) return OUT_R_R((byte*)&cpu.BC, TABLE_R(ED_decoded->y));
+    return OUT_R_0((byte*)&cpu.BC);
 }
 
 byte ED_z2(decoded_opcode_t* ED_decoded)
