@@ -525,18 +525,42 @@ byte JP_NN(word nn)
     return 10;
 }
 
-byte OUT(const byte* port, const byte* value)
+byte OUT_N_R(const byte* port, const byte* value_reg)
 {
-    trace_instruction("OUT (0x%02X), %s\n", *port, r_to_str(value));
-    write_port(*port, *value);
+    trace_instruction("OUT (0x%02X), %s\n", *port, r_to_str(value_reg));
+    write_port(*port, *value_reg);
     return 11;
 }
-byte IN(byte* reg, const byte* port)
+
+byte OUT_R_R(const byte* port_reg, const byte* value_reg)
+{
+    trace_instruction("OUT (%s), %s\n", r_to_str(port_reg), r_to_str(value_reg));
+    write_port(*port_reg, *value_reg);
+    return 12;
+}
+
+byte OUT_R_0(const byte* port_reg)
+{
+    trace_instruction("OUT (%s), 0\n", r_to_str(port_reg));
+    write_port(*port_reg, 0);
+    return 12;
+}
+
+
+byte IN_R_N(byte* reg, const byte* port)
 {
     trace_instruction("IN %s, (0x%02X)\n", r_to_str(reg), *port);
     *reg = read_port(*port);
     return 11;
 }
+
+byte IN_R_R(byte* dst_reg, const byte* port_reg)
+{
+    trace_instruction("IN %s, (%s)\n", r_to_str(dst_reg), r_to_str(port_reg));
+    *dst_reg = read_port(*port_reg);
+    return 12;
+}
+
 
 byte DI()
 {
@@ -622,10 +646,10 @@ byte SET_LD(byte bit, byte* reg, byte* copy_reg)
     return 23;
 }
 
-byte IN_FLAGS(const byte* port)
+byte IN_FLAGS(const byte* port_reg)
 {
-    trace_instruction("IN_FLAGS (0x%02X)\n", *port);
-    byte data = read_port(*port);
+    trace_instruction("IN_FLAGS (%s)\n", r_to_str(port_reg));
+    byte data = read_port(*port_reg);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
     update_flag(FLAG_S, data & 0x80);
