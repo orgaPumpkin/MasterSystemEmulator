@@ -83,7 +83,9 @@ void write_port(byte port, byte value)
 }
 
 // ports that only the vdp can write to, and are read only to the cpu
-void write_vdp_status(byte value){ ports.vdp_status = value; }
+
+// set bit at pos to 1, the port is cleared automatically after read
+void set_vdp_status_bit(byte pos){ ports.vdp_status = ports.vdp_status | 1 << pos; }
 void write_v_counter(byte value){ ports.v_counter = value; }
 void write_h_counter(byte value){ ports.h_counter = value; }
 
