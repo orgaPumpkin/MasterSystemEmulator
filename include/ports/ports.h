@@ -1,7 +1,7 @@
 #ifndef MASTERSYSTEMEMULATOR_PORTS_H
 #define MASTERSYSTEMEMULATOR_PORTS_H
 
-#include "../types.h"
+#include "types.h"
 
 // 3E: Memory Enables
 // 3F: Joystick port control

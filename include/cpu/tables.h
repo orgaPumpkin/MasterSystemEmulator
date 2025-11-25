@@ -3,7 +3,7 @@
 
 
 #include "handlers.h"
-#include "../memory/memory.h"
+#include "memory/memory.h"
 
 typedef struct cpu_t cpu_t;
 
@@ -36,7 +36,8 @@ void restore_tables();
 extern byte* table_r[8];
 extern word* table_rp[4];
 extern word* table_rp2[4];
-extern alu_handler table_alu[8];
+extern alu_handler table_alu_r[8];
+extern alu_handler table_alu_n[8];
 extern rot_handler table_rot[8];
 extern ld_rot_handler ld_table_rot[8];
 extern bli_handler table_bli[4][4];

@@ -1,9 +1,9 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "readability-const-return-type"
 #pragma ide diagnostic ignored "misc-no-recursion"
-#include "../../include/memory/memory.h"
-#include "../../include/ports/ports.h"
-#include "../../include/cpu/cpu.h"
+#include "memory/memory.h"
+#include "ports/ports.h"
+#include "cpu/cpu.h"
 #include <stdio.h>
 
 #define CART_MASK (1 << 6)

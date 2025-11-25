@@ -1,7 +1,6 @@
-#include "../../include/ports/ports.h"
-#include "../../include/vdp/vdp_commands.h"
-#include "../../include/cpu/cpu.h"
-#include "../../include/memory/memory.h"
+#include "ports/ports.h"
+#include "vdp/vdp_commands.h"
+#include "cpu/cpu.h"
 #include <stdio.h>
 
 

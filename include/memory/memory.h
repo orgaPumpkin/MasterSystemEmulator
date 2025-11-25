@@ -1,7 +1,7 @@
 #ifndef MASTERSYSTEMEMULATOR_MEMORY_H
 #define MASTERSYSTEMEMULATOR_MEMORY_H
 
-#include "../../include/types.h"
+#include "types.h"
 
 #define PAGE_SIZE 0x4000
 
