@@ -27,7 +27,7 @@ struct ports
 byte read_port(byte port);
 void write_port(byte port, byte value);
 
-void write_vdp_status(byte value);
+void set_vdp_status_bit(byte pos);
 void write_v_counter(byte value);
 void write_h_counter(byte value);
 
