@@ -5,7 +5,7 @@
 #ifndef MASTERSYSTEMEMULATOR_HELPERS_H
 #define MASTERSYSTEMEMULATOR_HELPERS_H
 
-#include "../types.h"
+#include "types.h"
 
 void stack_push(byte value);
 void stack_push_w(word value);

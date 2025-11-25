@@ -1,4 +1,4 @@
-#include "../../include/cpu/cpu.h"
+#include "cpu/cpu.h"
 cpu_t cpu;
 
 void set_flag(byte mask){cpu.F |= mask;}

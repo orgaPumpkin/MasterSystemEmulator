@@ -1,7 +1,7 @@
 #ifndef MASTERSYSTEMEMULATOR_HANDLERS_H
 #define MASTERSYSTEMEMULATOR_HANDLERS_H
 
-#include "../types.h"
+#include "types.h"
 
 // ALU handlers
 byte ADD_A(byte* reg);

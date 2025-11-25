@@ -1,5 +1,5 @@
-#include "../../include/cpu/tables.h"
-#include "../../include/cpu/cpu.h"
+#include "cpu/tables.h"
+#include "cpu/cpu.h"
 
 
 byte* table_r[8];

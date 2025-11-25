@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.27.8)
 project(MasterSystemEmulator C)
 
 set(CMAKE_C_STANDARD 11)
+set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake_modules)
+find_package(SDL2 REQUIRED)
+include_directories(${SDL2_INCLUDE_DIRS})
+include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/libraries/SDL/include)
 
 add_executable(MasterSystemEmulator src/main.c
         include/ports/ports.h
@@ -18,4 +23,18 @@ add_executable(MasterSystemEmulator src/main.c
         src/memory/memory.c
         src/cpu/decoders.c
         include/cpu/decoders.h
-        src/cpu/helpers.c)
+        src/cpu/helpers.c
+        include/gui/gui.h
+        src/gui/gui.c)
+
+
+if(WIN32)
+    target_link_options(MasterSystemEmulator PRIVATE -mconsole)
+endif()
+
+target_link_libraries(${PROJECT_NAME} ${SDL2_LIBRARY})
+
+add_custom_command(TARGET MasterSystemEmulator POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/libraries/SDL/bin/SDL2.dll"
+        $<TARGET_FILE_DIR:MasterSystemEmulator>)
