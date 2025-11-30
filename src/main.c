@@ -10,7 +10,7 @@ int main(int argc, char* argv[])
 {
     // Initialize tables and memory
     init_tables();
-    init_mem("C:/Users/Cyber_User/Downloads/hello(2).bin", "roms/card.sms", "roms/cartridge.sms");
+    init_mem("roms/bios.sms", "roms/card.sms", "roms/cartridge.sms");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, BIOS and RAM
     init_win();
     // pass on the bios
