@@ -4,12 +4,13 @@
 #include "ports/ports.h"
 #include "cpu/decoders.h"
 #include "gui/gui.h"
-
+#include "vdp/vdp.h"
 
 int main(int argc, char* argv[])
 {
     // Initialize tables and memory
     init_tables();
+    init_vdp();
     init_mem("roms/bios.sms", "roms/card.sms", "roms/cartridge.sms");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, BIOS and RAM
     init_win();
