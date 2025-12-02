@@ -17,7 +17,7 @@ typedef struct tile_t {
     bool h_flip : 1;        // horizontal flip
     bool v_flip : 1;        // vertical flip
     bool palette : 1;       // select second palette
-    bool priority : 1;     // priority flag (background over sprites)
+    bool priority : 1;      // priority flag (background over sprites)
     byte unused : 3;        // unused bits
 } tile_t;
 
@@ -26,5 +26,15 @@ typedef struct sprite_t {
     byte horiz_pos;
     byte pattern_index; // 8 bits of pattern index, the 9th one is at R6
 } sprite_t;
+
+
+tile_t get_tile(byte h, byte v);
+sprite_t get_sprite(byte index);
+pattern_t get_pattern(word index);
+pattern_t get_sprite_pattern(byte index);
+byte get_color(byte index, bool palette);
+
+// for debug purposes only!
+vram_t* get_vram();
 
 #endif //MASTERSYSTEMEMULATOR_VRAM_H
