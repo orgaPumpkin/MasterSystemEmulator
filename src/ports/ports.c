@@ -32,6 +32,7 @@ byte read_port(byte port)
         }
     } else if (port <= 0xBF) {
         if (port % 2 == 0) {
+            get_vdp_data(&ports.vdp_data);
             res = ports.vdp_data;
         } else {
             res = ports.vdp_status;
@@ -65,6 +66,7 @@ void write_port(byte port, byte value)
     } else if (port <= 0xBF) {
         if (port % 2 == 0) {
             ports.vdp_data = value;
+            send_vdp_data(value);    // notify vdp of data
         } else {
             ports.vdp_command = value;
             send_vdp_command(value);    // notify vdp of command
