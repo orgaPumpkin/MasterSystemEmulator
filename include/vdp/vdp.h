@@ -5,10 +5,13 @@
 
 typedef struct vdp_t {
     byte registers[11];         // the 11 VDP registers
-    byte command_registers[2];  // 2 registers that are used for command decoding
     byte v_counter;             // vertical (line) counter
     byte h_counter;             // horizontal counter
     byte line_int_counter;      // line interrupt counter
+    byte first_command;         // first byte of vdp command
+    bool received_first_byte;   // whether the first byte of vdp command has been received
+    word addr;                   // address for vdp data port
+    byte mode;                  // current vdp mode
 } vdp_t;
 
 extern vdp_t vdp;

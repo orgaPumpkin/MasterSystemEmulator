@@ -32,7 +32,8 @@ add_executable(MasterSystemEmulator src/main.c
         include/gui/gui.h
         src/gui/gui.c
         include/gui/keyboard.h
-        src/gui/keyboard.c)
+        src/gui/keyboard.c
+        src/vdp/vdp_commands.c)
 
 
 if(WIN32)

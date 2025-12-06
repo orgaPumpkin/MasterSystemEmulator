@@ -15,7 +15,7 @@ int main(int argc, char* argv[])
     get_ports()->memory_enables = 0b11100011; // Enable I/O, BIOS and RAM
     init_win();
     // pass on the bios
-    while (*get_mem_read(cpu.PC) != 0/*cpu.PC <= 0x175*/)
+    while (1)
     {
         sdl_event_poll(0, 0, 255); // set background to blue during cpu execution
 

@@ -8,6 +8,7 @@ typedef struct vram_t {
     byte cram[32];      // 32 bytes of CRAM
 } vram_t;
 
+
 typedef struct pattern_t {
     byte rows[8][4];   // 8 rows of 4 bytes (half a byte per pixel)
 } pattern_t;
@@ -36,5 +37,7 @@ byte get_color(byte index, bool palette);
 
 // for debug purposes only!
 vram_t* get_vram();
+
+extern vram_t vram;
 
 #endif //MASTERSYSTEMEMULATOR_VRAM_H
