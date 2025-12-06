@@ -52,7 +52,7 @@ byte read_port(byte port)
 
 void write_port(byte port, byte value)
 {
-    if (ports.memory_enables & (1 << 7))    // io disabled
+    if (!(ports.memory_enables & (1 << 7)))    // io disabled
         return;
 
     if (port <= 0x3F) {

@@ -90,7 +90,7 @@ void JP(const word* addr) {cpu.PC = *addr;}
 
 void CALL(const word* addr)
 {
-    stack_push_w(cpu.PC + 3);
+    stack_push_w(cpu.PC);
     cpu.PC = *addr;
 }
 

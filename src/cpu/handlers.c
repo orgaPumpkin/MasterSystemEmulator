@@ -600,7 +600,7 @@ byte CALL_NN(word nn)
 byte RST(byte value)
 {
     trace_instruction("RST 0x%02X\n", value);
-    stack_push_w(cpu.PC + 1);
+    stack_push_w(cpu.PC);
     cpu.PC = value;
     return 11;
 }
