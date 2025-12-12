@@ -156,4 +156,6 @@ byte SRL_LD(byte* i__d, byte* copy_reg);
 byte RRD();
 byte RLD();
 
+extern bool logging_enabled;
+
 #endif //MASTERSYSTEMEMULATOR_HANDLERS_H
