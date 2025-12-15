@@ -1073,8 +1073,10 @@ byte RLD()
     return 18;
 }
 
+bool logging_enabled = true;
 void trace_instruction(const char* format, ...)
 {
+    if (!logging_enabled) return;
     va_list args;
     va_start(args, format);
 
