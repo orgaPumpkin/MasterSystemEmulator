@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "gui/gui.h"
 
 #include "SDL.h"
@@ -41,7 +42,7 @@ void sdl_event_poll(byte r, byte g, byte b)
 }
 
 
-void render_frame(video_data_t video_data[256][192])
+void refresh_screen()
 {
     if (!sdl_running) return;
 
@@ -61,6 +62,8 @@ void render_frame(video_data_t video_data[256][192])
 
     SDL_RenderPresent(sdl_renderer);
 }
+
+
 
 
 void sdl_cleanup()

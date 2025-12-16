@@ -6,11 +6,12 @@
 #define MASTERSYSTEMEMULATOR_GUI_H
 
 #include "SDL.h"
+#include "vdp/vdp.h"
 
 void init_win();
 
 void sdl_event_poll(Uint8 r, Uint8 g, Uint8 b);
-
+void refresh_screen();
 
 void sdl_cleanup();
 

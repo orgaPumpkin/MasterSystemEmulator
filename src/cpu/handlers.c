@@ -1081,7 +1081,7 @@ void trace_instruction(const char* format, ...)
     va_start(args, format);
 
     // stdout for now, later switched to custom debug console
-    vfprintf(stdout, format, args);
+   // vfprintf(stdout, format, args);
 
     va_end(args);
 }

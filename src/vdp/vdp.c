@@ -2,6 +2,7 @@
 #include "ports/ports.h"
 #include "vdp/vram.h"
 #include <intrin.h>
+#include <stdio.h>
 
 #define VISIBLE_SCREEN_HEIGHT 192
 #define TOTAL_SCREEN_HEIGHT 262
@@ -31,6 +32,7 @@ void init_vdp() {
 // return: is there an interrupt waiting
 bool run_vdp()
 {
+    line_constructor(vdp.v_counter);
 
     vdp.pending_interrupt |= gen_vdp_interrupt();
 
@@ -73,19 +75,20 @@ void clear_vdp_interrupt()
 }
 
 
+
 void construct_background_tiles(int line)
 {
-    int tile_row = line / 8;    // Name table row
-    int row_inside = line % 8;    // Which row inside tile (0–7)
-    for (int tile_x = 0; tile_x < 32; tile_x++)
+    int tile_row = line / 8; // each tile is 8 pixels high
+    int row_inside = line % 8; // row inside the tile
+    for (int tile_x = 0; tile_x < 32; tile_x++) // 32 tiles per row (256 / 8)
     {
         tile_t tile = get_tile(tile_x, tile_row);
         pattern_t pat = get_pattern(tile.pattern_index);
 
-        // Apply vertical flip
+        // vertical flip
         int row = tile.v_flip ? (7 - row_inside) : row_inside;
 
-        // Get the tile row's 4 bits
+        // tile row's 4 bits
         byte b0 = pat.rows[row][0];
         byte b1 = pat.rows[row][1];
         byte b2 = pat.rows[row][2];
@@ -95,7 +98,7 @@ void construct_background_tiles(int line)
         {
             int screen_x = (tile_x * 8) + pixel_x;
 
-            // Horizontal flip
+            // horizontal flip
             int bit = tile.h_flip ? pixel_x : (7 - pixel_x);
 
             // get pixel value from the bits
@@ -121,16 +124,15 @@ byte get_sprite_pixel(sprite_t sprite, int line, int px)
 {
     pattern_t pattern = get_sprite_pattern(sprite.pattern_index);
 
-    // Calculate which row in the sprite tile we are rendering
+    // calculate which row in the sprite tile we are rendering
     int row_inside_tile = line - sprite.vert_pos;
 
-    // Each row in pattern has 4 bytes (4 bitplanes)
+    // get the 4 bits for that row
     byte b0 = pattern.rows[row_inside_tile][0];
     byte b1 = pattern.rows[row_inside_tile][1];
     byte b2 = pattern.rows[row_inside_tile][2];
     byte b3 = pattern.rows[row_inside_tile][3];
 
-    // SMS sprites: MSB left → so bit = 7 - px
     int bit = 7 - px;
 
     byte pixel =

@@ -31,7 +31,7 @@ typedef struct
 }video_data_t;
 
 extern vdp_t vdp;
-
+extern video_data_t video_data[WIDTH][HEIGHT];
 
 
 void init_vdp();
@@ -41,5 +41,5 @@ bool run_vdp();
 bool gen_vdp_interrupt();
 
 void clear_vdp_interrupt();
-
+void line_constructor(int line);
 #endif //MASTERSYSTEMEMULATOR_VDP_H
