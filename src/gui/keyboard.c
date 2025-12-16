@@ -35,3 +35,16 @@ byte get_io_b()
 
     return ~res;    // inputs are active low
 }
+
+
+bool reset_interrupt()
+{
+    static bool lastState = false;
+    const byte* keyboard = SDL_GetKeyboardState(NULL);
+
+    bool res = lastState == false && keyboard[SDL_SCANCODE_R];
+    lastState = keyboard[SDL_SCANCODE_R];
+
+    return res;
+}
+

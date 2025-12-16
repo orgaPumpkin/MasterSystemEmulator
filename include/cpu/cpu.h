@@ -36,12 +36,16 @@ typedef struct cpu_t
     // 16-bit registers
     word SP, PC;
 
+    // interrupts:
     byte IFF; // Interrupt Flip-Flop (IFF1 - bit 0 and IFF2 - bit 1), to check if set use (cpu.IFF & 1) or (cpu.IFF & 2)
-    bool nmi_enabled; // Non-Maskable Interrupt enabled
     byte IM; // Interrupt Mode (Only support mode 1)
+
+    bool MI_delayed; // whether the maskable interrupt is disabled for one instruction
 } cpu_t;
 
 extern cpu_t cpu;
+
+void init_cpu();
 
 void set_flag(byte mask);
 void clear_flag(byte mask);

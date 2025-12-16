@@ -64,8 +64,8 @@ char* r_to_str(const byte* reg)
     if (reg == &cpu._H) return "H'";
     if (reg == &cpu._L) return "L'";
     static char buf[10];
-    if (table_state == IX_D) {snprintf(buf, sizeof(buf), "(IX + %d)", d); return 0;}
-    if (table_state == IY_D) {snprintf(buf, sizeof(buf), "(IY + %d)", d); return 0;}
+    if (table_state == IX_D) {snprintf(buf, sizeof(buf), "(IX + %d)", d); return buf;}
+    if (table_state == IY_D) {snprintf(buf, sizeof(buf), "(IY + %d)", d); return buf;}
     return "(HL)";
 }
 
@@ -277,7 +277,7 @@ byte JR(byte _d)
 }
 byte JR_CC(byte index, byte _d)
 {
-    trace_instruction("JR_CC_%d %d\n", table_cc_get(index), (cpu.PC + (int8_t) _d));
+    trace_instruction("JR_CC_%d %d\n", index, (cpu.PC + (int8_t) _d));
     if (table_cc_get(index))
     {
         cpu.PC += (int8_t) _d;
@@ -572,7 +572,7 @@ byte EI()
 {
     trace_instruction("EI\n");
     cpu.IFF |= 3; // set both IFF1 and IFF2
-    cpu.nmi_enabled = false; // EI disables NMI until after the next instruction
+    cpu.MI_delayed = true;
     return 4;
 }
 

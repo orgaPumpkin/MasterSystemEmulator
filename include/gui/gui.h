@@ -15,4 +15,6 @@ void refresh_screen();
 
 void sdl_cleanup();
 
+extern int sdl_running;
+
 #endif //MASTERSYSTEMEMULATOR_GUI_H
