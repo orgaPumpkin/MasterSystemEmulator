@@ -14,4 +14,6 @@ void sdl_event_poll(Uint8 r, Uint8 g, Uint8 b);
 
 void sdl_cleanup();
 
+extern int sdl_running;
+
 #endif //MASTERSYSTEMEMULATOR_GUI_H

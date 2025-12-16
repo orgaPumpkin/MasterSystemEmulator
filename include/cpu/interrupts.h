@@ -1,0 +1,9 @@
+#ifndef MASTERSYSTEMEMULATOR_INTERRUPTS_H
+#define MASTERSYSTEMEMULATOR_INTERRUPTS_H
+
+#include "types.h"
+
+byte handle_nmi();
+byte handle_mi();
+
+#endif //MASTERSYSTEMEMULATOR_INTERRUPTS_H

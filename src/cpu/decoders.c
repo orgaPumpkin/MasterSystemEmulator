@@ -1,4 +1,7 @@
 #include"cpu/decoders.h"
+
+#include <bemapiset.h>
+
 #include "cpu/tables.h"
 #include "cpu/cpu.h"
 #pragma ide diagnostic ignored "misc-no-recursion"
@@ -18,8 +21,8 @@ decoded_opcode_t split_opcode(byte opcode)
 byte decode(byte opcode)
 {
     decoded_opcode_t split = split_opcode(opcode);
-    // Enable NMI after executing any instruction (can be enabled now because interrupts are checked before decoding)
-    cpu.nmi_enabled = true;
+    // reset MI_delayed flag after the instruction following an EI
+    cpu.MI_delayed = false;
     switch (split.x)
     {
         case 0:
