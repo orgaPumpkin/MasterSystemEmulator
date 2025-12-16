@@ -244,7 +244,7 @@ byte x3_decode(decoded_opcode_t* decoded)
 {
     switch (decoded->z)
     {
-        case 0: RET_CC(decoded->y);
+        case 0: return RET_CC(decoded->y);
         case 1: return x3_z1_decode(decoded);
         case 2: return x3_z2_decode(decoded);
         case 3: return x3_z3_decode(decoded);

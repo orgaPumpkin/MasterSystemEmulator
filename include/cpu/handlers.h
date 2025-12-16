@@ -2,6 +2,7 @@
 #define MASTERSYSTEMEMULATOR_HANDLERS_H
 
 #include "types.h"
+#include "stdio.h"
 
 // ALU handlers
 byte ADD_A(byte* reg);
@@ -156,6 +157,7 @@ byte SRL_LD(byte* i__d, byte* copy_reg);
 byte RRD();
 byte RLD();
 
+extern FILE* log_file;
 extern bool logging_enabled;
 
 #endif //MASTERSYSTEMEMULATOR_HANDLERS_H

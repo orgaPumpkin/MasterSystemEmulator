@@ -1073,6 +1073,7 @@ byte RLD()
     return 18;
 }
 
+FILE* log_file = NULL;
 bool logging_enabled = true;
 void trace_instruction(const char* format, ...)
 {
@@ -1081,7 +1082,7 @@ void trace_instruction(const char* format, ...)
     va_start(args, format);
 
     // stdout for now, later switched to custom debug console
-   // vfprintf(stdout, format, args);
+    vfprintf(log_file, format, args);
 
     va_end(args);
 }
