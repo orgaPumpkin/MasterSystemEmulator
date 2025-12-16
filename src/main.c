@@ -1,35 +1,40 @@
 #include <stdio.h>
 
-#include <windows.h>
 #include "cpu/cpu.h"
 #include "ports/ports.h"
 #include "cpu/decoders.h"
 #include "gui/gui.h"
+#include "gui/keyboard.h"
 #include "vdp/vdp.h"
+#include "cpu/interrupts.h"
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
 #define CYCLES_PER_SECOND 3579545
 
+#undef main
+
 int main(int argc, char* argv[])
 {
-    printf("%ld", GetCurrentProcessorNumber());
     bool active = true;
     int prevPC = 0xFFFF;
 
     // Initialize tables and memory
+    init_cpu();
     init_tables();
     init_vdp();
     init_mem("roms/bios.sms", "roms/card.sms", "roms/cartridge.sms");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, BIOS and RAM
     init_win();
 
-    while (active)
+    int cycles = 0;
+
+    // while (active)
+    while (active && sdl_running && cpu.PC < 0xFFFF)
     {
         // Emulate one scanline
-        for (int cycles = 0; cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND;)
+        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-
             logging_enabled = cpu.PC != prevPC;
             prevPC = cpu.PC;
 
@@ -39,13 +44,26 @@ int main(int argc, char* argv[])
             cpu.PC += 1;
             cycles += decode(*opcode);
         }
+        // reset cycle count for next scanline
+        cycles = 0;
 
-        sdl_event_poll(0, 0, 255); // set background to blue during cpu execution
+        sdl_event_poll(0,0,255);
+
 
         // Run VDP and check for interrupts
-        if (run_vdp()) {
-            // TODO: handle VDP interrupt
-            printf("VDP Interrupt triggered!\n");
+        bool MI_interrupt = run_vdp();
+
+        // NMI has priority over MI
+        if (reset_interrupt()) {
+            printf("Non-Maskable Interrupt triggered! PC: %04X\n", cpu.PC);
+            cycles += handle_nmi();
+
+        } else if (MI_interrupt && !cpu.MI_delayed) {
+            // if the maskable interrupt flip-flop is set, handle the interrupt
+            if (cpu.IFF & 1) {
+                printf("Maskable Interrupt triggered! PC: %04X\n", cpu.PC);
+                cycles += handle_mi();
+            }
             clear_vdp_interrupt();
         }
     }
