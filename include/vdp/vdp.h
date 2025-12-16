@@ -6,6 +6,9 @@
 #define WIDTH 256
 #define HEIGHT 192
 
+#define WIDTH 256
+#define HEIGHT 192
+
 typedef struct vdp_t {
     byte registers[11];         // the 11 VDP registers
     word v_counter;             // vertical (line) counter
@@ -32,6 +35,8 @@ typedef struct
 
 extern vdp_t vdp;
 extern video_data_t video_data[WIDTH][HEIGHT];
+
+
 
 
 void init_vdp();

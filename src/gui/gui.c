@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "gui/gui.h"
 
 #include "SDL.h"
@@ -29,7 +28,7 @@ void init_win()
     sdl_running = 1;
 }
 
-void sdl_event_poll(byte r, byte g, byte b)
+void sdl_event_poll(Uint8 r, Uint8 g, Uint8 b)
 {
     if (!sdl_running) return;
     SDL_Event event;
