@@ -32,6 +32,7 @@ int main(int argc, char* argv[])
     // while (active)
     while (active && sdl_running && cpu.PC < 0xFFFF)
     {
+
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
@@ -46,9 +47,6 @@ int main(int argc, char* argv[])
         }
         // reset cycle count for next scanline
         cycles = 0;
-
-        sdl_event_poll(0,0,255);
-
 
         // Run VDP and check for interrupts
         bool MI_interrupt = run_vdp();
