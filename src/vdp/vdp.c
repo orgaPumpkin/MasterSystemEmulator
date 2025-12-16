@@ -10,6 +10,7 @@
 #define LINE_INTERRUPT_ENABLED (vdp.registers[0] & (1 << 4))
 vdp_t vdp;
 
+video_data_t video_data[WIDTH][HEIGHT];
 void init_vdp() {
     // Initialize VDP registers to power-on values
     vdp.registers[0] = 0x36;

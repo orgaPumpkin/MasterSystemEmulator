@@ -16,6 +16,7 @@
 
 int main(int argc, char* argv[])
 {
+    log_file = fopen("trace.log", "w");
     bool active = true;
     int prevPC = 0xFFFF;
 
@@ -39,7 +40,7 @@ int main(int argc, char* argv[])
             logging_enabled = cpu.PC != prevPC;
             prevPC = cpu.PC;
 
-            if (logging_enabled) printf("%04X: ", cpu.PC);
+            if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
 
             const byte* opcode = get_mem_read(cpu.PC);
             cpu.PC += 1;
@@ -57,6 +58,7 @@ int main(int argc, char* argv[])
             cycles += handle_nmi();
 
         } else if (MI_interrupt && !cpu.MI_delayed) {
+            refresh_screen();
             // if the maskable interrupt flip-flop is set, handle the interrupt
             if (cpu.IFF & 1) {
                 printf("Maskable Interrupt triggered! PC: %04X\n", cpu.PC);

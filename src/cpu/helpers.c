@@ -10,8 +10,8 @@ void stack_push(byte value)
 
 void stack_push_w(word value)
 {
-    byte low = value & 0xFF;
-    byte high = (value >> 8) & 0xFF;
+    byte high = (byte)(value >> 8);
+    byte low = (byte)value;
     stack_push(high); // push high byte
     stack_push(low); // push low byte
 }
@@ -28,7 +28,7 @@ word stack_pop_w()
     byte low = stack_pop(); // low byte
     byte high = stack_pop(); // high byte
 
-    return (word)((high << 8) | low);
+    return ((word)high) << 8 | low;
 }
 
 

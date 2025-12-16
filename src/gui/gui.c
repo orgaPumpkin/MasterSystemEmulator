@@ -31,9 +31,7 @@ void init_win()
 void sdl_event_poll(Uint8 r, Uint8 g, Uint8 b)
 {
     if (!sdl_running) return;
-    SDL_Event event;
-    while (SDL_PollEvent(&event))
-        if (event.type == SDL_QUIT) sdl_running = 0;
+
 
     SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
     SDL_RenderClear(sdl_renderer);
@@ -44,6 +42,10 @@ void sdl_event_poll(Uint8 r, Uint8 g, Uint8 b)
 void refresh_screen()
 {
     if (!sdl_running) return;
+
+    SDL_Event event;
+    while (SDL_PollEvent(&event))
+        if (event.type == SDL_QUIT) sdl_running = 0;
 
     for (int y = 0; y < 192; y++)
     {
