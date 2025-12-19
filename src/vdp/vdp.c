@@ -78,10 +78,24 @@ void clear_vdp_interrupt()
 }
 
 
+void render_tile(int y, int x, int color, int priority)
+{
+    video_data[y][x].RR = (color & 3);
+    video_data[y][x].GG = (color >> 2) & 3;
+    video_data[y][x].BB = (color >> 4) & 3;
+    video_data[y][x].priority = priority;
+}
+
 void construct_background_tiles()
 {
-    int tile_y = vdp.v_counter / 8; // each tile is 8 pixels high
-    int row_in_tile = vdp.v_counter % 8; // row inside the tile
+    // scrolling registers
+    int h_scroll = vdp.registers[8];
+    int v_scroll = vdp.registers[9];
+
+    int scrolled_v = (vdp.v_counter + v_scroll) % 224; // vertical scroll wraps every 224 pixels ((24 visible tiles + 4 offscreen) * 8 pixels)
+
+    int tile_y = scrolled_v / 8; // each tile is 8 pixels high
+    int row_in_tile = scrolled_v % 8; // row inside the tile
 
     for (int tile_x = 0; tile_x < 32; tile_x++) // 32 tiles per row (256 / 8)
     {
@@ -98,52 +112,52 @@ void construct_background_tiles()
                 // 0000 0000 0000 FF FF :8p
                 int px = i * 2 + j;
                 int screen_x = (tile_x * 8) + px;
-
+                screen_x = (screen_x + h_scroll) % 256; // horizontal scroll wraps every 256 pixels
 
                 int bit = tile.h_flip ? px : 7 - px;
                 byte cram_index = 0;
                 for (int p = 0; p < 4; p++) cram_index |= ((pat.data[row_in_tile][p] >> bit) & 1) << p;
+
+                if ((vdp.registers[0] & (1 << 5)) && screen_x < 8)
+                {
+                    cram_index = vdp.registers[7] & 0x0F;
+                    render_tile(vdp.v_counter, screen_x, get_color(cram_index, 1), tile.priority);
+                    continue;
+                }
 
                 if (cram_index == 0)
                 {
                     video_data[vdp.v_counter][screen_x].priority = 0;
                     continue; // transparent pixel
                 }
+
                 byte color = get_color(cram_index, tile.palette);
 
                 // write to video data
-                video_data[vdp.v_counter][screen_x].priority = tile.priority;
-                video_data[vdp.v_counter][screen_x].RR = (color & 3);
-                video_data[vdp.v_counter][screen_x].GG = (color >> 2) & 3;
-                video_data[vdp.v_counter][screen_x].BB = (color >> 4) & 3;
+                render_tile(vdp.v_counter, screen_x, color, tile.priority);
 
             }
         }
     }
 }
 
-byte get_sprite_pixel(sprite_t sprite, int px)
+byte get_sprite_pixel(sprite_t sprite, int x_in_sprite)
 {
-    pattern_t pattern = get_sprite_pattern(sprite.pattern_index);
+    pattern_t pat = get_sprite_pattern(sprite.pattern_index);
 
     // calculate which row in the sprite tile we are rendering
     int row_inside_tile = vdp.v_counter - sprite.vert_pos;
 
-    // get the 4 bits for that row
-    byte b0 = pattern.data[row_inside_tile][0];
-    byte b1 = pattern.data[row_inside_tile][1];
-    byte b2 = pattern.data[row_inside_tile][2];
-    byte b3 = pattern.data[row_inside_tile][3];
+    int pixel = 0;
+    int bit = 7 - x_in_sprite;
 
-    int bit = 7 - px;
+    byte* line = pat.data[row_inside_tile];
 
-    byte pixel =
-            ((b0 >> bit) & 1) |
-            (((b1 >> bit) & 1) << 1) |
-            (((b2 >> bit) & 1) << 2) |
-            (((b3 >> bit) & 1) << 3);
+    for (int byte_in_row = 0; byte_in_row < 4; byte_in_row++) {
+        pixel |= ((line[byte_in_row] >> bit) & 1) << byte_in_row;
+    }
 
-    return pixel; // 0 = transparent
+    return pixel;
 }
 
 
@@ -169,10 +183,12 @@ void construct_sprites()
         for (int px = 0; px < 8; px++)
         {
             byte pixel = get_sprite_pixel(sprite, px);
-            if (pixel == 0) continue; // transparent pixel
 
             int screen_x = x + px;
             int screen_y = vdp.v_counter;
+            if ((vdp.registers[0] & (1 << 5)) && screen_x < 8)
+                pixel = vdp.registers[7] & 0x0F;
+            if (pixel == 0) continue; // transparent pixel
 
             if (video_data[screen_y][screen_x].collision)
             {
@@ -183,7 +199,7 @@ void construct_sprites()
             if (video_data[screen_y][screen_x].priority) continue;
 
             video_data[screen_y][screen_x].collision = 1;
-            byte color = get_color(pixel, false);
+            byte color = get_color(pixel, 1);
             video_data[screen_y][screen_x].RR = (color & 3);
             video_data[screen_y][screen_x].GG = (color >> 2) & 3;
             video_data[screen_y][screen_x].BB = (color >> 4) & 3;

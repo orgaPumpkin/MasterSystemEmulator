@@ -1151,7 +1151,7 @@ extern "C" {
  *    "0"       - Relative mouse mode constrains the mouse to the window
  *    "1"       - Relative mouse mode constrains the mouse to the center of the window
  *
- *  Constraining to the center of the window works better for FPS games and when the
+ *  Constraining to the center of the window works better for MS_PER_FRAME games and when the
  *  application is running over RDP. Constraining to the whole window works better
  *  for 2D games and increases the chance that the mouse will be in the correct
  *  position when using high DPI mice.
@@ -1475,7 +1475,7 @@ extern "C" {
 #define SDL_HINT_RENDER_VSYNC               "SDL_RENDER_VSYNC"
 
 /**
- *  \brief  A variable controlling if VSYNC is automatically disable if doesn't reach the enough FPS
+ *  \brief  A variable controlling if VSYNC is automatically disable if doesn't reach the enough MS_PER_FRAME
  *
  *  This variable can be set to the following values:
  *    "0"       - It will be using VSYNC as defined in the main flag. Default

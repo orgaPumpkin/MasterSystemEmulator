@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+#include <sys/time.h>
 #include "cpu/cpu.h"
 #include "ports/ports.h"
 #include "cpu/decoders.h"
@@ -11,8 +11,17 @@
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
 #define CYCLES_PER_SECOND 3579545
+#define MS_PER_FRAME (1000.0 / 60.0)
 
 #undef main
+
+
+long currentMillis() {
+    struct timeval tp;
+
+    gettimeofday(&tp, NULL);
+    return tp.tv_sec * 1000 + tp.tv_usec / 1000;
+}
 
 int main(int argc, char* argv[])
 {
@@ -24,17 +33,16 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", "roms/card.sms", "roms/cartridge.sms");
+    init_mem("roms/bios.sms", "C:\\Users\\Cyber_User\\Downloads\\FlipFlap-SMS-2.10\\FlipFlapV2_1.sms", "");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    //get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
 
     init_win();
 
     int cycles = 0;
-    // while (active)
     while (active && sdl_running && cpu.PC < 0xFFFF)
     {
-
+        long st = currentMillis(); // start time
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
@@ -71,6 +79,16 @@ int main(int argc, char* argv[])
         }
 
         yield_sdl();
+
+
+        // delay SDL for a set time per frame
+        if (vdp.v_counter == 192)
+        {
+            long elapsed = currentMillis() - st;
+            if (elapsed < MS_PER_FRAME)
+                SDL_Delay(MS_PER_FRAME - elapsed);
+        }
+
     }
 
     sdl_cleanup();
