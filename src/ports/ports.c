@@ -12,11 +12,6 @@ byte read_port(byte port)
 {
     byte res = *get_mem_read(cpu.PC - 1);
 
-    //if (!(ports.memory_enables & (1 << 7)))    // io disabled
-    if (ports.memory_enables & (1 << 2))
-        return res;
-
-
     if (port <= 0x3F) {
         // memory enables and io control are write only
         printf("Warning: read to write only port 0x%02X\n", port);
@@ -39,7 +34,7 @@ byte read_port(byte port)
             res = ports.vdp_status;
             ports.vdp_status = 0; // vdp status is cleared after read
         }
-    } else {
+    } else if (!(ports.memory_enables & (1 << 2))) {   // if io is enabled
         // input ports
         if (port % 2 == 0) {
             res = get_io_a();
@@ -53,10 +48,6 @@ byte read_port(byte port)
 
 void write_port(byte port, byte value)
 {
-    //if (!(ports.memory_enables & (1 << 7)))    // io disabled
-    if (ports.memory_enables & (1 << 2))
-        return;
-
     if (port <= 0x3F) {
         if (port % 2 == 0) {
             ports.memory_enables = value;

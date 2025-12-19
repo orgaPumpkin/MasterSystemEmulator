@@ -14,7 +14,7 @@
 
 struct ports
 {
-    byte memory_enables;
+    byte memory_enables;    // 7:expansion slot, 6:cartridge, 5:card, 4:ram, 3:internal rom, 2: joysticks
     byte io_control;
     byte psg;
     byte v_counter;
