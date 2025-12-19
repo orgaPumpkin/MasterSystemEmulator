@@ -473,8 +473,7 @@ byte LD_RP_RP(word* reg_1, word* reg_2)
 byte HALT()
 {
     trace_instruction("HALT\n");
-    byte next = *get_mem_read(cpu.PC);
-    if (!(next >= 0xC7 && next <= 0xF7)) cpu.PC--; // stay on HALT unless next is RST
+    cpu.PC--; // stay on HALT
     return 4;
 }
 

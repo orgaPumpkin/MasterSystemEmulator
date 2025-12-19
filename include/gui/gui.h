@@ -10,7 +10,10 @@
 
 void init_win();
 
+void yield_sdl();
+
 void refresh_screen();
+void refresh_line();
 
 void sdl_cleanup();
 
