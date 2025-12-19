@@ -12,7 +12,8 @@ byte read_port(byte port)
 {
     byte res = *get_mem_read(cpu.PC - 1);
 
-    if (!(ports.memory_enables & (1 << 7)))    // io disabled
+    //if (!(ports.memory_enables & (1 << 7)))    // io disabled
+    if (ports.memory_enables & (1 << 2))
         return res;
 
 
@@ -52,7 +53,8 @@ byte read_port(byte port)
 
 void write_port(byte port, byte value)
 {
-    if (!(ports.memory_enables & (1 << 7)))    // io disabled
+    //if (!(ports.memory_enables & (1 << 7)))    // io disabled
+    if (ports.memory_enables & (1 << 2))
         return;
 
     if (port <= 0x3F) {

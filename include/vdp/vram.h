@@ -10,7 +10,7 @@ typedef struct vram_t {
 
 
 typedef struct pattern_t {
-    byte rows[8][4];   // 8 rows of 4 bytes (half a byte per pixel)
+    byte data[8][4];   // 8 data of 4 bytes (half a byte per pixel)
 } pattern_t;
 
 typedef struct tile_t {
@@ -37,7 +37,7 @@ byte get_color(byte index, bool palette);
 
 // for debug purposes only!
 vram_t* get_vram();
-
+void init_vdp_test();
 extern vram_t vram;
 
 #endif //MASTERSYSTEMEMULATOR_VRAM_H

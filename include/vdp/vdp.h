@@ -25,16 +25,13 @@ typedef struct
 {
     byte priority : 1;
     byte collision : 1;
-    struct
-    {
-        byte RR : 2;
-        byte GG : 2;
-        byte BB : 2;
-    };
-}video_data_t;
+    byte RR : 2;
+    byte GG : 2;
+    byte BB : 2;
+} video_data_t;
 
 extern vdp_t vdp;
-extern video_data_t video_data[WIDTH][HEIGHT];
+extern video_data_t video_data[HEIGHT][WIDTH];
 
 
 
@@ -46,5 +43,5 @@ bool run_vdp();
 bool gen_vdp_interrupt();
 
 void clear_vdp_interrupt();
-void line_constructor(int line);
+void line_constructor();
 #endif //MASTERSYSTEMEMULATOR_VDP_H
