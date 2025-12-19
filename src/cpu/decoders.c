@@ -457,7 +457,7 @@ byte ED_z2(decoded_opcode_t* ED_decoded)
 
 byte ED_z3(decoded_opcode_t* ED_decoded)
 {
-    word nn = *get_mem_read(cpu.PC);
+    word nn = *get_mem_read_w(cpu.PC);
     word* rp = table_rp[ED_decoded->p];
     cpu.PC += 2;
     return ED_decoded->q == 0 ? LD_MEM_NN_RP(nn, rp) : LD_RP_MEM_NN(rp, nn);

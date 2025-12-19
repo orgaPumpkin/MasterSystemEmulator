@@ -7,6 +7,18 @@
 
 vram_t vram;
 
+void init_vdp_test()
+{
+    vram.cram[1] = 0b00001111;
+    vram.data[0x3801] = 0;
+    vram.data[0x3800] = 1;
+    vram.data[0x3801 + 32 * 2] = 0;
+    vram.data[0x3800 + 32 * 2] = 1;
+    for (int i = 0; i < 32; i++) {
+        vram.data[i+32] = 0x11;
+    }
+}
+
 tile_t get_tile(byte h, byte v) {
     // 32 horizontal tiles, 24 visible vertical tiles + 4 offscreen
     if (h >= 32 || v >= 28) {
@@ -20,7 +32,8 @@ tile_t get_tile(byte h, byte v) {
     tile_addr += (v * 32 + h) * 2; // each tile is 2 bytes, 32 tiles per row
 
     tile_t tile;
-    tile.pattern_index = *(word*)(vram.data + tile_addr) & 0x1FF;   // 9 bits for pattern index
+
+    tile.pattern_index = (*(word*)(vram.data + tile_addr)) & 0x1FF;   // 9 bits for pattern index
     tile.h_flip = vram.data[tile_addr + 1] & 0x2;               // bit 1 in second byte - horizontal flip
     tile.v_flip = vram.data[tile_addr + 1] & 0x4;               // bit 2 - vertical flip
     tile.palette = vram.data[tile_addr + 1] & 0x8;              // bit 3 - palette select
@@ -38,7 +51,7 @@ sprite_t get_sprite(byte index)
         printf("Warning: access to invalid sprite index %d\n", index);
     }
     // R5 bits 1 through 6 lsh 8 define the sprite attribute table base address
-    word base = (vdp.registers[5] & 0b01111110) << 8;
+    word base = (vdp.registers[5] & 0b01111110) << 7;
 
     sprite_t sprite;
     sprite.vert_pos = vram.data[base + index];
@@ -58,7 +71,7 @@ pattern_t get_pattern(word index)
     }
 
     pattern_t pattern;
-    memcpy(pattern.rows, &vram.data[index * 32], 32); // each pattern is 32 bytes
+    memcpy(pattern.data, &vram.data[index * 32], 32); // each pattern is 32 bytes
     return pattern;
 }
 

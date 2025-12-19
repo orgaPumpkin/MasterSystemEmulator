@@ -3,6 +3,11 @@
 #include "SDL.h"
 #include "vdp/vdp.h"
 
+#define SCALE 4
+#define WIDTH 256
+#define HEIGHT 192
+#define COLOR_SCALE 85
+
 SDL_Window* sdl_window = NULL;
 SDL_Renderer* sdl_renderer = NULL;
 int sdl_running = 0;
@@ -10,7 +15,7 @@ int sdl_running = 0;
 void init_win()
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) return;
-    sdl_window = SDL_CreateWindow("MasterSystemEmulator",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,640, 480,SDL_WINDOW_SHOWN);
+    sdl_window = SDL_CreateWindow("MasterSystemEmulator",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WIDTH * SCALE, HEIGHT * SCALE,SDL_WINDOW_SHOWN);
     if (!sdl_window)
     {
         SDL_Quit();
@@ -25,17 +30,17 @@ void init_win()
         return;
     }
 
+
+    SDL_Surface* icon = SDL_LoadBMP("C:\\Users\\Cyber_User\\Downloads\\logo.bmp");
+    if (icon)
+    {
+        SDL_SetWindowIcon(sdl_window, icon);
+        SDL_FreeSurface(icon);
+    }
+
+    // set render logic for up scaling
+    SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
     sdl_running = 1;
-}
-
-void sdl_event_poll(Uint8 r, Uint8 g, Uint8 b)
-{
-    if (!sdl_running) return;
-
-
-    SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
-    SDL_RenderClear(sdl_renderer);
-    SDL_RenderPresent(sdl_renderer);
 }
 
 
@@ -47,14 +52,16 @@ void refresh_screen()
     while (SDL_PollEvent(&event))
         if (event.type == SDL_QUIT) sdl_running = 0;
 
-    for (int y = 0; y < 192; y++)
+    for (int y = 0; y < HEIGHT; y++)
     {
-        for (int x = 0; x < 256; x++)
+        for (int x = 0; x < WIDTH; x++)
         {
-            video_data_t pixel = video_data[x][y];
-            byte r   = (pixel.RR << 6) | (pixel.RR << 4) | (pixel.RR << 2) | pixel.RR;
-            byte g = (pixel.GG << 6) | (pixel.GG << 4) | (pixel.GG << 2) | pixel.GG;
-            byte b  = (pixel.BB << 6) | (pixel.BB << 4) | (pixel.BB << 2) | pixel.BB;
+            video_data_t pixel = video_data[y][x];
+
+            // scale colors from 0-3 to 0-255
+            byte r = pixel.RR * COLOR_SCALE;
+            byte g = pixel.GG * COLOR_SCALE;
+            byte b = pixel.BB * COLOR_SCALE;
 
             SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
             SDL_RenderDrawPoint(sdl_renderer, x, y);

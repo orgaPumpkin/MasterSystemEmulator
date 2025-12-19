@@ -610,13 +610,13 @@ extern DECLSPEC int SDLCALL SDL_UpdateTexture(SDL_Texture * texture,
  * \param rect a pointer to the rectangle of pixels to update, or NULL to
  *             update the entire texture
  * \param Yplane the raw pixel data for the Y plane
- * \param Ypitch the number of bytes between rows of pixel data for the Y
+ * \param Ypitch the number of bytes between data of pixel data for the Y
  *               plane
  * \param Uplane the raw pixel data for the U plane
- * \param Upitch the number of bytes between rows of pixel data for the U
+ * \param Upitch the number of bytes between data of pixel data for the U
  *               plane
  * \param Vplane the raw pixel data for the V plane
- * \param Vpitch the number of bytes between rows of pixel data for the V
+ * \param Vpitch the number of bytes between data of pixel data for the V
  *               plane
  * \returns 0 on success or -1 if the texture is not valid; call
  *          SDL_GetError() for more information.
@@ -642,10 +642,10 @@ extern DECLSPEC int SDLCALL SDL_UpdateYUVTexture(SDL_Texture * texture,
  * \param rect a pointer to the rectangle of pixels to update, or NULL to
  *             update the entire texture.
  * \param Yplane the raw pixel data for the Y plane.
- * \param Ypitch the number of bytes between rows of pixel data for the Y
+ * \param Ypitch the number of bytes between data of pixel data for the Y
  *               plane.
  * \param UVplane the raw pixel data for the UV plane.
- * \param UVpitch the number of bytes between rows of pixel data for the UV
+ * \param UVpitch the number of bytes between data of pixel data for the UV
  *                plane.
  * \return 0 on success, or -1 if the texture is not valid.
  *
@@ -1686,12 +1686,12 @@ extern DECLSPEC int SDLCALL SDL_RenderGeometryRaw(SDL_Renderer *renderer,
  * frequently. If you're using this on the main rendering target, it should be
  * called after rendering and before SDL_RenderPresent().
  *
- * `pitch` specifies the number of bytes between rows in the destination
+ * `pitch` specifies the number of bytes between data in the destination
  * `pixels` data. This allows you to write to a subrectangle or have padded
- * rows in the destination. Generally, `pitch` should equal the number of
+ * data in the destination. Generally, `pitch` should equal the number of
  * pixels per row in the `pixels` data times the number of bytes per pixel,
  * but it might contain additional padding (for example, 24bit RGB Windows
- * Bitmap data pads all rows to multiples of 4 bytes).
+ * Bitmap data pads all data to multiples of 4 bytes).
  *
  * \param renderer the rendering context
  * \param rect an SDL_Rect structure representing the area to read, or NULL
