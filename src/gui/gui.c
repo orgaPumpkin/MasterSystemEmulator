@@ -31,27 +31,30 @@ void init_win()
     }
 
 
-    SDL_Surface* icon = SDL_LoadBMP("C:\\Users\\Cyber_User\\Downloads\\logo.bmp");
-    if (icon)
-    {
-        SDL_SetWindowIcon(sdl_window, icon);
-        SDL_FreeSurface(icon);
-    }
+    // SDL_Surface* icon = SDL_LoadBMP("C:\\Users\\Cyber_User\\Downloads\\logo.bmp");
+    // if (icon)
+    // {
+    //     SDL_SetWindowIcon(sdl_window, icon);
+    //     SDL_FreeSurface(icon);
+    // }
 
     // set render logic for up scaling
     SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
     sdl_running = 1;
 }
 
-
-void refresh_screen()
+void yield_sdl()
 {
     if (!sdl_running) return;
 
     SDL_Event event;
     while (SDL_PollEvent(&event))
         if (event.type == SDL_QUIT) sdl_running = 0;
+}
 
+
+void refresh_screen()
+{
     for (int y = 0; y < HEIGHT; y++)
     {
         for (int x = 0; x < WIDTH; x++)
@@ -66,6 +69,26 @@ void refresh_screen()
             SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
             SDL_RenderDrawPoint(sdl_renderer, x, y);
         }
+    }
+
+    SDL_RenderPresent(sdl_renderer);
+}
+
+void refresh_line()
+{
+    if (vdp.v_counter > HEIGHT) return;
+
+    for (int x = 0; x < WIDTH; x++)
+    {
+        video_data_t pixel = video_data[vdp.v_counter][x];
+
+        // scale colors from 0-3 to 0-255
+        byte r = pixel.RR * COLOR_SCALE;
+        byte g = pixel.GG * COLOR_SCALE;
+        byte b = pixel.BB * COLOR_SCALE;
+
+        SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
+        SDL_RenderDrawPoint(sdl_renderer, x, vdp.v_counter);
     }
 
     SDL_RenderPresent(sdl_renderer);

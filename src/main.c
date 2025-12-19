@@ -31,7 +31,6 @@ int main(int argc, char* argv[])
     init_win();
 
     int cycles = 0;
-
     // while (active)
     while (active && sdl_running && cpu.PC < 0xFFFF)
     {
@@ -39,7 +38,7 @@ int main(int argc, char* argv[])
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-            logging_enabled = cpu.PC != prevPC;
+            logging_enabled = cpu.PC != prevPC && false;
             prevPC = cpu.PC;
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
@@ -47,12 +46,14 @@ int main(int argc, char* argv[])
             const byte* opcode = get_mem_read(cpu.PC);
             cpu.PC += 1;
             cycles += decode(*opcode);
+            // fflush(log_file);
         }
         // reset cycle count for next scanline
         cycles = 0;
 
         // Run VDP and check for interrupts
         bool MI_interrupt = run_vdp();
+        // refresh_line();
 
         // NMI has priority over MI
         if (reset_interrupt()) {
@@ -60,14 +61,16 @@ int main(int argc, char* argv[])
             cycles += handle_nmi();
 
         } else if (MI_interrupt && !cpu.MI_delayed) {
-            refresh_screen();
             // if the maskable interrupt flip-flop is set, handle the interrupt
             if (cpu.IFF & 1) {
-                printf("Maskable Interrupt triggered! PC: %04X\n", cpu.PC);
+                // printf("Maskable Interrupt triggered! PC: %04X\n", cpu.PC);
+                // fflush(stdout);
                 cycles += handle_mi();
             }
             clear_vdp_interrupt();
         }
+
+        yield_sdl();
     }
 
     sdl_cleanup();

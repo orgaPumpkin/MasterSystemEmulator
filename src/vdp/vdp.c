@@ -52,6 +52,7 @@ bool gen_vdp_interrupt()
     }
 
     // if last line in frame and frame int enabled
+    if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT) refresh_screen();
     if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT && FRAME_INTERRUPT_ENABLED) {
         set_vdp_status_bit(7);  // set frame interrupt flag
         new_interrupt = 1;  // assert interrupt
@@ -102,10 +103,6 @@ void construct_background_tiles()
                 int bit = tile.h_flip ? px : 7 - px;
                 byte cram_index = 0;
                 for (int p = 0; p < 4; p++) cram_index |= ((pat.data[row_in_tile][p] >> bit) & 1) << p;
-
-//                byte cram_index = pat.data[row_in_tile][tile.h_flip ? 7 - i : i];
-//                // one tile from msb, one from lsb, when h_flip, order is reversed
-//                cram_index = (tile.h_flip == !j) ? cram_index >> 4 : cram_index & 0b1111;
 
                 if (cram_index == 0)
                 {
@@ -161,7 +158,7 @@ void construct_sprites()
         byte x = sprite.horiz_pos;
         byte y = sprite.vert_pos;
 
-        if (!(y > vdp.v_counter - 8 && y < vdp.v_counter)) continue;
+        if (!(y > vdp.v_counter - 8 && y <= vdp.v_counter)) continue;
         sprite_counter++;
         if (sprite_counter > 8)
         {
