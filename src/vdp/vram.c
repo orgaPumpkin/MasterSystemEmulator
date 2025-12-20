@@ -83,7 +83,7 @@ pattern_t get_sprite_pattern(byte index)
 
 byte get_color(byte index, bool palette)
 {
-    index = (index & 0x0F) | ((int)palette) << 5; // select palette by setting bit 5
+    index = (index & 0x0F) | ((int)palette) << 4; // select palette by setting bit 4
     return vram.cram[index];
 }
 

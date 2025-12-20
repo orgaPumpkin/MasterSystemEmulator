@@ -33,12 +33,6 @@ void init_win()
     }
 
 
-     SDL_Surface* icon = SDL_LoadBMP("C:\\Users\\Cyber_User\\Downloads\\logo.bmp");
-     if (icon)
-     {
-         SDL_SetWindowIcon(sdl_window, icon);
-         SDL_FreeSurface(icon);
-     }
     screen_texture = SDL_CreateTexture(
             sdl_renderer,
             SDL_PIXELFORMAT_RGB888,
@@ -56,10 +50,20 @@ void init_win()
 void yield_sdl()
 {
     if (!sdl_running) return;
-
+    static bool full_screen = false;
     SDL_Event event;
     while (SDL_PollEvent(&event))
+    {
         if (event.type == SDL_QUIT) sdl_running = 0;
+        else if (event.type == SDL_KEYDOWN & event.key.keysym.sym == SDLK_F11)
+        {
+            full_screen = !full_screen;
+            if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+            else SDL_SetWindowFullscreen(sdl_window, 0);
+        }
+    }
+
+
 }
 
 void refresh_screen()

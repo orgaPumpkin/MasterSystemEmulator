@@ -26,6 +26,7 @@ long currentMillis() {
 int main(int argc, char* argv[])
 {
     log_file = fopen("trace.log", "w");
+//    log_file = stdout;
     bool active = true;
     int prevPC = 0xFFFF;
 
@@ -33,7 +34,7 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", "C:\\Users\\Cyber_User\\Downloads\\FlipFlap-SMS-2.10\\FlipFlapV2_1.sms", "");
+    init_mem("roms/bios.sms", "roms/flappyBird.sms", "");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     //get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
 
@@ -46,7 +47,7 @@ int main(int argc, char* argv[])
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-            logging_enabled = cpu.PC != prevPC && false;
+            logging_enabled = cpu.PC != prevPC && true;
             prevPC = cpu.PC;
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
