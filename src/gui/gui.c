@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "gui/gui.h"
 
 #include "SDL.h"
@@ -10,6 +11,7 @@
 
 SDL_Window* sdl_window = NULL;
 SDL_Renderer* sdl_renderer = NULL;
+SDL_Texture* screen_texture = NULL;
 int sdl_running = 0;
 
 void init_win()
@@ -31,12 +33,14 @@ void init_win()
     }
 
 
-    // SDL_Surface* icon = SDL_LoadBMP("C:\\Users\\Cyber_User\\Downloads\\logo.bmp");
-    // if (icon)
-    // {
-    //     SDL_SetWindowIcon(sdl_window, icon);
-    //     SDL_FreeSurface(icon);
-    // }
+    screen_texture = SDL_CreateTexture(
+            sdl_renderer,
+            SDL_PIXELFORMAT_RGB888,
+            SDL_TEXTUREACCESS_STREAMING,
+            WIDTH,
+            HEIGHT
+    );
+
 
     // set render logic for up scaling
     SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
@@ -46,33 +50,51 @@ void init_win()
 void yield_sdl()
 {
     if (!sdl_running) return;
-
+    static bool full_screen = false;
     SDL_Event event;
     while (SDL_PollEvent(&event))
+    {
         if (event.type == SDL_QUIT) sdl_running = 0;
-}
+        else if (event.type == SDL_KEYDOWN & event.key.keysym.sym == SDLK_F11)
+        {
+            full_screen = !full_screen;
+            if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+            else SDL_SetWindowFullscreen(sdl_window, 0);
+        }
+    }
 
+
+}
 
 void refresh_screen()
 {
+    void* format = NULL;
+    int access = 0;
+
+    SDL_LockTexture(screen_texture, NULL, &format, &access);
+
+    uint32_t* dst = (uint32_t*)format;
+
     for (int y = 0; y < HEIGHT; y++)
     {
         for (int x = 0; x < WIDTH; x++)
         {
             video_data_t pixel = video_data[y][x];
 
-            // scale colors from 0-3 to 0-255
-            byte r = pixel.RR * COLOR_SCALE;
-            byte g = pixel.GG * COLOR_SCALE;
-            byte b = pixel.BB * COLOR_SCALE;
+            uint8_t r = pixel.RR * COLOR_SCALE;
+            uint8_t g = pixel.GG * COLOR_SCALE;
+            uint8_t b = pixel.BB * COLOR_SCALE;
 
-            SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
-            SDL_RenderDrawPoint(sdl_renderer, x, y);
+            dst[y * (access / 4) + x] = (r << 16) | (g << 8) | b;
         }
     }
 
+    SDL_UnlockTexture(screen_texture);
+
+    SDL_RenderCopy(sdl_renderer, screen_texture, NULL, NULL);
     SDL_RenderPresent(sdl_renderer);
 }
+
 
 void refresh_line()
 {
