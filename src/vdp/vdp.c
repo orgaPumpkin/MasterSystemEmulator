@@ -102,7 +102,7 @@ void construct_background_tiles()
         tile_t tile = get_tile(tile_x, tile_y);
         pattern_t pat = get_pattern(tile.pattern_index);
 
-        if (tile.v_flip) row_in_tile = 7 - row_in_tile;
+        int actual_row = tile.v_flip ? 7 - row_in_tile : row_in_tile;
         // pixel bytes
         for (int i = 0; i < 4; i++)
         {
@@ -116,7 +116,7 @@ void construct_background_tiles()
 
                 int bit = tile.h_flip ? px : 7 - px;
                 byte cram_index = 0;
-                for (int p = 0; p < 4; p++) cram_index |= ((pat.data[row_in_tile][p] >> bit) & 1) << p;
+                for (int p = 0; p < 4; p++) cram_index |= ((pat.data[actual_row][p] >> bit) & 1) << p;
 
                 if ((vdp.registers[0] & (1 << 5)) && screen_x < 8)
                 {
@@ -141,17 +141,13 @@ void construct_background_tiles()
     }
 }
 
-byte get_sprite_pixel(sprite_t sprite, int x_in_sprite)
+byte get_sprite_pixel(sprite_t sprite, int x_in_sprite, int row_inside_sprite)
 {
     pattern_t pat = get_sprite_pattern(sprite.pattern_index);
-
-    // calculate which row in the sprite tile we are rendering
-    int row_inside_tile = vdp.v_counter - sprite.vert_pos;
-
     int pixel = 0;
     int bit = 7 - x_in_sprite;
 
-    byte* line = pat.data[row_inside_tile];
+    byte* line = pat.data[row_inside_sprite];
 
     for (int byte_in_row = 0; byte_in_row < 4; byte_in_row++) {
         pixel |= ((line[byte_in_row] >> bit) & 1) << byte_in_row;
@@ -164,7 +160,7 @@ byte get_sprite_pixel(sprite_t sprite, int x_in_sprite)
 void construct_sprites()
 {
     int sprite_counter = 0;
-
+    bool expand_sprite = (vdp.registers[1] & (1 << 1)) != 0; // check if sprite size is 8x16
     for (int i = 0; i < 64; i++)
     {
         sprite_t sprite = get_sprite(i);
@@ -172,7 +168,9 @@ void construct_sprites()
         byte x = sprite.horiz_pos;
         byte y = sprite.vert_pos;
 
-        if (!(y > vdp.v_counter - 8 && y <= vdp.v_counter)) continue;
+        int sprite_height = expand_sprite ? 16 : 8;
+
+        if (!(y > vdp.v_counter - sprite_height && y <= vdp.v_counter)) continue;
         sprite_counter++;
         if (sprite_counter > 8)
         {
@@ -180,9 +178,19 @@ void construct_sprites()
             break;
         }
 
+        int row_inside_sprite = vdp.v_counter - y; // which row inside the sprite are we rendering
+
         for (int px = 0; px < 8; px++)
         {
-            byte pixel = get_sprite_pixel(sprite, px);
+            byte pixel;
+            if (expand_sprite && row_inside_sprite >= 8)
+            {
+                // bottom half of 16x8 sprite
+                sprite_t bottom_sprite = sprite;
+                bottom_sprite.pattern_index++;
+                pixel = get_sprite_pixel(bottom_sprite, px, row_inside_sprite - 8);
+            }
+            else pixel = get_sprite_pixel(sprite, px, row_inside_sprite); // top half of 16x8 or normal 8x8 sprite
 
             int screen_x = x + px;
             int screen_y = vdp.v_counter;

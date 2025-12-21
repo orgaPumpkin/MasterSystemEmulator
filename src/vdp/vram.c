@@ -77,7 +77,7 @@ pattern_t get_pattern(word index)
 
 pattern_t get_sprite_pattern(byte index)
 {
-    word pattern_index = (word)index | (vdp.registers[6] & 0b100) << 7; // bit 3 of R6 is the 9th bit of pattern index
+    word pattern_index = (word)index | (vdp.registers[6] & 0b100) << 6; // bit 3 of R6 is the 9th bit of pattern index
     return get_pattern(pattern_index);
 }
 
