@@ -34,9 +34,9 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", "roms/flappyBird.sms", "");
+    init_mem("roms/bios.sms", "roms/FlipFlapV2_1.sms", "");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    //get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
 
     init_win();
 
@@ -81,13 +81,18 @@ int main(int argc, char* argv[])
 
         yield_sdl();
 
-
         // delay SDL for a set time per frame
-        if (vdp.v_counter == 192)
+        if (vdp.v_counter == 261)
         {
             long elapsed = currentMillis() - st;
-            if (elapsed < MS_PER_FRAME)
-                SDL_Delay(MS_PER_FRAME - elapsed);
+            if (elapsed > MS_PER_FRAME) {
+                printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
+            } else {
+                while (elapsed < MS_PER_FRAME)
+                {
+                    elapsed = currentMillis() - st;
+                }
+            }
         }
 
     }
