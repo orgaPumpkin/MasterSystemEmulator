@@ -80,7 +80,7 @@ void clear_vdp_interrupt()
 
 void render_tile(int y, int x, int color, int priority)
 {
-    video_data[y][x].RR = (color & 3);
+    video_data[y][x].RR = color & 3;
     video_data[y][x].GG = (color >> 2) & 3;
     video_data[y][x].BB = (color >> 4) & 3;
     video_data[y][x].priority = priority;
@@ -208,7 +208,7 @@ void construct_sprites()
 
             video_data[screen_y][screen_x].collision = 1;
             byte color = get_color(pixel, 1);
-            video_data[screen_y][screen_x].RR = (color & 3);
+            video_data[screen_y][screen_x].RR = color & 3;
             video_data[screen_y][screen_x].GG = (color >> 2) & 3;
             video_data[screen_y][screen_x].BB = (color >> 4) & 3;
         }

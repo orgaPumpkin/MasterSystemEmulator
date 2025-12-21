@@ -55,7 +55,10 @@ byte* const get_mem(word addr)
         }
     }
 
-    // if the memory location is not enabled, return last byte of opcode
+    // if the memory location is not enabled, return last byte of opcode, unless that's the byte that's read
+    if (addr == cpu.PC - 1) {
+        return NULL;
+    }
     return get_mem(cpu.PC - 1);
 }
 
@@ -121,6 +124,8 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
         if (card_file != NULL) {
             fread(mem.card, 1, PAGE_SIZE*2, card_file);
             fclose(card_file);
+        } else {
+            printf("Warning: invalid card file\n");
         }
     }
     if (cart_path != NULL) {
@@ -131,6 +136,8 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
             // initialize banks
             fread(mem.banks, 1, 6*PAGE_SIZE, cart_file);
             fclose(cart_file);
+        } else {
+            printf("Warning: invalid cartridge file\n");
         }
     }
 }
