@@ -242,7 +242,7 @@ byte SRL(byte* reg)
 
 byte NOP()
 {
-    trace_instruction("NOP\n");
+    // trace_instruction("NOP\n");
     return 4;
 }
 byte EX_RP_RP(word* reg_1, word* reg_2)
@@ -376,6 +376,7 @@ byte RLCA()
     byte rotated_out = (cpu.A & 0x80) >> 7;
     cpu.A = (cpu.A << 1) | rotated_out;
     update_flags_rotate(cpu.A, rotated_out, 1);   // accumulator mode
+    update_pos_flags(cpu.A);
     return 4;
 }
 byte RRCA()
@@ -437,6 +438,7 @@ byte CPL()
     cpu.A = ~cpu.A;
     set_flag(FLAG_N);
     set_flag(FLAG_H);
+    update_pos_flags(cpu.A);
     return 4;
 }
 byte SCF()
@@ -445,16 +447,19 @@ byte SCF()
     set_flag(FLAG_C);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
+    update_pos_flags(cpu.A);
     return 4;
 }
 byte CCF()
 {
     trace_instruction("CCF\n");
-    if (check_flag(FLAG_C)) clear_flag(FLAG_C);
-    else set_flag(FLAG_C);
+    // if (check_flag(FLAG_C)) clear_flag(FLAG_C);
+    // else set_flag(FLAG_C);
+    update_flag(FLAG_H, check_flag(FLAG_C));
+    update_flag(FLAG_C, !check_flag(FLAG_C));
 
     clear_flag(FLAG_N);
-    clear_flag(FLAG_H);
+    update_pos_flags(cpu.A);
     return 4;
 }
 
@@ -557,6 +562,9 @@ byte IN_R_R(byte* dst_reg, const byte* port_reg)
 {
     trace_instruction("IN %s, (%s)\n", r_to_str(dst_reg), r_to_str(port_reg));
     *dst_reg = read_port(*port_reg);
+    update_flags(true, true, true, true, 0, *dst_reg, 0);
+    clear_flag(FLAG_N); // not subtract
+    clear_flag(FLAG_H); // half carry
     return 12;
 }
 
@@ -608,12 +616,13 @@ byte RST(byte value)
 byte BIT(byte bit, const byte* reg)
 {
     trace_instruction("BIT %d %s\n", bit, r_to_str(reg));
-    byte bit_value = (*reg >> bit) & 0x01;
+    byte bit_value = *reg & (1 << bit);
     clear_flag(FLAG_N);
     set_flag(FLAG_H);
-    bit_value == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z);
-    bit_value == 0 ? set_flag(FLAG_PV) : clear_flag(FLAG_PV);
-    bit == 7 && bit_value ? set_flag(FLAG_S) : clear_flag(FLAG_S);
+    update_flag(FLAG_Z, bit_value == 0);
+    update_flag(FLAG_PV, bit_value == 0);
+    update_flag(FLAG_S, bit_value & 0x80);
+    update_pos_flags(bit_value);
     return get_reg_cycles(8,12, 20, 0, reg);
 }
 byte RES(byte bit, byte* reg)
@@ -652,6 +661,7 @@ byte IN_FLAGS(const byte* port_reg)
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
     update_flag(FLAG_S, data & 0x80);
+    update_pos_flags(data);
     update_flag(FLAG_Z, data == 0);
     int parity = 0;
     byte tmp = data;
@@ -681,15 +691,14 @@ byte ADC_RP(word* reg_1, word* reg_2)
 byte NEG_R(byte* reg)
 {
     trace_instruction("NEG %s\n", r_to_str(reg));
-    byte original = *reg;
-    byte res = (byte) (0 - original);
-    *reg = 0 - *reg; // TODO: use two's complement subtraction
-    update_flag(FLAG_C, original != 0);
+    update_flag(FLAG_C, *reg != 0);
+    update_flag(FLAG_H, (*reg & 0x0F) != 0);
+    *reg = 0 - *reg;
     set_flag(FLAG_N);
-    update_flag(FLAG_PV, original == 0x80);
-    update_flag(FLAG_H, (original & 0x0F) != 0);
-    update_flag(FLAG_Z, res == 0);
-    update_flag(FLAG_S, res & 0x80);
+    update_flag(FLAG_PV, *reg == 0x80);
+    update_flag(FLAG_Z, *reg == 0);
+    update_flag(FLAG_S, *reg & 0x80);
+    update_pos_flags(*reg);
     return 8;
 }
 
@@ -732,7 +741,8 @@ byte LDI()
     cpu.HL++;
     cpu.DE++;
     cpu.BC--;
-    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    // cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    update_flag(FLAG_PV, cpu.BC != 0);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
     return 16;
@@ -741,14 +751,16 @@ byte CPI()
 {
     trace_instruction("CPI\n");
     byte data = *get_mem_read(cpu.HL);
-    byte result = cpu.A - data;
+    byte result = cpu.A - data; // compare result
     cpu.HL++;
     cpu.BC--;
-    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    // cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    update_flag(FLAG_PV, cpu.BC != 0);
     set_flag(FLAG_N);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_Z, result == 0);
     update_flag(FLAG_S, result & 0x80);
+    update_pos_flags(result);
     return 16;
 }
 byte INI()
@@ -757,31 +769,16 @@ byte INI()
     byte data = read_port(cpu.C); // BC register pair, C is port
     *get_mem_write(cpu.HL) = data;
     cpu.HL++;
-    cpu.B--;
-    update_flag(FLAG_Z, cpu.B == 0);
-    set_flag(FLAG_N);
-    word temp = data + ((cpu.C + 1) & 0xFF);
-    update_flag(FLAG_H, temp > 0xFF);
-    update_flag(FLAG_C, temp > 0xFF);
-    update_flag(FLAG_PV, ((temp & 0x07) ^ cpu.B) & 1);
-    update_flag(FLAG_S, cpu.B & 0x80);
+    DEC_B(&cpu.B);
     return 16;
 }
 byte OUTI()
 {
     trace_instruction("OUTI\n");
     byte data = *get_mem_read(cpu.HL);
-    cpu.B--;
+    DEC_B(&cpu.B);
     write_port(cpu.C, data); // BC register pair, C is port
     cpu.HL++;
-
-    update_flag(FLAG_Z, cpu.B == 0);
-    set_flag(FLAG_N);
-    word temp = data + cpu.L;
-    update_flag(FLAG_H, temp > 0xFF);
-    update_flag(FLAG_C, temp > 0xFF);
-    update_flag(FLAG_PV, ((temp & 0x07) ^ cpu.B) & 1);
-    update_flag(FLAG_S, cpu.B & 0x80);
     return 16;
 }
 byte LDD()
@@ -805,10 +802,12 @@ byte CPD()
     cpu.HL--;
     cpu.BC--;
     set_flag(FLAG_N);
-    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    // cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    update_flag(FLAG_PV, cpu.BC != 0);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_Z, result == 0);
     update_flag(FLAG_S, result & 0x80);
+    update_pos_flags(result);
     return 16;
 }
 byte IND()
@@ -817,18 +816,16 @@ byte IND()
     byte data = read_port(cpu.C); // BC register pair, C is port
     *get_mem_write(cpu.HL) = data;
     cpu.HL--;
-    cpu.B--;
-    set_flag(FLAG_N);
+    DEC_B(&cpu.B);
     return 16;
 }
 byte OUTD()
 {
     trace_instruction("OUTD\n");
-    cpu.B--;
+    DEC_B(&cpu.B);
     byte data = *get_mem_read(cpu.HL);
     write_port(cpu.C, data); // BC register pair, C is port
     cpu.HL--;
-    set_flag(FLAG_N);
     return 16;
 }
 byte LDIR()
@@ -856,6 +853,7 @@ byte CPIR()
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_Z, result == 0);
     update_flag(FLAG_S, result & 0x80);
+    update_pos_flags(result);
     if (cpu.BC != 0 && result != 0)
     {
         cpu.PC -= 2; // repeat instruction
@@ -871,21 +869,18 @@ byte INIR()
     byte data = read_port(cpu.C); // BC register pair, C is port
     *get_mem_write(cpu.HL) = data;
     cpu.HL++;
-    cpu.B--;
-    set_flag(FLAG_N);
-    set_flag(FLAG_Z);
+    DEC_B(&cpu.B);
+
     if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
 byte OTIR()
 {
     trace_instruction("OTIR\n");
-    cpu.B--;
+    DEC_B(&cpu.B);
     byte data = *get_mem_read(cpu.HL);
     write_port(cpu.C, data); // BC register pair, C is port
     cpu.HL++;
-    set_flag(FLAG_N);
-    set_flag(FLAG_Z);
     if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
@@ -914,6 +909,7 @@ byte CPDR()
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_Z, result == 0);
     update_flag(FLAG_S, result & 0x80);
+    update_pos_flags(result);
     if (cpu.BC != 0 && result != 0)
     {
         cpu.PC -= 2; // repeat instruction
@@ -929,21 +925,17 @@ byte INDR()
     byte data = read_port(cpu.C); // BC register pair, C is port
     *get_mem_write(cpu.HL) = data;
     cpu.HL--;
-    cpu.B--;
-    set_flag(FLAG_N);
-    set_flag(FLAG_Z);
+    DEC_B(&cpu.B);
     if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
 byte OTDR()
 {
     trace_instruction("OTDR\n");
-    cpu.B--;
+    DEC_B(&cpu.B);
     byte data = *get_mem_read(cpu.HL);
     write_port(cpu.C, data); // BC register pair, C is port
     cpu.HL--;
-    set_flag(FLAG_N);
-    set_flag(FLAG_Z);
     if (cpu.B != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
@@ -1041,6 +1033,7 @@ byte RRD()
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
     update_flag(FLAG_S, cpu.A & 0x80);
+    update_pos_flags(cpu.A);
     update_flag(FLAG_Z, cpu.A == 0);
     int parity = 0;
     byte A = cpu.A;
@@ -1072,6 +1065,7 @@ byte RLD()
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
     update_flag(FLAG_S, cpu.A & 0x80);
+    update_pos_flags(cpu.A);
     update_flag(FLAG_Z, cpu.A == 0);
 
     int parity = 0;

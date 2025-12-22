@@ -7,6 +7,7 @@
 #include "gui/keyboard.h"
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
+#include "vdp/vram.h"
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
@@ -25,8 +26,10 @@ long currentMillis() {
 
 int main(int argc, char* argv[])
 {
-    log_file = fopen("trace.log", "w");
-//    log_file = stdout;
+    // init_vdp_test();
+
+    // log_file = fopen("trace.log", "w");
+    log_file = stdout;
     bool active = true;
     int prevPC = 0xFFFF;
 
@@ -34,28 +37,57 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", "roms/flappyBird.sms", "");
+    init_mem("roms/bios-no-delay.sms", NULL, NULL);
     get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    //get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    // get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
 
     init_win();
 
     int cycles = 0;
+
+    printf("Started!\n");
     while (active && sdl_running && cpu.PC < 0xFFFF)
     {
         long st = currentMillis(); // start time
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-            logging_enabled = cpu.PC != prevPC && true;
+            logging_enabled = cpu.PC != prevPC && false;
             prevPC = cpu.PC;
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
 
             const byte* opcode = get_mem_read(cpu.PC);
+
+            if (opcode == NULL) {
+                fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
+                active = false;
+                break;
+            }
+
             cpu.PC += 1;
             cycles += decode(*opcode);
-            // fflush(log_file);
+            if (logging_enabled) {
+                printf(
+                "%d %d %d %d %d %d %d %d\n"
+                "A=%02X F=%02X\n"
+                "B=%02X C=%02X\n"
+                "D=%02X E=%02X\n"
+                "H=%02X L=%02X\n"
+                "IX=%04X\n"
+                "IY=%04X\n"
+                "SP=%04X\n"
+                "PC=%04X\n\n\n",
+                check_flag(FLAG_S), check_flag(FLAG_Z), 1, check_flag(FLAG_H), 1, check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
+                cpu.A, cpu.F,
+                cpu.B, cpu.C,
+                cpu.D, cpu.E,
+                cpu.H, cpu.L,
+                cpu.IX, cpu.IY,
+                cpu.SP, cpu.PC);
+                fflush(log_file);
+            }
         }
         // reset cycle count for next scanline
         cycles = 0;
@@ -81,13 +113,18 @@ int main(int argc, char* argv[])
 
         yield_sdl();
 
-
         // delay SDL for a set time per frame
-        if (vdp.v_counter == 192)
+        if (vdp.v_counter == 261)
         {
             long elapsed = currentMillis() - st;
-            if (elapsed < MS_PER_FRAME)
-                SDL_Delay(MS_PER_FRAME - elapsed);
+            if (elapsed > MS_PER_FRAME) {
+                printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
+            } else {
+                while (elapsed < MS_PER_FRAME)
+                {
+                    elapsed = currentMillis() - st;
+                }
+            }
         }
 
     }

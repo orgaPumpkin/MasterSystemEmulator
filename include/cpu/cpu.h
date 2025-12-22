@@ -6,7 +6,7 @@
 #include "tables.h"
 
 #define FLAG_Z  (1 << 6)   // Zero flag
-#define FLAG_N  (1 << 5)   // Add/Subtract
+#define FLAG_N  (1 << 1)   // Add/Subtract
 #define FLAG_H  (1 << 4)   // Half Carry
 #define FLAG_C  (1 << 0)   // Carry flag
 #define FLAG_PV (1 << 2)   // Parity/Overflow
@@ -51,5 +51,6 @@ void set_flag(byte mask);
 void clear_flag(byte mask);
 byte check_flag(byte mask);
 void update_flag(byte flag_mask, bool condition);
+void update_pos_flags(byte src);
 
 #endif //MASTERSYSTEMEMULATOR_CPU_H
