@@ -12,6 +12,7 @@ void init_cpu()
     cpu.MI_delayed = false;
 }
 
+
 void set_flag(byte mask){cpu.F |= mask;}
 void clear_flag(byte mask) {cpu.F &= ~mask;}
 byte check_flag(byte mask) {return (cpu.F & mask) != 0;}
@@ -19,4 +20,10 @@ void update_flag(byte flag_mask, bool condition)
 {
     if (condition) cpu.F |= flag_mask;
     else cpu.F &= ~flag_mask;
+}
+
+void update_pos_flags(byte src)
+{
+    // set bits 5 and 3 according to src
+    cpu.F = (cpu.F & ~0x28) | (src & 0x28);
 }

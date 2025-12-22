@@ -51,5 +51,6 @@ void set_flag(byte mask);
 void clear_flag(byte mask);
 byte check_flag(byte mask);
 void update_flag(byte flag_mask, bool condition);
+void update_pos_flags(byte src);
 
 #endif //MASTERSYSTEMEMULATOR_CPU_H

@@ -38,8 +38,11 @@ void ADD_W(word* dst, const word* src)
 {
     clear_flag(FLAG_N); // N - reset
     // check for half carry and set half carry
-    ((*dst & 0x0FFF) + (*src & 0x0FFF)) > 0x0FFF ? set_flag(FLAG_H) : clear_flag(FLAG_H);
-    ((*dst) + (*src)) > 0xFFFF ? set_flag(FLAG_C) : clear_flag(FLAG_C); // Check for carry and set carry flag
+    // ((*dst & 0x0FFF) + (*src & 0x0FFF)) > 0x0FFF ? set_flag(FLAG_H) : clear_flag(FLAG_H);
+    update_flag(FLAG_H, ((*dst & 0x0FFF) + (*src & 0x0FFF)) > 0x0FFF);
+    // ((*dst) + (*src)) > 0xFFFF ? set_flag(FLAG_C) : clear_flag(FLAG_C); // Check for carry and set carry flag
+    update_flag(FLAG_C, ((*dst) + (*src)) > 0xFFFF); // Check for carry and set carry flag
+    update_pos_flags((byte)(*dst >> 8));
     *dst += *src;
 }
 void ADD_B(byte* dst, const byte* src)
@@ -48,18 +51,24 @@ void ADD_B(byte* dst, const byte* src)
 
     clear_flag(FLAG_N); // N - reset
     // Half carry (bits 3 - 4)
-    ((*dst & 0x0F) + (*src & 0x0F)) > 0x0F ? set_flag(FLAG_H) : clear_flag(FLAG_H);
+    // ((*dst & 0x0F) + (*src & 0x0F)) > 0x0F ? set_flag(FLAG_H) : clear_flag(FLAG_H);
+    update_flag(FLAG_H, ((*dst & 0x0F) + (*src & 0x0F)) > 0x0F);
     // Carry flag (bit 7 - 8)
-    sum > 0xFF ? set_flag(FLAG_C) : clear_flag(FLAG_C);
+    // sum > 0xFF ? set_flag(FLAG_C) : clear_flag(FLAG_C);
+    update_flag(FLAG_C, sum > 0xFF);
 
     // detect overflow
-    ((*dst ^ sum) & (*src ^ sum) & 0x80) != 0 ? set_flag(FLAG_PV) : clear_flag(FLAG_PV);
+    // ((*dst ^ sum) & (*src ^ sum) & 0x80) != 0 ? set_flag(FLAG_PV) : clear_flag(FLAG_PV);
+    update_flag(FLAG_PV, ((*dst ^ sum) & (*src ^ sum) & 0x80) != 0);
 
     // detect sign
-    sum & 0x80 ? set_flag(FLAG_S) : clear_flag(FLAG_S);
+    // sum & 0x80 ? set_flag(FLAG_S) : clear_flag(FLAG_S);
+    update_flag(FLAG_S, sum & 0x80);
+    update_pos_flags((byte)sum);
 
     // detect zero
-    (byte) sum == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z);
+    // (byte) sum == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z);
+    update_flag(FLAG_Z, (byte) sum == 0);
     *dst += *src;
 }
 
@@ -69,10 +78,15 @@ void INC_B(byte* dst)
     byte original = *dst;
     (*dst)++;
     clear_flag(FLAG_N); // N - reset
-    original == 0x7F ? set_flag(FLAG_PV) : clear_flag(FLAG_PV); // detects overflow
-    (original & 0x0F) + 1 > 0x0F ? set_flag(FLAG_H) : clear_flag(FLAG_H); // half carry
-    *dst & 0x80 ? set_flag(FLAG_S) : clear_flag(FLAG_S); // sign
-    *dst == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z); // zero
+    // original == 0x7F ? set_flag(FLAG_PV) : clear_flag(FLAG_PV); // detects overflow
+    update_flag(FLAG_PV, original == 0x7F); // detects overflow
+    // (original & 0x0F) + 1 > 0x0F ? set_flag(FLAG_H) : clear_flag(FLAG_H); // half carry
+    update_flag(FLAG_H, (original & 0x0F) + 1 > 0x0F); // half carry
+    // *dst & 0x80 ? set_flag(FLAG_S) : clear_flag(FLAG_S); // sign
+    update_flag(FLAG_S, *dst & 0x80); // sign
+    update_pos_flags(*dst);
+    // *dst == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z); // zero
+    update_flag(FLAG_Z, *dst == 0); // zero
 }
 void DEC_W(word* dst) {(*dst)--;}
 void DEC_B(byte* dst)
@@ -81,10 +95,15 @@ void DEC_B(byte* dst)
     (*dst)--;
 
     set_flag(FLAG_N); // N - set
-    original == 0x80 ? set_flag(FLAG_PV) : clear_flag(FLAG_PV); // detects overflow
-    (original & 0x0F) == 0x00 ? set_flag(FLAG_H) : clear_flag(FLAG_H); // half carry
-    *dst & 0x80 ? set_flag(FLAG_S) : clear_flag(FLAG_S); // sign
-    *dst == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z); // zero
+    // original == 0x80 ? set_flag(FLAG_PV) : clear_flag(FLAG_PV); // detects overflow
+    update_flag(FLAG_PV, original == 0x80); // detects overflow
+    // (original & 0x0F) == 0x00 ? set_flag(FLAG_H) : clear_flag(FLAG_H); // half carry
+    update_flag(FLAG_H, (original & 0x0F) == 0x00); // half carry
+    // *dst & 0x80 ? set_flag(FLAG_S) : clear_flag(FLAG_S); // sign
+    update_flag(FLAG_S, *dst & 0x80); // sign
+    update_pos_flags(*dst);
+    // *dst == 0 ? set_flag(FLAG_Z) : clear_flag(FLAG_Z); // zero
+    update_flag(FLAG_Z, *dst == 0); // zero
 }
 void JP(const word* addr) {cpu.PC = *addr;}
 
@@ -125,6 +144,7 @@ void ADC_W(word* dst, word* src)
     update_flag(FLAG_H, ((hl ^ rp ^ result) & 0x1000) != 0);
     update_flag(FLAG_PV, (~(hl ^ rp) & (hl ^ result) & 0x8000) != 0);
     update_flag(FLAG_S, (result & 0x8000) != 0);
+    update_pos_flags((byte)(result >> 8));
     update_flag(FLAG_Z, result == 0);
 
     *dst = result;
@@ -170,6 +190,7 @@ void SBC_W(word* dst, word* src)
     update_flag(FLAG_H, ((hl ^ rp ^ result) & 0x1000) != 0);
     update_flag(FLAG_PV, ((hl ^ rp) & (hl ^ result) & 0x8000) != 0);
     update_flag(FLAG_S, (result & 0x8000) != 0);
+    update_pos_flags((byte)(result >> 8));
     update_flag(FLAG_Z, result == 0);
 
     *dst = result;
@@ -233,6 +254,9 @@ void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc)
     // Carry flag
     rotated_out_bit ? set_flag(FLAG_C) : clear_flag(FLAG_C);
 
+    // pos flags
+    update_pos_flags(result);
+
     // N and H always reset
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
@@ -260,7 +284,10 @@ void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc)
 void update_flags(bool z_flag, bool s_flag, bool pv_flag, bool is_parity, byte old_val, byte new_val, byte operand)
 {
     if (z_flag) update_flag(FLAG_Z, new_val == 0);
-    if (s_flag) update_flag(FLAG_S, new_val & 0x80);
+    if (s_flag) {
+        update_flag(FLAG_S, new_val & 0x80);
+        update_pos_flags(new_val);
+    }
     if (pv_flag)
     {
         if (is_parity)

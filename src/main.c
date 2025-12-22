@@ -37,9 +37,10 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", "roms/card.sms", NULL);
+    init_mem("roms/bios-no-delay.sms", NULL, NULL);
     get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    // get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
 
     init_win();
 
@@ -52,7 +53,7 @@ int main(int argc, char* argv[])
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-            logging_enabled = cpu.PC != prevPC && true;
+            logging_enabled = cpu.PC != prevPC && false;
             prevPC = cpu.PC;
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
@@ -60,31 +61,33 @@ int main(int argc, char* argv[])
             const byte* opcode = get_mem_read(cpu.PC);
 
             if (opcode == NULL) {
-                printf("Attempted to run disabled memory at PC: %04X\n", cpu.PC);
+                fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
                 active = false;
                 break;
             }
 
             cpu.PC += 1;
             cycles += decode(*opcode);
-            printf(
-            "%d %d %d %d %d %d %d %d\n"
-            "A=%02X F=%02X\n"
-            "B=%02X C=%02X\n"
-            "D=%02X E=%02X\n"
-            "H=%02X L=%02X\n"
-            "IX=%04X\n"
-            "IY=%04X\n"
-            "SP=%04X\n"
-            "PC=%04X\n\n\n",
-            check_flag(FLAG_S), check_flag(FLAG_Z), 1, check_flag(FLAG_H), 1, check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
-            cpu.A, cpu.F,
-            cpu.B, cpu.C,
-            cpu.D, cpu.E,
-            cpu.H, cpu.L,
-            cpu.IX, cpu.IY,
-            cpu.SP, cpu.PC);
-            fflush(log_file);
+            if (logging_enabled) {
+                printf(
+                "%d %d %d %d %d %d %d %d\n"
+                "A=%02X F=%02X\n"
+                "B=%02X C=%02X\n"
+                "D=%02X E=%02X\n"
+                "H=%02X L=%02X\n"
+                "IX=%04X\n"
+                "IY=%04X\n"
+                "SP=%04X\n"
+                "PC=%04X\n\n\n",
+                check_flag(FLAG_S), check_flag(FLAG_Z), 1, check_flag(FLAG_H), 1, check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
+                cpu.A, cpu.F,
+                cpu.B, cpu.C,
+                cpu.D, cpu.E,
+                cpu.H, cpu.L,
+                cpu.IX, cpu.IY,
+                cpu.SP, cpu.PC);
+                fflush(log_file);
+            }
         }
         // reset cycle count for next scanline
         cycles = 0;
