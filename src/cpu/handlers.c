@@ -758,16 +758,30 @@ byte INI()
     *get_mem_write(cpu.HL) = data;
     cpu.HL++;
     cpu.B--;
+    update_flag(FLAG_Z, cpu.B == 0);
     set_flag(FLAG_N);
+    word temp = data + ((cpu.C + 1) & 0xFF);
+    update_flag(FLAG_H, temp > 0xFF);
+    update_flag(FLAG_C, temp > 0xFF);
+    update_flag(FLAG_PV, ((temp & 0x07) ^ cpu.B) & 1);
+    update_flag(FLAG_S, cpu.B & 0x80);
     return 16;
 }
 byte OUTI()
 {
     trace_instruction("OUTI\n");
     byte data = *get_mem_read(cpu.HL);
+    cpu.B--;
     write_port(cpu.C, data); // BC register pair, C is port
     cpu.HL++;
+
+    update_flag(FLAG_Z, cpu.B == 0);
     set_flag(FLAG_N);
+    word temp = data + cpu.L;
+    update_flag(FLAG_H, temp > 0xFF);
+    update_flag(FLAG_C, temp > 0xFF);
+    update_flag(FLAG_PV, ((temp & 0x07) ^ cpu.B) & 1);
+    update_flag(FLAG_S, cpu.B & 0x80);
     return 16;
 }
 byte LDD()
