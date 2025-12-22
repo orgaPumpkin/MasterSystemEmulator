@@ -174,7 +174,7 @@ byte x0_z2_p_odd_decode(decoded_opcode_t* decoded)
 byte x0_z3_decode(decoded_opcode_t* decoded)
 {
     // Increment/decrement register pair rp2[p] (according to q)
-    word* rp = table_rp2[decoded->p];
+    word* rp = table_rp[decoded->p];
     return decoded->q ? DEC_RP(rp) : INC_RP(rp);
 }
 

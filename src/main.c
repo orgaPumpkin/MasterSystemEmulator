@@ -79,7 +79,7 @@ int main(int argc, char* argv[])
                 "IY=%04X\n"
                 "SP=%04X\n"
                 "PC=%04X\n\n\n",
-                check_flag(FLAG_S), check_flag(FLAG_Z), 1, check_flag(FLAG_H), 1, check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
+                check_flag(FLAG_S), check_flag(FLAG_Z), check_flag(1 << 5), check_flag(FLAG_H), check_flag(1 << 3), check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
                 cpu.A, cpu.F,
                 cpu.B, cpu.C,
                 cpu.D, cpu.E,
@@ -88,6 +88,7 @@ int main(int argc, char* argv[])
                 cpu.SP, cpu.PC);
                 fflush(log_file);
             }
+            int a = 0;
         }
         // reset cycle count for next scanline
         cycles = 0;
