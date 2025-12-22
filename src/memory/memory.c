@@ -50,7 +50,7 @@ byte* const get_mem(word addr)
 
     } else {
         if (!(mem_enables & RAM_MASK)) {  // RAM
-            if (addr > PAGE_3_END - PAGE_SIZE/2) addr -= PAGE_SIZE/2; // mirror last 8K of RAM
+            if (addr >= PAGE_3_END - PAGE_SIZE/2) addr -= PAGE_SIZE/2; // mirror last 8K of RAM
             return mem.ram + (addr - PAGE_2_END);
         }
     }
