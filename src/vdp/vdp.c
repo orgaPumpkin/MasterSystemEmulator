@@ -166,7 +166,7 @@ void construct_sprites()
         sprite_t sprite = get_sprite(i);
         if (sprite.vert_pos == 0xD0) break;
         byte x = sprite.horiz_pos;
-        byte y = sprite.vert_pos;
+        byte y = sprite.vert_pos + 1;
 
         int sprite_height = expand_sprite ? 16 : 8;
 
