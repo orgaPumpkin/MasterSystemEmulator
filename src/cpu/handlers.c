@@ -453,8 +453,6 @@ byte SCF()
 byte CCF()
 {
     trace_instruction("CCF\n");
-    // if (check_flag(FLAG_C)) clear_flag(FLAG_C);
-    // else set_flag(FLAG_C);
     update_flag(FLAG_H, check_flag(FLAG_C));
     update_flag(FLAG_C, !check_flag(FLAG_C));
 
@@ -713,7 +711,6 @@ byte RETI()
 {
     trace_instruction("RETI\n");
     cpu.PC = stack_pop_w();
-    // TODO: signal I/O device the interrupt has finished
     return 14;
 }
 byte IM(byte mode)
@@ -741,7 +738,6 @@ byte LDI()
     cpu.HL++;
     cpu.DE++;
     cpu.BC--;
-    // cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
     update_flag(FLAG_PV, cpu.BC != 0);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
@@ -754,7 +750,6 @@ byte CPI()
     byte result = cpu.A - data; // compare result
     cpu.HL++;
     cpu.BC--;
-    // cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
     update_flag(FLAG_PV, cpu.BC != 0);
     set_flag(FLAG_N);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
@@ -802,7 +797,6 @@ byte CPD()
     cpu.HL--;
     cpu.BC--;
     set_flag(FLAG_N);
-    // cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
     update_flag(FLAG_PV, cpu.BC != 0);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_Z, result == 0);
