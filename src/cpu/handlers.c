@@ -242,7 +242,7 @@ byte SRL(byte* reg)
 
 byte NOP()
 {
-    // trace_instruction("NOP\n");
+    trace_instruction("NOP\n");
     return 4;
 }
 byte EX_RP_RP(word* reg_1, word* reg_2)
