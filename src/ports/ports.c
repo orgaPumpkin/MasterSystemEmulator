@@ -4,6 +4,7 @@
 #include "vdp/vdp_commands.h"
 #include "cpu/cpu.h"
 #include "gui/keyboard.h"
+#include "vdp/vdp.h"
 
 
 struct ports ports;
@@ -22,8 +23,10 @@ byte read_port(byte port)
         }
     } else if (port <= 0x7F) {
         if (port % 2 == 0) {
+            ports.v_counter = vdp.v_counter;
             res = ports.v_counter;
         } else {
+            ports.h_counter = vdp.h_counter;
             res = ports.h_counter;
         }
     } else if (port <= 0xBF) {

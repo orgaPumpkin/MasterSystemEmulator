@@ -26,26 +26,25 @@ long currentMillis() {
 
 int main(int argc, char* argv[])
 {
-    // init_vdp_test();
-
-    // log_file = fopen("trace.log", "w");
     log_file = stdout;
+    log_file = fopen("trace.log", "w");
+
     bool active = true;
     int prevPC = 0xFFFF;
+    const byte* opcode = NULL;
 
     // Initialize tables and memory
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios-no-delay.sms", NULL, NULL);
+    init_mem("roms/bios-no-delay.sms", "roms/tests/zexdoc.sms", "roms/tests/zexdoc.sms");
     get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
-    // get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
+    get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
 
     init_win();
 
     int cycles = 0;
-
     printf("Started!\n");
     while (active && sdl_running && cpu.PC < 0xFFFF)
     {
@@ -58,7 +57,7 @@ int main(int argc, char* argv[])
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
 
-            const byte* opcode = get_mem_read(cpu.PC);
+            opcode = get_mem_read(cpu.PC);
 
             if (opcode == NULL) {
                 fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
@@ -69,7 +68,7 @@ int main(int argc, char* argv[])
             cpu.PC += 1;
             cycles += decode(*opcode);
             if (logging_enabled) {
-                printf(
+                fprintf(log_file,
                 "%d %d %d %d %d %d %d %d\n"
                 "A=%02X F=%02X\n"
                 "B=%02X C=%02X\n"
@@ -79,7 +78,7 @@ int main(int argc, char* argv[])
                 "IY=%04X\n"
                 "SP=%04X\n"
                 "PC=%04X\n\n\n",
-                check_flag(FLAG_S), check_flag(FLAG_Z), 1, check_flag(FLAG_H), 1, check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
+                check_flag(FLAG_S), check_flag(FLAG_Z), check_flag(1 << 5), check_flag(FLAG_H), check_flag(1 << 3), check_flag(FLAG_PV), check_flag(FLAG_N), check_flag(FLAG_C),
                 cpu.A, cpu.F,
                 cpu.B, cpu.C,
                 cpu.D, cpu.E,
@@ -88,7 +87,10 @@ int main(int argc, char* argv[])
                 cpu.SP, cpu.PC);
                 fflush(log_file);
             }
+            int a = 0;
         }
+        if (!active) break;
+
         // reset cycle count for next scanline
         cycles = 0;
 
@@ -104,15 +106,18 @@ int main(int argc, char* argv[])
         } else if (MI_interrupt && !cpu.MI_delayed) {
             // if the maskable interrupt flip-flop is set, handle the interrupt
             if (cpu.IFF & 1) {
-                // printf("Maskable Interrupt triggered! PC: %04X\n", cpu.PC);
-                // fflush(stdout);
+                // if the instruction is a block instruction (or HALT), the interrupt should return to the next instruction
+                if (prevPC == cpu.PC) {
+                    // if the instruction is a prefixed block instruction
+                    if (*opcode == 0xED || *opcode == 0xDD || *opcode == 0xFD) cpu.PC++;
+                    cpu.PC++;
+                }
                 cycles += handle_mi();
             }
             clear_vdp_interrupt();
         }
 
         yield_sdl();
-
         // delay SDL for a set time per frame
         if (vdp.v_counter == 261)
         {

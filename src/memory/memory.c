@@ -50,7 +50,7 @@ byte* const get_mem(word addr)
 
     } else {
         if (!(mem_enables & RAM_MASK)) {  // RAM
-            if (addr > PAGE_3_END - PAGE_SIZE/2) addr -= PAGE_SIZE/2; // mirror last 8K of RAM
+            if (addr >= PAGE_3_END - PAGE_SIZE/2) addr -= PAGE_SIZE/2; // mirror last 8K of RAM
             return mem.ram + (addr - PAGE_2_END);
         }
     }
@@ -80,10 +80,10 @@ const word* const get_mem_read_w(word addr)
 
 byte* const get_mem_write(word addr)
 {
-    //
     if (addr < PAGE_2_END) {
-        printf("Warning: write to ROM at address 0x%04X\n", addr);
-        return NULL;
+        // printf("Warning: write to ROM at address 0x%04X. PC: 0x%04X\n", addr, cpu.PC);
+        // fflush(stdout);
+        return (byte*)&mem.trash;   // writing to ROM does nothing
     }
 
     // high updates the register
