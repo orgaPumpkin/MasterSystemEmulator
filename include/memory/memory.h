@@ -13,6 +13,7 @@ struct memory {
     byte ram[PAGE_SIZE/2];      // 8K RAM
     byte bank_select;           // banks select register, starts from 2 up to 8 (when select = 2 - the bank is bank 0)
     bool ram_copy_changed;      // is the copy of the banks select that's in ram different from the banks select register
+    word trash;                 // to return when reading from unmapped memory
 }__attribute__((packed));
 
 const byte* const get_mem_read(word addr);
