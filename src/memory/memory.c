@@ -106,6 +106,7 @@ word* const get_mem_write_w(word addr)
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path)
 {
+    mem.bank_select = 2;
     if (rom_path != NULL) {
         FILE* rom_file = fopen(rom_path, "rb");
         if (rom_file == NULL ||
@@ -134,7 +135,7 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
             fread(mem.cartridge, 1, PAGE_SIZE*2, cart_file);
 
             // initialize banks
-            fread(mem.banks, 1, 6*PAGE_SIZE, cart_file);
+            fread(mem.banks, 1, BANK_COUNT*PAGE_SIZE, cart_file);
             fclose(cart_file);
         } else {
             printf("Warning: invalid cartridge file\n");

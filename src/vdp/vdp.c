@@ -29,6 +29,7 @@ void init_vdp()
     vdp.line_int_counter = vdp.registers[0xA];
     vdp.v_counter = 0;
     vdp.pending_interrupt = 0;
+    vdp.received_first_byte = false;
 }
 
 // return: is there an interrupt waiting
@@ -52,10 +53,11 @@ bool gen_vdp_interrupt()
     }
 
     // if last line in frame and frame int enabled
-    if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT) refresh_screen();
-    if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT && FRAME_INTERRUPT_ENABLED) {
+    if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT) {
         set_vdp_status_bit(7);  // set frame interrupt flag
-        new_interrupt = 1;  // assert interrupt
+        refresh_screen();
+        if (FRAME_INTERRUPT_ENABLED)
+            new_interrupt = 1;  // assert interrupt
     }
 
     // if line interrupt counter reaches zero
@@ -174,7 +176,7 @@ void construct_sprites()
         sprite_counter++;
         if (sprite_counter > 8)
         {
-            // TODO: set OVR flag
+            set_vdp_status_bit(6);
             break;
         }
 
@@ -200,7 +202,7 @@ void construct_sprites()
 
             if (video_data[screen_y][screen_x].collision)
             {
-                // TODO: set COL flag
+                set_vdp_status_bit(5);
                 continue;
             }
 

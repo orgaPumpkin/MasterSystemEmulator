@@ -35,7 +35,7 @@ byte read_port(byte port)
             res = ports.vdp_data;
         } else {
             res = ports.vdp_status;
-            ports.vdp_status = 0; // vdp status is cleared after read
+            ports.vdp_status = 0x1F; // vdp status is cleared after read
         }
     } else if (!(ports.memory_enables & (1 << 2))) {   // if io is enabled
         // input ports
