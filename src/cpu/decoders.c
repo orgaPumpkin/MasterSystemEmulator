@@ -182,7 +182,7 @@ byte x0_z3_decode(decoded_opcode_t* decoded)
 byte x0_z4_decode(decoded_opcode_t* decoded)
 {
     // Increment register r[y]
-    byte* r = (byte*) TABLE_R(decoded->y);
+    byte* r = (byte*) TABLE_R_WRITE(decoded->y);
     return INC_R(r);
 }
 
@@ -190,7 +190,7 @@ byte x0_z4_decode(decoded_opcode_t* decoded)
 byte x0_z5_decode(decoded_opcode_t* decoded)
 {
     // Decrement register r[y]
-    byte* r = (byte*) TABLE_R(decoded->y);
+    byte* r = (byte*) TABLE_R_WRITE(decoded->y);
     return DEC_R(r);
 }
 
@@ -198,7 +198,7 @@ byte x0_z5_decode(decoded_opcode_t* decoded)
 byte x0_z6_decode(decoded_opcode_t* decoded)
 {
     // Load immediate 8-bit value into register r[y]
-    byte* r = (byte*) TABLE_R(decoded->y);
+    byte* r = (byte*) TABLE_R_WRITE(decoded->y);
     byte n = *get_mem_read(cpu.PC);
     cpu.PC++;
     return LD_R_N(r, n);
@@ -228,7 +228,7 @@ byte x0_z7_decode(decoded_opcode_t* decoded)
 byte x1_decode(decoded_opcode_t* decoded)
 {
     if (decoded->z == 6 && decoded->y == 6) return HALT();
-    return LD_R_R((byte*) TABLE_R(decoded->y), TABLE_R(decoded->z)); // lD r[y], r[z]
+    return LD_R_R((byte*) TABLE_R_WRITE(decoded->y), TABLE_R_READ(decoded->z)); // lD r[y], r[z]
 }
 
 
@@ -236,7 +236,7 @@ byte x1_decode(decoded_opcode_t* decoded)
 byte x2_decode(decoded_opcode_t* decoded)
 {
     // ALU operations between A and r[z]
-    return table_alu_r[decoded->y]((byte*) TABLE_R(decoded->z));
+    return table_alu_r[decoded->y]((byte*) TABLE_R_READ(decoded->z));
 }
 
 // x = 3
@@ -385,8 +385,8 @@ byte CB_prefix()
     decoded_opcode_t CB_decoded = split_opcode(*get_mem_read(cpu.PC));
     cpu.PC++;
     // Get the register or memory location to operate on (depending on table_state)
-    byte* reg = table_state == DEFAULT ? (byte*) TABLE_R(CB_decoded.z) : table_r_indirect();
-    byte* copy_reg_res = (byte*) TABLE_R(CB_decoded.z);
+    byte* reg = table_state == DEFAULT ? (byte*) TABLE_R_READ(CB_decoded.z) : table_r_indirect_read();
+    byte* copy_reg_res = (byte*) TABLE_R_WRITE(CB_decoded.z);
 
     switch (CB_decoded.x)
     {
@@ -437,14 +437,14 @@ byte ED_prefix()
 
 byte ED_z0(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->y != 6) return IN_R_R(TABLE_R(ED_decoded->y), (const byte*) &cpu.BC);
+    if (ED_decoded->y != 6) return IN_R_R(TABLE_R_WRITE(ED_decoded->y), (const byte*) &cpu.BC);
     return IN_FLAGS((byte*)&cpu.BC);
 }
 
 
 byte ED_z1(decoded_opcode_t* ED_decoded)
 {
-    if (ED_decoded->y != 6) return OUT_R_R((byte*)&cpu.BC, TABLE_R(ED_decoded->y));
+    if (ED_decoded->y != 6) return OUT_R_R((byte*)&cpu.BC, TABLE_R_READ(ED_decoded->y));
     return OUT_R_0((byte*)&cpu.BC);
 }
 

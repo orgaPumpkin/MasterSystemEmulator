@@ -119,7 +119,7 @@ bool table_cc_get(int index)
     return set == index % 2;    // Odd indexes check for set, even indexes for not set
 }
 
-byte* table_r_indirect()
+byte* table_r_indirect_read()
 {
     switch (table_state)
     {
@@ -131,6 +131,21 @@ byte* table_r_indirect()
             return (byte*) get_mem_read(cpu.IY + d);
         default:
             return (byte*) get_mem_read(cpu.HL);
+    }
+}
+
+byte* table_r_indirect_write()
+{
+    switch (table_state)
+    {
+        case DEFAULT:
+            return (byte*) get_mem_write(cpu.HL);
+        case IX_D:
+            return (byte*) get_mem_write(cpu.IX + d);
+        case IY_D:
+            return (byte*) get_mem_write(cpu.IY + d);
+        default:
+            return (byte*) get_mem_write(cpu.HL);
     }
 }
 

@@ -14,7 +14,7 @@ void trace_instruction(const char* format, ...);
 
 byte get_reg_cycles(byte default_cycles, byte hl_cycles, byte ixiy_d_cycles, byte ixiy_l_h_cycles, const byte* reg)
 {
-    if (reg == TABLE_R(2)) return hl_cycles;
+    if (reg == TABLE_R_READ(2)) return hl_cycles;
     if (table_state == IX_D || table_state == IY_D) return ixiy_d_cycles;
     if (reg == &cpu.IXL || reg == &cpu.IXH || reg == &cpu.IYL || reg == &cpu.IYH) return ixiy_l_h_cycles;
     return default_cycles;
@@ -615,7 +615,7 @@ byte RST(byte value)
 // CB prefixed
 byte BIT(byte bit, const byte* reg)
 {
-    trace_instruction("BIT %d %s\n", bit, r_to_str(reg));
+    trace_instruction("BIT %d, %s\n", bit, r_to_str(reg));
     byte bit_value = *reg & (1 << bit);
     clear_flag(FLAG_N);
     set_flag(FLAG_H);
@@ -627,13 +627,13 @@ byte BIT(byte bit, const byte* reg)
 }
 byte RES(byte bit, byte* reg)
 {
-    trace_instruction("RES %d %s\n", bit, r_to_str(reg));
+    trace_instruction("RES %d, %s\n", bit, r_to_str(reg));
     *reg &= ~(1 << bit);
     return get_reg_cycles(8,15, 23, 0, reg);
 }
 byte SET(byte bit, byte* reg)
 {
-    trace_instruction("SET %d %s\n", bit, r_to_str(reg));
+    trace_instruction("SET %d, %s\n", bit, r_to_str(reg));
     *reg |= (1 << bit);
     return get_reg_cycles(8,15, 23, 0, reg);
 }

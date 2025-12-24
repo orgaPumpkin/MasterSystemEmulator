@@ -24,13 +24,17 @@ typedef enum table_state
 extern table_state_t table_state;
 extern byte d;
 
-byte* table_r_indirect();
+byte* table_r_indirect_read();
+byte* table_r_indirect_write();
 
 void remap_tables_hl(bool is_ix);
 void restore_tables();
 
-#define TABLE_R(index) \
-    ((index) == 6 ? table_r_indirect() : table_r[index])
+#define TABLE_R_READ(index) \
+    ((index) == 6 ? table_r_indirect_read() : table_r[index])
+
+#define TABLE_R_WRITE(index) \
+    ((index) == 6 ? table_r_indirect_write() : table_r[index])
 
 // extern declarations for tables
 extern byte* table_r[8];
