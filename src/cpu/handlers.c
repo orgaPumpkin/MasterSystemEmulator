@@ -429,7 +429,11 @@ byte DAA()
     }
     update_flag(FLAG_H,  ((oldA ^ cpu.A) & 0x10) != 0);
     update_flag(FLAG_C, carry);
-    update_flags(true, true, true, true, oldA, cpu.A, 0);
+    // update_flags(true, true, true, true, oldA, cpu.A, 0);
+    update_zero(cpu.A);
+    update_sign(cpu.A);
+    update_pos_flags(cpu.A);
+    update_parity(cpu.A);
     return 4;
 }
 byte CPL()
@@ -560,7 +564,11 @@ byte IN_R_R(byte* dst_reg, const byte* port_reg)
 {
     trace_instruction("IN %s, (%s)\n", r_to_str(dst_reg), r_to_str(port_reg));
     *dst_reg = read_port(*port_reg);
-    update_flags(true, true, true, true, 0, *dst_reg, 0);
+    // update_flags(true, true, true, true, 0, *dst_reg, 0);
+    update_zero(*dst_reg);
+    update_sign(*dst_reg);
+    update_pos_flags(*dst_reg);
+    update_parity(*dst_reg);
     clear_flag(FLAG_N); // not subtract
     clear_flag(FLAG_H); // half carry
     return 12;
@@ -658,17 +666,10 @@ byte IN_FLAGS(const byte* port_reg)
     byte data = read_port(*port_reg);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
-    update_flag(FLAG_S, data & 0x80);
+    update_sign(data);
     update_pos_flags(data);
-    update_flag(FLAG_Z, data == 0);
-    int parity = 0;
-    byte tmp = data;
-    for (int i = 0; i < 8; i++)
-    {
-        if (tmp & 1) parity++;
-        tmp >>= 1;
-    }
-    (parity % 2 == 0) ? set_flag(FLAG_PV) : clear_flag(FLAG_PV);
+    update_zero(data);
+    update_parity(data);
     return 12;
 }
 
@@ -694,8 +695,8 @@ byte NEG_R(byte* reg)
     *reg = 0 - *reg;
     set_flag(FLAG_N);
     update_flag(FLAG_PV, *reg == 0x80);
-    update_flag(FLAG_Z, *reg == 0);
-    update_flag(FLAG_S, *reg & 0x80);
+    update_zero(*reg);
+    update_sign(*reg);
     update_pos_flags(*reg);
     return 8;
 }
@@ -741,6 +742,8 @@ byte LDI()
     update_flag(FLAG_PV, cpu.BC != 0);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
+    update_flag(FLAG_F5, (data + cpu.A) & (1 << 1));
+    update_flag(FLAG_F3, (data + cpu.A) & (1 << 3));
     return 16;
 }
 byte CPI()
@@ -750,12 +753,13 @@ byte CPI()
     byte result = cpu.A - data; // compare result
     cpu.HL++;
     cpu.BC--;
+    update_sign(result);
+    update_zero(result);
+    update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
+    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));   // that's how it works :)
+    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
     update_flag(FLAG_PV, cpu.BC != 0);
     set_flag(FLAG_N);
-    update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_Z, result == 0);
-    update_flag(FLAG_S, result & 0x80);
-    update_pos_flags(result);
     return 16;
 }
 byte INI()
@@ -784,9 +788,11 @@ byte LDD()
     cpu.HL--;
     cpu.DE--;
     cpu.BC--;
-    cpu.BC == 0 ? clear_flag(FLAG_PV) : set_flag(FLAG_PV);
+    update_flag(FLAG_PV, cpu.BC != 0);
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
+    update_flag(FLAG_F5, (data + cpu.A) & (1 << 1));
+    update_flag(FLAG_F3, (data + cpu.A) & (1 << 3));
     return 16;
 }
 byte CPD()
@@ -796,12 +802,13 @@ byte CPD()
     byte result = cpu.A - data;
     cpu.HL--;
     cpu.BC--;
+    update_sign(result);
+    update_zero(result);
     set_flag(FLAG_N);
     update_flag(FLAG_PV, cpu.BC != 0);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_Z, result == 0);
-    update_flag(FLAG_S, result & 0x80);
-    update_pos_flags(result);
+    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));
+    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
     return 16;
 }
 byte IND()
@@ -831,8 +838,10 @@ byte LDIR()
     cpu.DE++;
     cpu.BC--;
     clear_flag(FLAG_N);
-    clear_flag(FLAG_PV);
+    update_flag(FLAG_PV, cpu.BC != 0);
     clear_flag(FLAG_H);
+    update_flag(FLAG_F5, (data + cpu.A) & (1 << 1));
+    update_flag(FLAG_F3, (data + cpu.A) & (1 << 3));
     if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
@@ -843,18 +852,14 @@ byte CPIR()
     byte result = cpu.A - data;
     cpu.HL++;
     cpu.BC--;
+    update_sign(result);
+    update_zero(result);
     set_flag(FLAG_N);
+    update_flag(FLAG_PV, cpu.BC != 0);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_Z, result == 0);
-    update_flag(FLAG_S, result & 0x80);
-    update_pos_flags(result);
-    if (cpu.BC != 0 && result != 0)
-    {
-        cpu.PC -= 2; // repeat instruction
-        clear_flag(FLAG_PV);
-        return 21;
-    }
-    set_flag(FLAG_PV);
+    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));
+    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
+    if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
 byte INIR()
@@ -887,8 +892,10 @@ byte LDDR()
     cpu.DE--;
     cpu.BC--;
     clear_flag(FLAG_N);
-    clear_flag(FLAG_PV);
+    update_flag(FLAG_PV, cpu.BC != 0);
     clear_flag(FLAG_H);
+    update_flag(FLAG_F5, (data + cpu.A) & (1 << 1));
+    update_flag(FLAG_F3, (data + cpu.A) & (1 << 3));
     if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
@@ -899,18 +906,14 @@ byte CPDR()
     byte result = cpu.A - data;
     cpu.HL--;
     cpu.BC--;
+    update_sign(result);
+    update_zero(result);
+    update_flag(FLAG_PV, cpu.BC != 0);
     set_flag(FLAG_N);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_Z, result == 0);
-    update_flag(FLAG_S, result & 0x80);
-    update_pos_flags(result);
-    if (cpu.BC != 0 && result != 0)
-    {
-        cpu.PC -= 2; // repeat instruction
-        clear_flag(FLAG_PV);
-        return 21;
-    }
-    set_flag(FLAG_PV);
+    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));
+    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
+    if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
 byte INDR()
@@ -1026,18 +1029,10 @@ byte RRD()
     *get_mem_write(cpu.HL) = mem;
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
-    update_flag(FLAG_S, cpu.A & 0x80);
+    update_sign(cpu.A);
     update_pos_flags(cpu.A);
-    update_flag(FLAG_Z, cpu.A == 0);
-    int parity = 0;
-    byte A = cpu.A;
-    for (int i = 0; i < 8; i++)
-    {
-        if (A & 1) parity++;
-        A >>= 1;
-    }
-    update_flag(FLAG_PV, (parity % 2) == 0);
-
+    update_zero(cpu.A);
+    update_parity(cpu.A);
     return 18;
 }
 
@@ -1058,19 +1053,10 @@ byte RLD()
 
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
-    update_flag(FLAG_S, cpu.A & 0x80);
+    update_sign(cpu.A);
     update_pos_flags(cpu.A);
-    update_flag(FLAG_Z, cpu.A == 0);
-
-    int parity = 0;
-    byte A = cpu.A;
-    for (int i = 0; i < 8; i++)
-    {
-        if (A & 1) parity++;
-        A >>= 1;
-    }
-    update_flag(FLAG_PV, (parity % 2) == 0);
-
+    update_zero(cpu.A);
+    update_parity(cpu.A);
     return 18;
 }
 

@@ -4,7 +4,7 @@
 #include "SDL.h"
 #include "vdp/vdp.h"
 
-#define SCALE 4
+#define SCALE 3
 #define WIDTH 256
 #define HEIGHT 192
 #define COLOR_SCALE 85
