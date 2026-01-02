@@ -47,5 +47,4 @@ void EX_W(word* mem_1, word* mem_2);
 void EX_B(byte* mem_1, byte* mem_2);
 
 void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc);
-void update_flags(bool z_flag, bool s_flag, bool pv_flag, bool is_parity, byte old_val, byte new_val, byte operand);
 #endif //MASTERSYSTEMEMULATOR_HELPERS_H

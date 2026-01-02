@@ -37,9 +37,9 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", "roms/tests/zexdoc.sms", "roms/tests/zexdoc.sms");
-    get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    init_mem("roms/bios-no-delay.sms", NULL, "roms/tests/SMSTestSuite.sms");
+    // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
+    // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
     get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
 
     init_win();
@@ -52,7 +52,7 @@ int main(int argc, char* argv[])
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-            logging_enabled = cpu.PC != prevPC && true;
+            logging_enabled = cpu.PC != prevPC && false;
             prevPC = cpu.PC;
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);

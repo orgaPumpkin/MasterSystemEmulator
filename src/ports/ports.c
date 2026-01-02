@@ -69,7 +69,7 @@ void write_port(byte port, byte value)
         }
     } else {
         // io is read only
-        printf("Warning: write to read only port 0x%02X\n", port);
+        // printf("Warning: write to read only port 0x%02X\n", port);
     }
 }
 
