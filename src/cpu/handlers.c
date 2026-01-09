@@ -54,6 +54,8 @@ char* r_to_str(const byte* reg)
     if (reg == &cpu.F) return "F";
     if (reg == &cpu.H) return "H";
     if (reg == &cpu.L) return "L";
+    if (reg == &cpu.I) return "I";
+    if (reg == &cpu.R) return "R";
 
     if (reg == &cpu._A) return "A'";
     if (reg == &cpu._B) return "B'";
@@ -341,6 +343,19 @@ byte LD_R_N(byte* r, byte n)
     trace_instruction("LD %s, 0x%02X\n", r_to_str(r), n);
     LD_B(r, &n);
     return get_reg_cycles(7, 10, 19, 11, r);
+}
+
+byte LD_R_Special(byte *reg_1, byte *reg_2)
+{
+    trace_instruction("LD %s, %s\n", r_to_str(reg_1), r_to_str(reg_2));
+    LD_B(reg_1, reg_2);
+    update_sign(*reg_2);
+    update_zero(*reg_2);
+    clear_flag(FLAG_H);
+    update_flag(FLAG_PV, cpu.IFF >> 1); // IFF2
+    clear_flag(FLAG_N);
+    update_pos_flags(*reg_2);
+    return 9;
 }
 
 byte INC_RP(word* rp)

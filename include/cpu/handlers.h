@@ -54,6 +54,7 @@ byte LD_MEM_NN_R(word nn, byte* reg);
 byte LD_RP_MEM_NN(word* rp, word nn);
 byte LD_R_MEM_NN(byte* r, word nn);
 byte LD_R_N(byte* r, byte n);
+byte LD_R_Special(byte* reg_1, byte* reg_2);
 
 byte INC_RP(word* rp);
 byte DEC_RP(word* rp);

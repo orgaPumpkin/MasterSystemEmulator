@@ -5,6 +5,7 @@ void init_cpu()
 {
     cpu.F = 0x40;
     cpu.SP = 0xDFF0;
+    cpu.I = 0x00;
     cpu.IX = 0xFFFF;
     cpu.IY = 0xFFFF;
     cpu.IFF = 0;    // both IFF1 and IFF2 cleared
