@@ -38,7 +38,7 @@ void ADD_W(word* dst, const word* src)
 {
     clear_flag(FLAG_N); // N - reset
     update_flag(FLAG_H, ((*dst & 0x0FFF) + (*src & 0x0FFF)) > 0x0FFF);
-    update_flag(FLAG_C, (*dst + *src) > 0xFFFF); // Check for carry and set carry flag
+    update_flag(FLAG_C, ((int)*dst + *src) > 0xFFFF); // Check for carry and set carry flag
     update_pos_flags((byte)(*dst >> 8));
     *dst += *src;
 }
@@ -107,7 +107,7 @@ void ADC_B(byte* dst, byte* src)
     update_zero(result);
     update_sign(result);
     update_pos_flags(result);
-    update_overflow_add(old, result, *src + carry);
+    update_overflow_add(old, result, *src);
     // half carry
     update_flag(FLAG_H, ((old & 0x0F) + (*src & 0x0F) + carry) > 0x0F);
     // carry
@@ -161,7 +161,7 @@ void SBC_B(byte* dst, byte* src)
     update_zero(result);
     update_sign(result);
     update_pos_flags(result);
-    update_overflow_sub(old, result, *src + carry);
+    update_overflow_sub(old, result, *src);
     // half carry
     update_flag(FLAG_H, (old & 0x0F) < ((*src & 0x0F) + carry));
     // carry
