@@ -423,32 +423,46 @@ byte RRA()
 byte DAA()
 {
     trace_instruction("DAA\n");
-    byte correction = 0;
-    byte oldA = cpu.A;
+    byte correction;
+    // get the flags of the previous instruction
     bool carry = check_flag(FLAG_C);
-    if (!check_flag(FLAG_N)) // addition
+    bool half_carry = check_flag(FLAG_H);
+    bool sub = check_flag(FLAG_N);
+
+    byte high = cpu.A >> 4;
+    byte low = cpu.A & 0x0F;
+    // if there was a carry before daa, we check the lower byte and the half carry according to the table
+    if (carry) correction = ((low <= 9) && !half_carry) ? 0x60 : 0x66;
+    else
     {
-        if (check_flag(FLAG_H) || (cpu.A & 0x0F) > 9) correction |= 0x06;
-        if (carry || cpu.A > 0x99)
+        // if there was not a carry before daa, we check the higher byte according to the table
+        if (low >= 10) correction = (high <= 8) ? 0x06 : 0x66;
+        else
         {
-            correction |= 0x60;
-            carry = true;
+            // map using the table
+            if (high >= 10) correction = half_carry ? 0x66 : 0x60;
+            else correction = half_carry ? 0x06 : 0x00;
         }
-        cpu.A += correction;
     }
-    else // subtraction
-    {
-        if (check_flag(FLAG_H)) correction |= 0x06;
-        if (carry) correction |= 0x60;
-        cpu.A -= correction;
-    }
-    update_flag(FLAG_H,  ((oldA ^ cpu.A) & 0x10) != 0);
-    update_flag(FLAG_C, carry);
-    // update_flags(true, true, true, true, oldA, cpu.A, 0);
+    // sub/add according to the n flag of the previous instruction
+    if (sub) cpu.A -= correction;
+    else cpu.A += correction;
+
+    // calculate the carry and half carry according to the table
+    bool new_c, new_h;
+    if (low <= 9) new_c = carry || high >= 10;
+    else new_c = carry || high >= 9;
+
+    if (sub) new_h = half_carry && low <= 5;
+    else new_h = low >= 10;
+
+    // update regular flags
     update_zero(cpu.A);
     update_sign(cpu.A);
-    update_pos_flags(cpu.A);
+    update_flag(FLAG_C, new_c);
+    update_flag(FLAG_H, new_h);
     update_parity(cpu.A);
+    update_pos_flags(cpu.A);
     return 4;
 }
 byte CPL()
