@@ -640,9 +640,11 @@ byte BIT(byte bit, const byte* reg)
     byte bit_value = *reg & (1 << bit);
     clear_flag(FLAG_N);
     set_flag(FLAG_H);
-    update_flag(FLAG_Z, bit_value == 0);
+    update_zero(bit_value);
     update_flag(FLAG_PV, bit_value == 0);
-    update_flag(FLAG_S, bit_value & 0x80);
+    update_sign(bit_value);
+    if (reg != table_r_indirect_read())
+        update_pos_flags(*reg);
     return get_reg_cycles(8,12, 20, 0, reg);
 }
 byte RES(byte bit, byte* reg)
