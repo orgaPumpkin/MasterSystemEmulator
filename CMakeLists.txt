@@ -39,7 +39,9 @@ add_executable(MasterSystemEmulator src/main.c
         src/gui/keyboard.c
         src/vdp/vdp_commands.c
         include/cpu/interrupts.h
-        src/cpu/interrupts.c)
+        src/cpu/interrupts.c
+        src/gui/Debug/trace.c
+        include/gui/debug/trace.h)
 
 
 if(WIN32)
