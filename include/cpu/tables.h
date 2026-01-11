@@ -5,8 +5,6 @@
 #include "handlers.h"
 #include "memory/memory.h"
 
-typedef struct cpu_t cpu_t;
-
 // Function pointer types for ALU and ROT handlers
 typedef byte (*alu_handler)(byte*);
 typedef byte (*rot_handler)(byte*);

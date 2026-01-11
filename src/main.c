@@ -65,7 +65,8 @@ int main(int argc, char* argv[])
                 break;
             }
 
-            cpu.PC += 1;
+            cpu.PC++;
+            cpu.R++;
             cycles += decode(*opcode);
             if (logging_enabled) {
                 fprintf(log_file,
@@ -87,6 +88,12 @@ int main(int argc, char* argv[])
                 cpu.SP, cpu.PC);
                 fflush(log_file);
             }
+            // zexall debugging
+            // if (prevPC == 0xC0F1 && *get_mem_read(0xC0F1) != 0x20 && *get_mem_read(0xC1E3) == 0x09 && *get_mem_read(0xC1E1) == 0x20) {
+            //     fprintf(stdout, "CRC: %02X %02X %02X %02X\n", *get_mem_read(0xC05C), *get_mem_read(0xC05D), *get_mem_read(0xC05E), *get_mem_read(0xC05F));
+            //     fflush(stdout);
+            //     int b = 0;
+            // }
             int a = 0;
         }
         if (!active) break;
@@ -125,10 +132,10 @@ int main(int argc, char* argv[])
             if (elapsed > MS_PER_FRAME) {
                 printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
             } else {
-                while (elapsed < MS_PER_FRAME)
-                {
-                    elapsed = currentMillis() - st;
-                }
+                // while (elapsed < MS_PER_FRAME)
+                // {
+                //     elapsed = currentMillis() - st;
+                // }
             }
         }
 
