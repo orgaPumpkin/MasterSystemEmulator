@@ -772,8 +772,8 @@ byte CPI()
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_PV, cpu.BC != 0);
     set_flag(FLAG_N);
-    update_flag(FLAG_F5, ((cpu.A - data) - (cpu.F)));   // that's how it works :)
-    update_flag(FLAG_F3, ((cpu.A - data) - (cpu.F)));
+    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));   // that's how it works ;)
+    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
     return 16;
 }
 byte INI()
@@ -868,12 +868,12 @@ byte CPIR()
     cpu.BC--;
     update_sign(result);
     update_zero(result);
-    set_flag(FLAG_N);
     update_flag(FLAG_PV, cpu.BC != 0);
+    set_flag(FLAG_N);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_F5, (cpu.A - data - (cpu.F)));
-    update_flag(FLAG_F3, (cpu.A - data - (cpu.F)));
-    if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));
+    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
+    if (cpu.BC != 0 && !check_flag(FLAG_Z)) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
 byte INIR()
@@ -927,7 +927,7 @@ byte CPDR()
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
     update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));
     update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
-    if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
+    if (cpu.BC != 0 && !check_flag(FLAG_Z)) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
 byte INDR()
