@@ -39,7 +39,7 @@ void ADD_W(word* dst, const word* src)
     clear_flag(FLAG_N); // N - reset
     update_flag(FLAG_H, ((*dst & 0x0FFF) + (*src & 0x0FFF)) > 0x0FFF);
     update_flag(FLAG_C, ((int)*dst + *src) > 0xFFFF); // Check for carry and set carry flag
-    update_pos_flags((byte)(*dst >> 8));
+    update_pos_flags((byte)((*dst + *src) >> 8));
     *dst += *src;
 }
 void ADD_B(byte* dst, const byte* src)

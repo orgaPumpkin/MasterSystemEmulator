@@ -37,7 +37,7 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios-no-delay.sms", NULL, "roms/tests/zexall.sms");
+    init_mem("roms/bios.sms", NULL, "roms/tests/zexall.sms");
     // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
     get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge

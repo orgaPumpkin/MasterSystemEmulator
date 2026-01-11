@@ -643,7 +643,6 @@ byte BIT(byte bit, const byte* reg)
     update_flag(FLAG_Z, bit_value == 0);
     update_flag(FLAG_PV, bit_value == 0);
     update_flag(FLAG_S, bit_value & 0x80);
-    update_pos_flags(bit_value);
     return get_reg_cycles(8,12, 20, 0, reg);
 }
 byte RES(byte bit, byte* reg)
@@ -771,10 +770,10 @@ byte CPI()
     update_sign(result);
     update_zero(result);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));   // that's how it works :)
-    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
     update_flag(FLAG_PV, cpu.BC != 0);
     set_flag(FLAG_N);
+    update_flag(FLAG_F5, ((cpu.A - data) - (cpu.F)));   // that's how it works :)
+    update_flag(FLAG_F3, ((cpu.A - data) - (cpu.F)));
     return 16;
 }
 byte INI()
@@ -872,8 +871,8 @@ byte CPIR()
     set_flag(FLAG_N);
     update_flag(FLAG_PV, cpu.BC != 0);
     update_flag(FLAG_H, (cpu.A & 0x0F) < (data & 0x0F));
-    update_flag(FLAG_F5, (cpu.A - data - check_flag(FLAG_H)) & (1 << 1));
-    update_flag(FLAG_F3, (cpu.A - data - check_flag(FLAG_H)) & (1 << 3));
+    update_flag(FLAG_F5, (cpu.A - data - (cpu.F)));
+    update_flag(FLAG_F3, (cpu.A - data - (cpu.F)));
     if (cpu.BC != 0) {cpu.PC -= 2; return 21;} // repeat instruction
     return 16;
 }
@@ -1039,8 +1038,10 @@ byte RRD()
     // A and (HL) low nibbles
     byte a_low = oldA & 0x0F;
     byte m_low = mem & 0x0F;
+    byte m_high = (mem >> 4) & 0x0F;
+
     cpu.A = (oldA & 0xF0) | m_low;
-    mem = (mem & 0xF0) | a_low;
+    mem = (a_low << 4) | m_high;
     *get_mem_write(cpu.HL) = mem;
     clear_flag(FLAG_N);
     clear_flag(FLAG_H);
