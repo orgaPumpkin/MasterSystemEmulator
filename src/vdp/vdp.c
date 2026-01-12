@@ -129,8 +129,10 @@ void construct_background_tiles()
 
                 if (cram_index == 0)
                 {
-                    video_data[vdp.v_counter][screen_x].priority = 0;
-                    continue; // transparent pixel
+                    // use backdrop color for transparent pixels (lower 4 bits)
+                    byte backdrop_color = get_color(vdp.registers[7] & 0x0F, 0);
+                    render_tile(vdp.v_counter, screen_x, backdrop_color, 0);
+                    continue;
                 }
 
                 byte color = get_color(cram_index, tile.palette);
@@ -222,8 +224,22 @@ void construct_sprites()
 void line_constructor()
 {
     if (vdp.v_counter < 0 || vdp.v_counter >= HEIGHT) return;
+    bool screen_enabled = (vdp.registers[1] & (1 << 6));
+
     for (int x = 0; x < WIDTH; x++)
         video_data[vdp.v_counter][x] = (video_data_t){0};
+
+    // render black if screen is disabled
+    if (!screen_enabled)
+    {
+        for (int x = 0; x < WIDTH; x++)
+        {
+            video_data[vdp.v_counter][x].RR = 0;
+            video_data[vdp.v_counter][x].GG = 0;
+            video_data[vdp.v_counter][x].BB = 0;
+        }
+        return;
+    }
     construct_background_tiles();
     construct_sprites();
 }
