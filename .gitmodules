@@ -1,0 +1,3 @@
+[submodule "libraries/cimgui"]
+	path = libraries/cimgui
+	url = https://github.com/cimgui/cimgui.git
