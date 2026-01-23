@@ -1,128 +1,175 @@
-#include <stdio.h>
 #include "gui/gui.h"
+#include "gui/video.h"
 
-#include "SDL.h"
-#include "vdp/vdp.h"
-
-#define SCALE 3
-#define WIDTH 256
-#define HEIGHT 192
-#define COLOR_SCALE 85
-
-SDL_Window* sdl_window = NULL;
-SDL_Renderer* sdl_renderer = NULL;
-SDL_Texture* screen_texture = NULL;
 int sdl_running = 0;
-
-void init_win()
+SDL_Window *window = NULL;
+bool showDemoWindow = true;
+bool showAnotherWindow = false;
+ImVec4 clearColor;
+SDL_GLContext gl_context = NULL;
+ImGuiIO* ioptr = NULL;
+void init_gui()
 {
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) return;
-    sdl_window = SDL_CreateWindow("MasterSystemEmulator",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,WIDTH * SCALE, HEIGHT * SCALE,SDL_WINDOW_SHOWN);
-    if (!sdl_window)
-    {
-        SDL_Quit();
-        return;
-    }
+    init_video();
 
-    sdl_renderer = SDL_CreateRenderer(sdl_window, -1, SDL_RENDERER_ACCELERATED);
-    if (!sdl_renderer)
-    {
-        SDL_DestroyWindow(sdl_window);
-        SDL_Quit();
-        return;
-    }
-
-
-    screen_texture = SDL_CreateTexture(
-            sdl_renderer,
-            SDL_PIXELFORMAT_RGB888,
-            SDL_TEXTUREACCESS_STREAMING,
-            WIDTH,
-            HEIGHT
-    );
-
-
-    // set render logic for up scaling
-    SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
-    sdl_running = 1;
-}
-
-void yield_sdl()
-{
     if (!sdl_running) return;
-    static bool full_screen = false;
-    SDL_Event event;
-    while (SDL_PollEvent(&event))
+#ifdef _WIN32
+    SetProcessDPIAware();
+#endif
+
+  if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+    SDL_Log("failed to init: %s", SDL_GetError());
+    return;
+  }
+
+  // Decide GL+GLSL versions
+#if __APPLE__
+    // GL 3.2 Core + GLSL 150
+    const char* glsl_version = "#version 150";
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG); // Always required on Mac
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+#else
+    // GL 3.0 + GLSL 130
+    const char* glsl_version = "#version 130";
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, 0);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#endif
+
+  // and prepare OpenGL stuff
+  SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
+  SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+  SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+  SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+  SDL_DisplayMode current;
+  SDL_GetCurrentDisplayMode(0, &current);
+  float main_scale1 = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
+  SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+  window = SDL_CreateWindow("Dear ImGui SDL2+OpenGL3 example", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(1280 * main_scale1), (int)(720 * main_scale1), window_flags);
+
+  if (window == NULL) {
+    SDL_Log("Failed to create window: %s", SDL_GetError());
+    return;
+  }
+
+  gl_context = SDL_GL_CreateContext(window);
+  SDL_GL_SetSwapInterval(1);  // enable vsync
+
+
+  // check opengl version sdl uses
+  SDL_Log("opengl version: %s", (char*)glGetString(GL_VERSION));
+
+  // setup imgui
+  igCreateContext(NULL);
+
+  //set docking
+  ioptr = igGetIO();
+  ioptr->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;       // Enable Keyboard Controls
+  //ioptr->ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+#ifdef IMGUI_HAS_DOCK
+  ioptr->ConfigFlags |= ImGuiConfigFlags_DockingEnable;           // Enable Docking
+  ioptr->ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
+#endif
+
+    // Setup scaling
+    ImGuiStyle* style = igGetStyle();
+    ImGuiStyle_ScaleAllSizes(style, main_scale);        // Bake a fixed style scale. (until we have a solution for dynamic style scaling, changing this requires resetting Style + calling this again)
+    style->FontScaleDpi = main_scale;        // Set initial font scale. (using io.ConfigDpiScaleFonts=true makes this unnecessary. We leave both here for documentation purpose)
+    ioptr->ConfigDpiScaleFonts = true;          // [Experimental] Automatically overwrite style.FontScaleDpi in Begin() when Monitor DPI changes. This will scale fonts but _NOT_ scale sizes/padding for now.
+    ioptr->ConfigDpiScaleViewports = true;      // [Experimental] Scale Dear ImGui and Platform Windows when Monitor DPI changes.
+
+
+  ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
+  ImGui_ImplOpenGL3_Init(glsl_version);
+
+  igStyleColorsDark(NULL);
+  //ImFontAtlas_AddFontDefault(io.Fonts, NULL);
+
+
+  showDemoWindow = true;
+  showAnotherWindow = false;
+  clearColor.x = 0.45f;
+  clearColor.y = 0.55f;
+  clearColor.z = 0.60f;
+  clearColor.w = 1.00f;
+}
+
+
+void yield_gui()
+{
+    yield_video();
+
+    // start imgui frame
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplSDL2_NewFrame();
+    igNewFrame();
+
+    if (showDemoWindow)
+      igShowDemoWindow(&showDemoWindow);
+
+    // show a simple window that we created ourselves.
     {
-        if (event.type == SDL_QUIT) sdl_running = 0;
-        else if (event.type == SDL_KEYDOWN & event.key.keysym.sym == SDLK_F11)
+      static float f = 0.0f;
+      static int counter = 0;
+
+      igBegin("Hello, world!", NULL, 0);
+      igText("This is some useful text");
+      igCheckbox("Demo window", &showDemoWindow);
+      igCheckbox("Another window", &showAnotherWindow);
+
+      igSliderFloat("Float", &f, 0.0f, 1.0f, "%.3f", 0);
+      igColorEdit3("clear color", (float*)&clearColor, 0);
+
+      ImVec2 buttonSize;
+      buttonSize.x = 0;
+      buttonSize.y = 0;
+      if (igButton("Button", buttonSize))
+        counter++;
+      igSameLine(0.0f, -1.0f);
+      igText("counter = %d", counter);
+
+      igText("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / igGetIO()->Framerate, igGetIO()->Framerate);
+      igEnd();
+    }
+
+    if (showAnotherWindow)
+    {
+      igBegin("imgui Another Window", &showAnotherWindow, 0);
+      igText("Hello from imgui");
+      ImVec2 buttonSize;
+      buttonSize.x = 0; buttonSize.y = 0;
+      if (igButton("Close me", buttonSize))
+      {
+        showAnotherWindow = false;
+      }
+      igEnd();
+    }
+
+    // render
+    igRender();
+    SDL_GL_MakeCurrent(window, gl_context);
+    glViewport(0, 0, (int)ioptr->DisplaySize.x, (int)ioptr->DisplaySize.y);
+    glClearColor(clearColor.x, clearColor.y, clearColor.z, clearColor.w);
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGui_ImplOpenGL3_RenderDrawData(igGetDrawData());
+#ifdef IMGUI_HAS_DOCK
+	if (ioptr->ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
         {
-            full_screen = !full_screen;
-            if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
-            else SDL_SetWindowFullscreen(sdl_window, 0);
+            SDL_Window* backup_current_window = SDL_GL_GetCurrentWindow();
+            SDL_GLContext backup_current_context = SDL_GL_GetCurrentContext();
+            igUpdatePlatformWindows();
+            igRenderPlatformWindowsDefault(NULL,NULL);
+            SDL_GL_MakeCurrent(backup_current_window, backup_current_context);
         }
-    }
-
-
-}
-
-void refresh_screen()
-{
-    void* format = NULL;
-    int access = 0;
-
-    SDL_LockTexture(screen_texture, NULL, &format, &access);
-
-    uint32_t* dst = (uint32_t*)format;
-
-    for (int y = 0; y < HEIGHT; y++)
-    {
-        for (int x = 0; x < WIDTH; x++)
-        {
-            video_data_t pixel = video_data[y][x];
-
-            uint8_t r = pixel.RR * COLOR_SCALE;
-            uint8_t g = pixel.GG * COLOR_SCALE;
-            uint8_t b = pixel.BB * COLOR_SCALE;
-
-            dst[y * (access / 4) + x] = (r << 16) | (g << 8) | b;
-        }
-    }
-
-    SDL_UnlockTexture(screen_texture);
-
-    SDL_RenderCopy(sdl_renderer, screen_texture, NULL, NULL);
-    SDL_RenderPresent(sdl_renderer);
+#endif
+    SDL_GL_SwapWindow(window);
 }
 
 
-void refresh_line()
+void cleanup_gui()
 {
-    if (vdp.v_counter > HEIGHT) return;
-
-    for (int x = 0; x < WIDTH; x++)
-    {
-        video_data_t pixel = video_data[vdp.v_counter][x];
-
-        // scale colors from 0-3 to 0-255
-        byte r = pixel.RR * COLOR_SCALE;
-        byte g = pixel.GG * COLOR_SCALE;
-        byte b = pixel.BB * COLOR_SCALE;
-
-        SDL_SetRenderDrawColor(sdl_renderer, r, g, b, 255);
-        SDL_RenderDrawPoint(sdl_renderer, x, vdp.v_counter);
-    }
-
-    SDL_RenderPresent(sdl_renderer);
-}
-
-
-
-
-void sdl_cleanup()
-{
-    if (!sdl_running) return;
-    SDL_DestroyRenderer(sdl_renderer);
-    SDL_DestroyWindow(sdl_window);
-    SDL_Quit();
+    cleanup_video();
 }

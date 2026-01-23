@@ -24,6 +24,19 @@ long currentMillis() {
     return tp.tv_sec * 1000 + tp.tv_usec / 1000;
 }
 
+void delay_frame(long st) {
+    long elapsed = currentMillis() - st;
+    if (elapsed > MS_PER_FRAME) {
+        printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
+    } else {
+        while (elapsed < MS_PER_FRAME)
+        {
+            yield_gui();
+            elapsed = currentMillis() - st;
+        }
+    }
+}
+
 int main(int argc, char* argv[])
 {
     log_file = stdout;
@@ -37,12 +50,11 @@ int main(int argc, char* argv[])
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", NULL, "roms/tests/zexall.sms");
+    init_mem("roms/bios.sms", NULL, "roms/Sonic The Hedgehog 2 (Europe, Brazil) (En).sms");
     // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
     get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
-
-    init_win();
+    init_gui();
 
     int cycles = 0;
     printf("Started!\n");
@@ -88,13 +100,6 @@ int main(int argc, char* argv[])
                 cpu.SP, cpu.PC);
                 fflush(log_file);
             }
-            // zexall debugging
-            // if (prevPC == 0xC0F1 && *get_mem_read(0xC0F1) != 0x20 && *get_mem_read(0xC1E3) == 0x09 && *get_mem_read(0xC1E1) == 0x20) {
-            //     fprintf(stdout, "CRC: %02X %02X %02X %02X\n", *get_mem_read(0xC05C), *get_mem_read(0xC05D), *get_mem_read(0xC05E), *get_mem_read(0xC05F));
-            //     fflush(stdout);
-            //     int b = 0;
-            // }
-            int a = 0;
         }
         if (!active) break;
 
@@ -103,56 +108,17 @@ int main(int argc, char* argv[])
 
         // Run VDP and check for interrupts
         bool MI_interrupt = run_vdp();
-        // refresh_line();
 
-        // NMI has priority over MI
-        if (reset_interrupt()) {
-            printf("Non-Maskable Interrupt triggered! PC: %04X\n", cpu.PC);
-            cycles += handle_nmi();
+        handle_interrupts(MI_interrupt, opcode, prevPC);
 
-        } else if (MI_interrupt && !cpu.MI_delayed) {
-            // if the maskable interrupt flip-flop is set, handle the interrupt
-            if (cpu.IFF & 1) {
-                // if the instruction is a block instruction (or HALT), the interrupt should return to the next instruction
-                if (prevPC == cpu.PC) {
-                    // if the instruction is a prefixed block instruction
-                    if (*opcode == 0xED || *opcode == 0xDD || *opcode == 0xFD) cpu.PC++;
-                    cpu.PC++;
-                }
-                cycles += handle_mi();
-            }
-            clear_vdp_interrupt();
-        }
-
-        yield_sdl();
-        // delay SDL for a set time per frame
+        // loop for a set time per frame
         if (vdp.v_counter == 261)
         {
-            long elapsed = currentMillis() - st;
-            if (elapsed > MS_PER_FRAME) {
-                printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
-            } else {
-                // while (elapsed < MS_PER_FRAME)
-                // {
-                //     elapsed = currentMillis() - st;
-                // }
-            }
+            delay_frame(st);
         }
 
     }
 
-    sdl_cleanup();
-    printf(
-            "AF=%04X BC=%04X DE=%04X HL=%04X  "
-            "AF'=%04X BC'=%04X DE'=%04X HL'=%04X  "
-            "IX=%04X IY=%04X  I=%02X R=%02X  "
-            "SP=%04X PC=%04X\n",
-
-            cpu.AF, cpu.BC, cpu.DE, cpu.HL,
-            cpu._AF, cpu._BC, cpu._DE, cpu._HL,
-            cpu.IX, cpu.IY,
-            cpu.I, cpu.R,
-            cpu.SP, cpu.PC
-    );
+    cleanup_gui();
     return 0;
 }
