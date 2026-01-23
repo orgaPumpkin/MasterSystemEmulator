@@ -1,21 +1,36 @@
-//
-// Created by Cyber_User on 11/24/2025.
-//
-
 #ifndef MASTERSYSTEMEMULATOR_GUI_H
 #define MASTERSYSTEMEMULATOR_GUI_H
 
-#include "SDL.h"
-#include "vdp/vdp.h"
+#define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
+#include "cimgui.h"
+#include "cimgui_impl.h"
+#include <stdio.h>
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
+#ifdef _MSC_VER
+#include <windows.h>
+#endif
+#include <GL/gl.h>
+#include <GL/glu.h>
 
-void init_win();
+#ifdef _WIN32
+#include <windows.h>        // SetProcessDPIAware()
+#endif
 
-void yield_sdl();
+#ifdef IMGUI_HAS_IMSTR
+#define igBegin igBegin_Str
+#define igSliderFloat igSliderFloat_Str
+#define igCheckbox igCheckbox_Str
+#define igColorEdit3 igColorEdit3_Str
+#define igButton igButton_Str
+#endif
 
-void refresh_screen();
-void refresh_line();
+#define igGetIO igGetIO_Nil
 
-void sdl_cleanup();
+void init_gui();
+void yield_gui();
+
+void cleanup_gui();
 
 extern int sdl_running;
 

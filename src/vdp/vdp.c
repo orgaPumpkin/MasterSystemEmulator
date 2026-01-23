@@ -2,7 +2,7 @@
 #include "vdp/vdp.h"
 #include "ports/ports.h"
 #include "vdp/vram.h"
-#include "gui/gui.h"
+#include "gui/video.h"
 
 
 #define VISIBLE_SCREEN_HEIGHT 192
