@@ -1,28 +1,18 @@
 #include "gui/gui.h"
 #include "gui/video.h"
+#include "gui/debug/trace.h"
+#include "gui/debug/registers.h"
+#include "gui/debug/ram.h"
 
 int sdl_running = 0;
 SDL_Window *window = NULL;
-bool showDemoWindow = true;
-bool showAnotherWindow = false;
-ImVec4 clearColor;
+ImVec4 clearColor = {0,0,0,0};
 SDL_GLContext gl_context = NULL;
 ImGuiIO* ioptr = NULL;
-void init_gui()
+
+
+const char* GL_GLGS_Init()
 {
-    init_video();
-
-    if (!sdl_running) return;
-#ifdef _WIN32
-    SetProcessDPIAware();
-#endif
-
-  if (SDL_Init(SDL_INIT_VIDEO) < 0) {
-    SDL_Log("failed to init: %s", SDL_GetError());
-    return;
-  }
-
-  // Decide GL+GLSL versions
 #if __APPLE__
     // GL 3.2 Core + GLSL 150
     const char* glsl_version = "#version 150";
@@ -30,6 +20,7 @@ void init_gui()
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+    return glsl_version;
 #else
     // GL 3.0 + GLSL 130
     const char* glsl_version = "#version 130";
@@ -37,20 +28,46 @@ void init_gui()
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    return glsl_version;
+#endif
+}
+
+void init_opengl()
+{
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_DisplayMode current;
+    SDL_GetCurrentDisplayMode(0, &current);
+}
+
+void init_gui()
+{
+    init_video();
+    if (!sdl_running) return;
+#ifdef _WIN32
+    SetProcessDPIAware();
 #endif
 
-  // and prepare OpenGL stuff
-  SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
-  SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-  SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-  SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-  SDL_DisplayMode current;
-  SDL_GetCurrentDisplayMode(0, &current);
+  if (SDL_Init(SDL_INIT_VIDEO) < 0)
+  {
+    SDL_Log("failed to init: %s", SDL_GetError());
+    return;
+  }
+
+  // choose GL+GLSL versions
+  const char* glsl_version = GL_GLGS_Init();
+
+  // initialize openGL
+  init_opengl();
+
   float main_scale1 = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
   SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-  window = SDL_CreateWindow("Dear ImGui SDL2+OpenGL3 example", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(1280 * main_scale1), (int)(720 * main_scale1), window_flags);
+  window = SDL_CreateWindow("MasterSystemEmulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
 
-  if (window == NULL) {
+  if (window == NULL)
+  {
     SDL_Log("Failed to create window: %s", SDL_GetError());
     return;
   }
@@ -58,95 +75,32 @@ void init_gui()
   gl_context = SDL_GL_CreateContext(window);
   SDL_GL_SetSwapInterval(1);  // enable vsync
 
-
-  // check opengl version sdl uses
-  SDL_Log("opengl version: %s", (char*)glGetString(GL_VERSION));
-
   // setup imgui
   igCreateContext(NULL);
-
-  //set docking
   ioptr = igGetIO();
-  ioptr->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;       // Enable Keyboard Controls
-  //ioptr->ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
 #ifdef IMGUI_HAS_DOCK
   ioptr->ConfigFlags |= ImGuiConfigFlags_DockingEnable;           // Enable Docking
   ioptr->ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
 #endif
 
-    // Setup scaling
-    ImGuiStyle* style = igGetStyle();
-    ImGuiStyle_ScaleAllSizes(style, main_scale);        // Bake a fixed style scale. (until we have a solution for dynamic style scaling, changing this requires resetting Style + calling this again)
-    style->FontScaleDpi = main_scale;        // Set initial font scale. (using io.ConfigDpiScaleFonts=true makes this unnecessary. We leave both here for documentation purpose)
-    ioptr->ConfigDpiScaleFonts = true;          // [Experimental] Automatically overwrite style.FontScaleDpi in Begin() when Monitor DPI changes. This will scale fonts but _NOT_ scale sizes/padding for now.
-    ioptr->ConfigDpiScaleViewports = true;      // [Experimental] Scale Dear ImGui and Platform Windows when Monitor DPI changes.
-
-
   ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
   ImGui_ImplOpenGL3_Init(glsl_version);
 
   igStyleColorsDark(NULL);
-  //ImFontAtlas_AddFontDefault(io.Fonts, NULL);
-
-
-  showDemoWindow = true;
-  showAnotherWindow = false;
-  clearColor.x = 0.45f;
-  clearColor.y = 0.55f;
-  clearColor.z = 0.60f;
-  clearColor.w = 1.00f;
 }
-
 
 void yield_gui()
 {
     yield_video();
-
     // start imgui frame
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL2_NewFrame();
     igNewFrame();
 
-    if (showDemoWindow)
-      igShowDemoWindow(&showDemoWindow);
-
-    // show a simple window that we created ourselves.
-    {
-      static float f = 0.0f;
-      static int counter = 0;
-
-      igBegin("Hello, world!", NULL, 0);
-      igText("This is some useful text");
-      igCheckbox("Demo window", &showDemoWindow);
-      igCheckbox("Another window", &showAnotherWindow);
-
-      igSliderFloat("Float", &f, 0.0f, 1.0f, "%.3f", 0);
-      igColorEdit3("clear color", (float*)&clearColor, 0);
-
-      ImVec2 buttonSize;
-      buttonSize.x = 0;
-      buttonSize.y = 0;
-      if (igButton("Button", buttonSize))
-        counter++;
-      igSameLine(0.0f, -1.0f);
-      igText("counter = %d", counter);
-
-      igText("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / igGetIO()->Framerate, igGetIO()->Framerate);
-      igEnd();
-    }
-
-    if (showAnotherWindow)
-    {
-      igBegin("imgui Another Window", &showAnotherWindow, 0);
-      igText("Hello from imgui");
-      ImVec2 buttonSize;
-      buttonSize.x = 0; buttonSize.y = 0;
-      if (igButton("Close me", buttonSize))
-      {
-        showAnotherWindow = false;
-      }
-      igEnd();
-    }
+    render_cpu_regs();
+    render_vdp_regs();
+    render_trace();
+    render_ram_dump();
 
     // render
     igRender();

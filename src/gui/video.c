@@ -13,35 +13,7 @@ float main_scale = 3.0f;
 void init_video()
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) return;
-    // Decide GL+GLSL versions
-#if __APPLE__
-    // GL 3.2 Core + GLSL 150
-    const char* glsl_version = "#version 150";
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG); // Always required on Mac
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
-#else
-    // GL 3.0 + GLSL 130
-    const char* glsl_version = "#version 130";
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, 0);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-#endif
-
-    // and prepare OpenGL stuff
-    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
-    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    SDL_DisplayMode current;
-    SDL_GetCurrentDisplayMode(0, &current);
-    float ddpi, hdpi, vdpi;
-    if (SDL_GetDisplayDPI(0, &ddpi, &hdpi, &vdpi) == 0)
-        main_scale = ddpi / 96.0f * 3;
-    else
-        main_scale = 3.0f;
+    main_scale = ImGui_ImplSDL2_GetContentScaleForDisplay(0) * 3;
     SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_SHOWN);
     sdl_window = SDL_CreateWindow("MasterSystemEmulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(WIDTH * main_scale), (int)(HEIGHT * main_scale), window_flags);
     if (!sdl_window)
@@ -49,11 +21,6 @@ void init_video()
         SDL_Quit();
         return;
     }
-
-    SDL_GLContext gl_context = SDL_GL_CreateContext(sdl_window);
-    SDL_GL_SetSwapInterval(1);  // enable vsync
-
-
 
     // renderer
     sdl_renderer = SDL_CreateRenderer(sdl_window, -1, SDL_RENDERER_ACCELERATED);
@@ -72,7 +39,6 @@ void init_video()
             HEIGHT
     );
 
-
     // set render logic for up scaling
     SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
     sdl_running = 1;
@@ -83,10 +49,15 @@ void yield_video()
     if (!sdl_running) return;
     static bool full_screen = false;
     SDL_Event event;
+
     while (SDL_PollEvent(&event))
     {
+        // handle imGUI events
+        ImGui_ImplSDL2_ProcessEvent(&event);
+
         if (event.type == SDL_QUIT) sdl_running = 0;
-        else if (event.type == SDL_KEYDOWN & event.key.keysym.sym == SDLK_F11)
+        if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE) sdl_running = 0;
+        else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_F11)
         {
             full_screen = !full_screen;
             if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
@@ -152,4 +123,3 @@ void refresh_line()
 
     SDL_RenderPresent(sdl_renderer);
 }
-

@@ -33,5 +33,7 @@ void yield_gui();
 void cleanup_gui();
 
 extern int sdl_running;
+extern bool is_stopped;
+extern bool step_over;
 
 #endif //MASTERSYSTEMEMULATOR_GUI_H
