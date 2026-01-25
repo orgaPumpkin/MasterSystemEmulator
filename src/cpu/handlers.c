@@ -8,6 +8,21 @@
 #define RP_LO(reg) ((byte*)(reg))
 #define RP_HI(reg) ((byte*)(reg) + 1)
 
+char* str_cc(byte index)
+{
+    switch (index)
+    {
+        case 0: return "NZ";
+        case 1: return "Z";
+        case 2: return "NC";
+        case 3: return "C";
+        case 4: return "PO";
+        case 5: return "PE";
+        case 6: return "P";
+        case 7: return "M";
+        default: return "??";
+    }
+}
 
 
 void trace_instruction(const char* format, ...);
@@ -262,7 +277,7 @@ byte EX_MEM_RP_RP(word* reg_1, word* reg_2)
 }
 byte DJNZ(byte _d)
 {
-    trace_instruction("DJNZ %d\n", (cpu.PC + (int8_t) _d));
+    trace_instruction("DJNZ 0x%04X [%d]\n", (cpu.PC + (int8_t) _d), (int8_t) _d);
     cpu.B--;
     if (cpu.B != 0)
     {
@@ -273,13 +288,13 @@ byte DJNZ(byte _d)
 }
 byte JR(byte _d)
 {
-    trace_instruction("JR %d\n", (cpu.PC + (int8_t) _d));
+    trace_instruction("JR 0x%04X [%d]\n", (cpu.PC + (int8_t) _d), (int8_t) _d);
     cpu.PC += (int8_t) _d;
     return 12;
 }
 byte JR_CC(byte index, byte _d)
 {
-    trace_instruction("JR_CC_%d %d\n", index, (cpu.PC + (int8_t) _d));
+    trace_instruction("JR %s, 0x%04X [%d]\n", str_cc(index), (cpu.PC + (int8_t) _d), (int8_t) _d);
     if (table_cc_get(index))
     {
         cpu.PC += (int8_t) _d;
@@ -515,7 +530,7 @@ byte HALT()
 
 byte RET_CC(byte index)
 {
-    trace_instruction("RET_CC_%d\n", table_cc_get(index));
+    trace_instruction("RET %s\n", str_cc(index));
     if (table_cc_get(index)) {cpu.PC = stack_pop_w(); return 11;}
     return 5;
 }
@@ -548,7 +563,7 @@ byte JP_RP(word* rp)
 
 byte JP_CC(byte index, word nn)
 {
-    trace_instruction("JP_CC_%d 0x%04X\n", table_cc_get(index), nn);
+    trace_instruction("JP %s, 0x%04X\n", str_cc(index), nn);
     if (table_cc_get(index)) JP(&nn);
     return 10;
 }
@@ -620,7 +635,7 @@ byte EI()
 
 byte CALL_CC(byte index, word nn)
 {
-    trace_instruction("CALL_CC_%d 0x%04X\n", table_cc_get(index), nn);
+    trace_instruction("CALL %s, 0x%04X\n", str_cc(index), nn);
     if (table_cc_get(index)){ CALL(&nn); return 17;}
     return 10;
 }
@@ -1094,14 +1109,46 @@ byte RLD()
 
 FILE* log_file = NULL;
 bool logging_enabled = true;
+trace_buffer_t trace_buffer = {0};
+int prevPC = 0xFFFF;
 void trace_instruction(const char* format, ...)
 {
     if (!logging_enabled) return;
     va_list args;
     va_start(args, format);
 
+    int existing_entry = -1;
+    int start_index = trace_buffer.total_instructions < MAX_INSTRUCTIONS ? 0 : trace_buffer.index;
+
+    for (int i = 0; i < trace_buffer.total_instructions; i++)
+    {
+        int index = (start_index + i) % MAX_INSTRUCTIONS;
+        if (trace_buffer.lines[index].PC == prevPC)
+        {
+            existing_entry = index;
+            break;
+        }
+    }
+
+    if (existing_entry != -1)
+    {
+        // overwrite existing entry
+        vsnprintf(trace_buffer.lines[existing_entry].instruction, MAX_LINE_LENGTH, format, args);
+        va_end(args);
+        return;
+    }
+
+    trace_buffer.lines[trace_buffer.index].PC = prevPC;
+    vsnprintf(trace_buffer.lines[trace_buffer.index].instruction, MAX_LINE_LENGTH, format, args);
+    trace_buffer.index++;
+    if (trace_buffer.index >= MAX_INSTRUCTIONS)
+        trace_buffer.index = 0;
+
+    trace_buffer.total_instructions++;
+    if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
+        trace_buffer.total_instructions = MAX_INSTRUCTIONS;
     // stdout for now, later switched to custom debug console
-    vfprintf(log_file, format, args);
+//    vfprintf(log_file, format, args);
 
     va_end(args);
 }

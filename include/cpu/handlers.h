@@ -161,4 +161,19 @@ byte RLD();
 extern FILE* log_file;
 extern bool logging_enabled;
 
+#define MAX_LINE_LENGTH 20
+#define MAX_INSTRUCTIONS 100
+typedef struct
+{
+    char instruction[MAX_LINE_LENGTH];
+    word PC;
+} trace_instruction_t;
+typedef struct
+{
+    trace_instruction_t lines[MAX_INSTRUCTIONS];
+    int total_instructions;
+    int index;
+} trace_buffer_t;
+extern trace_buffer_t trace_buffer;
+extern int prevPC;
 #endif //MASTERSYSTEMEMULATOR_HANDLERS_H

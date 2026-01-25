@@ -170,8 +170,8 @@ void construct_sprites()
         sprite_t sprite = get_sprite(i);
         if (sprite.vert_pos == 0xD0) break;
         byte x = sprite.horiz_pos;
-        byte y = sprite.vert_pos + 1;
-
+        int y = sprite.vert_pos + 1;
+        if (y > 0xF0) y -= 256; // wrap around for out of bound clipping
         int sprite_height = expand_sprite ? 16 : 8;
 
         if (!(y > vdp.v_counter - sprite_height && y <= vdp.v_counter)) continue;

@@ -7,7 +7,6 @@
 #include "gui/keyboard.h"
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
-#include "gui/video.h"
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
@@ -17,18 +16,21 @@
 #undef main
 
 
-long currentMillis() {
+long currentMillis()
+{
     struct timeval tp;
 
     gettimeofday(&tp, NULL);
     return tp.tv_sec * 1000 + tp.tv_usec / 1000;
 }
 
-void delay_frame(long st) {
+void delay_frame(long st)
+{
     long elapsed = currentMillis() - st;
-    if (elapsed > MS_PER_FRAME) {
+    if (elapsed > MS_PER_FRAME)
         printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
-    } else {
+    else
+    {
         yield_gui();
         while (elapsed < MS_PER_FRAME)
         {
@@ -37,13 +39,12 @@ void delay_frame(long st) {
     }
 }
 
-int main(int argc, char* argv[])
+int main()
 {
     log_file = stdout;
     log_file = fopen("trace.log", "w");
 
-    bool active = true;
-    int prevPC = 0xFFFF;
+//    int prevPC = 0xFFFF;
     const byte* opcode = NULL;
 
     // Initialize tables and memory
@@ -57,7 +58,7 @@ int main(int argc, char* argv[])
     init_gui();
     int cycles = 0;
     printf("Started!\n");
-    while (active && sdl_running && cpu.PC < 0xFFFF)
+    while (sdl_running && cpu.PC < 0xFFFF)
     {
         long st = currentMillis(); // start time
         // Emulate one scanline
@@ -68,17 +69,18 @@ int main(int argc, char* argv[])
                 yield_gui();
                 continue;
             }
-            logging_enabled = cpu.PC != prevPC && false;
+            logging_enabled = cpu.PC != prevPC && true;
             prevPC = cpu.PC;
 
             if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
 
             opcode = get_mem_read(cpu.PC);
 
-            if (opcode == NULL) {
+            if (opcode == NULL)
+            {
                 fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
-                active = false;
-                break;
+                cleanup_gui();
+                exit(EXIT_FAILURE);
             }
 
             cpu.PC++;
@@ -86,13 +88,11 @@ int main(int argc, char* argv[])
             cycles += decode(*opcode);
             if (step_over) step_over = false;
         }
-        if (!active) break;
 
         // reset cycle count for next scanline
         cycles = 0;
-        // Run VDP and check for interrupts
+        // Run VDP and handle interrupts
         bool MI_interrupt = run_vdp();
-
         handle_interrupts(MI_interrupt, opcode, prevPC);
 
         // loop for a set time per frame
