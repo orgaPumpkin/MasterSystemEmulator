@@ -21,6 +21,7 @@ const byte* const get_mem_read(word addr);
 const word* const get_mem_read_w(word addr);
 byte* const get_mem_write(word addr);
 word* const get_mem_write_w(word addr);
+extern struct memory mem;
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path);
 

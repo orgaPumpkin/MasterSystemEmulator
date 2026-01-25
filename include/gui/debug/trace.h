@@ -4,5 +4,6 @@
 
 #ifndef MASTERSYSTEMEMULATOR_TRACE_H
 #define MASTERSYSTEMEMULATOR_TRACE_H
-void open_trace();
+#include "stdbool.h"
+void render_trace();
 #endif //MASTERSYSTEMEMULATOR_TRACE_H

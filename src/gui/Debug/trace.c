@@ -1,15 +1,30 @@
 #include "gui/debug/trace.h"
-#include "SDL.h"
+#include "gui/gui.h"
+#include "cpu/handlers.h"
+bool is_stopped = false;
+bool step_over = false;
 
-SDL_Window* trace_win;
-void open_trace()
+void render_trace()
 {
-    trace_win = SDL_CreateWindow("Instruction Trace",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,400, 600,SDL_WINDOW_SHOWN);
-    if (!trace_win)
-    {
-        SDL_Quit();
-        return;
-    }
+    igSetNextWindowSize((ImVec2){300, 450}, ImGuiCond_Once);
 
+    igBegin("Just In-Time Disassembler", NULL, 0);
+
+    igBeginDisabled(is_stopped);
+    if (igButton("Stop", (ImVec2){0,0})) is_stopped = true;
+    igEndDisabled();
+
+    igSameLine(0, -1);
+
+    igBeginDisabled(!is_stopped);
+    if (igButton("Continue", (ImVec2){0,0})) is_stopped = false;
+    igEndDisabled();
+
+    igSameLine(0, -1);
+
+    igBeginDisabled(!is_stopped);
+    if (igButton("Step Over", (ImVec2){0,0})) step_over = true;
+    igEndDisabled();
+    igEnd();
 }
 
