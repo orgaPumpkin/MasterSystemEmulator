@@ -41,10 +41,6 @@ void delay_frame(long st)
 
 int main()
 {
-    log_file = stdout;
-    log_file = fopen("trace.log", "w");
-
-//    int prevPC = 0xFFFF;
     const byte* opcode = NULL;
 
     // Initialize tables and memory
@@ -64,21 +60,13 @@ int main()
         // Emulate one scanline
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
-            if (is_stopped && !step_over)
-            {
-                yield_gui();
-                continue;
-            }
-            logging_enabled = cpu.PC != prevPC && true;
             prevPC = cpu.PC;
-
-            if (logging_enabled) fprintf(log_file,"%04X: ", cpu.PC);
 
             opcode = get_mem_read(cpu.PC);
 
             if (opcode == NULL)
             {
-                fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
+//                fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
                 cleanup_gui();
                 exit(EXIT_FAILURE);
             }
@@ -86,6 +74,7 @@ int main()
             cpu.PC++;
             cpu.R++;
             cycles += decode(*opcode);
+
             if (step_over) step_over = false;
         }
 

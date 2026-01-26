@@ -158,9 +158,6 @@ byte SRL_LD(byte* i__d, byte* copy_reg);
 byte RRD();
 byte RLD();
 
-extern FILE* log_file;
-extern bool logging_enabled;
-
 #define MAX_LINE_LENGTH 20
 #define MAX_INSTRUCTIONS 100
 typedef struct

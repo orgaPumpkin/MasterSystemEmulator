@@ -36,7 +36,7 @@ void render_trace()
     {
         int index = (start_index + i) % MAX_INSTRUCTIONS;
         trace_instruction_t* instruction = &trace_buffer.lines[index];
-        if (instruction->PC == cpu.PC)
+        if (instruction->PC == prevPC)
         {
             pc_found = true;
             igTextColored((ImVec4) {1.0f, 1.0f, 0.0f, 1.0f}, "-> 0x%04X: %s", instruction->PC, instruction->instruction);

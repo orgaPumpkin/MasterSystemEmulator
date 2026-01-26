@@ -4,6 +4,8 @@
 #include "cpu/cpu.h"
 #include "cpu/helpers.h"
 #include "ports/ports.h"
+#include "gui/debug/trace.h"
+#include "gui/gui.h"
 
 #define RP_LO(reg) ((byte*)(reg))
 #define RP_HI(reg) ((byte*)(reg) + 1)
@@ -1107,13 +1109,11 @@ byte RLD()
     return 18;
 }
 
-FILE* log_file = NULL;
-bool logging_enabled = true;
+
 trace_buffer_t trace_buffer = {0};
 int prevPC = 0xFFFF;
 void trace_instruction(const char* format, ...)
 {
-    if (!logging_enabled) return;
     va_list args;
     va_start(args, format);
 
@@ -1135,6 +1135,7 @@ void trace_instruction(const char* format, ...)
         // overwrite existing entry
         vsnprintf(trace_buffer.lines[existing_entry].instruction, MAX_LINE_LENGTH, format, args);
         va_end(args);
+        while (is_stopped && !step_over) yield_gui();
         return;
     }
 
@@ -1147,8 +1148,6 @@ void trace_instruction(const char* format, ...)
     trace_buffer.total_instructions++;
     if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
         trace_buffer.total_instructions = MAX_INSTRUCTIONS;
-    // stdout for now, later switched to custom debug console
-//    vfprintf(log_file, format, args);
-
     va_end(args);
+    while (is_stopped && !step_over) yield_gui();
 }
