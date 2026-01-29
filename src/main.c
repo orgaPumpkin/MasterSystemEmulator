@@ -16,7 +16,7 @@
 #undef main
 
 
-long currentMillis()
+unsigned long currentMillis()
 {
     struct timeval tp;
 
@@ -24,17 +24,21 @@ long currentMillis()
     return tp.tv_sec * 1000 + tp.tv_usec / 1000;
 }
 
-void delay_frame(long st)
+void delay_frame(unsigned long* st)
 {
-    long elapsed = currentMillis() - st;
-    if (elapsed > MS_PER_FRAME)
-        printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
+    unsigned long elapsed = currentMillis() - *st;
+    if (elapsed > MS_PER_FRAME) {
+        if (elapsed - MS_PER_FRAME > 100)
+            *st = currentMillis() - MS_PER_FRAME;
+        else
+            printf("Running %lu ms behind!\n", elapsed - (unsigned long)MS_PER_FRAME);
+    }
     else
     {
         yield_gui();
         while (elapsed < MS_PER_FRAME)
         {
-            elapsed = currentMillis() - st;
+            elapsed = currentMillis() - *st;
         }
     }
 }
@@ -47,17 +51,17 @@ int main()
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", NULL, "roms/sonic2.sms");
+    init_mem("roms/bios.sms", NULL, "roms/Sonic The Hedgehog 2 (Europe, Brazil) (En).sms");
     // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
     get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
     init_gui();
     int cycles = 0;
     printf("Started!\n");
-    while (sdl_running && cpu.PC < 0xFFFF)
+    unsigned long st = currentMillis();
+    while (sdl_running)
     {
-        long st = currentMillis(); // start time
-        // Emulate one scanline
+        // Emulate one scanline worth of CPU cycles
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
         {
             prevPC = cpu.PC;
@@ -85,8 +89,11 @@ int main()
         handle_interrupts(MI_interrupt, opcode, prevPC);
 
         // loop for a set time per frame
-        if (vdp.v_counter == 261)
-            delay_frame(st);
+        if (vdp.v_counter == 261) {
+            delay_frame(&st);
+            st += MS_PER_FRAME;
+        }
+
 
     }
     cleanup_gui();
