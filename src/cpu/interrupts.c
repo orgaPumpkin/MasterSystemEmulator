@@ -6,6 +6,7 @@
 
 byte handle_nmi()
 {
+    cpu.IFF = cpu.IFF & 0xFE;   // reset interrupt flip-flop 1
     stack_push_w(cpu.PC);
     cpu.PC = 0x0066;
     return 11;
@@ -13,6 +14,7 @@ byte handle_nmi()
 
 byte handle_mi()
 {
+    cpu.IFF = 0;  // clear both interrupt flip-flops
     stack_push_w(cpu.PC);
     cpu.PC = 0x0038;
     return 13;  // MI takes 2 additional cycles
