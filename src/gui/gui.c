@@ -9,6 +9,7 @@ SDL_Window *window = NULL;
 ImVec4 clearColor = {0,0,0,0};
 SDL_GLContext gl_context = NULL;
 ImGuiIO* ioptr = NULL;
+bool main_manu = true;
 
 
 const char* GL_GLGS_Init()
@@ -64,7 +65,7 @@ void init_gui()
 
   float main_scale1 = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
   SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-  window = SDL_CreateWindow("MasterSystemEmulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
+  window = SDL_CreateWindow("MasterSystemEmulator", 1000 * main_scale1, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
 
   if (window == NULL)
   {
@@ -97,10 +98,20 @@ void yield_gui()
     ImGui_ImplSDL2_NewFrame();
     igNewFrame();
 
-    render_cpu_regs();
-    render_vdp_regs();
-    render_trace();
-    render_ram_dump();
+    if (!main_manu)
+    {
+        render_cpu_regs();
+        render_vdp_regs();
+        render_trace();
+        render_ram_dump();
+    } else {
+        igSetNextWindowSize((ImVec2){400,300}, ImGuiCond_Once);
+        igBegin("MasterSystemEmulator", NULL, 0);
+        if (igButton("Start Emulator", (ImVec2){0,0}))
+            main_manu = false;
+        igEnd();
+    }
+
 
     // render
     igRender();
