@@ -20,7 +20,7 @@ byte handle_mi()
     return 13;  // MI takes 2 additional cycles
 }
 
-int handle_interrupts(bool MI_interrupt, const byte* opcode, int prevPC)
+int handle_interrupts(bool MI_interrupt, int prevPC)
 {
     int cycles = 0;
     // NMI has priority over MI
@@ -34,7 +34,7 @@ int handle_interrupts(bool MI_interrupt, const byte* opcode, int prevPC)
             // if the instruction is a block instruction (or HALT), the interrupt should return to the next instruction
             if (prevPC == cpu.PC) {
                 // if the instruction is a prefixed block instruction
-                if (*opcode == 0xED || *opcode == 0xDD || *opcode == 0xFD) cpu.PC++;
+                if (*last_opcode == 0xED || *last_opcode == 0xDD || *last_opcode == 0xFD) cpu.PC++;
                 cpu.PC++;
             }
             cycles += handle_mi();

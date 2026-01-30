@@ -115,7 +115,9 @@ add_executable(MasterSystemEmulator
         src/gui/Debug/registers.c
         include/gui/debug/registers.h
         include/gui/debug/ram.h
-        src/gui/Debug/ram.c)
+        src/gui/Debug/ram.c
+        src/cpu/flags.c
+        include/cpu/flags.h)
 
 target_compile_definitions(MasterSystemEmulator PUBLIC -DCIMGUI_USE_OPENGL3 -DCIMGUI_USE_SDL2)
 if (MINGW)

@@ -7,6 +7,7 @@
 #include "gui/debug/trace.h"
 #include "gui/gui.h"
 #include "gui/video.h"
+#include "cpu/flags.h"
 
 #define RP_LO(reg) ((byte*)(reg))
 #define RP_HI(reg) ((byte*)(reg) + 1)
@@ -1136,7 +1137,6 @@ void trace_instruction(const char* format, ...)
         // overwrite existing entry
         vsnprintf(trace_buffer.lines[existing_entry].instruction, MAX_LINE_LENGTH, format, args);
         va_end(args);
-        while (is_stopped && !step_over) { yield_gui(); refresh_screen();}
         return;
     }
 
@@ -1150,5 +1150,4 @@ void trace_instruction(const char* format, ...)
     if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
         trace_buffer.total_instructions = MAX_INSTRUCTIONS;
     va_end(args);
-    while (is_stopped && !step_over) { yield_gui(); refresh_screen();}
 }
