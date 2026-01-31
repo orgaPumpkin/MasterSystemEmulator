@@ -27,6 +27,8 @@
 
 #define igGetIO igGetIO_Nil
 
+#include "gui/menu.h"
+
 void init_gui();
 void yield_gui();
 
@@ -35,5 +37,6 @@ void cleanup_gui();
 extern int sdl_running;
 extern bool is_stopped;
 extern bool step_over;
+extern bool main_manu;
 
 #endif //MASTERSYSTEMEMULATOR_GUI_H

@@ -1,6 +1,8 @@
 #ifndef MASTERSYSTEMEMULATOR_FLAGS_H
 #define MASTERSYSTEMEMULATOR_FLAGS_H
 
+#include "cpu/cpu.h"
+
 #define FLAG_Z  (1 << 6)   // Zero flag
 #define FLAG_N  (1 << 1)   // Add/Subtract
 #define FLAG_H  (1 << 4)   // Half Carry
@@ -9,8 +11,6 @@
 #define FLAG_S  (1 << 7)   // Sign flag
 #define FLAG_F5 (1 << 5)   // undocumented flag bit 5
 #define FLAG_F3 (1 << 3)   // undocumented flag bit 3
-
-# include "cpu/cpu.h"
 
 void set_flag(byte mask);
 void clear_flag(byte mask);

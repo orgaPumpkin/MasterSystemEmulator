@@ -34,13 +34,13 @@ void delay_frame(unsigned long* st)
     }
     else
     {
-        yield_gui();
         while (elapsed < MS_PER_FRAME)
         {
             elapsed = currentMillis() - *st;
         }
     }
 }
+
 
 int main()
 {
@@ -50,7 +50,12 @@ int main()
     init_vdp();
     init_gui();
 
-    init_mem("roms/bios.sms", NULL, "roms/Sonic The Hedgehog 2 (Europe, Brazil) (En).sms");
+    while (main_manu && sdl_running) {
+        yield_gui();
+    }
+
+    init_mem(bios_path, NULL, rom_path);
+
     // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
     get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
@@ -61,14 +66,12 @@ int main()
     while (sdl_running) {
         // Emulate one scanline worth of CPU cycles
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND && (!is_stopped || step_over)) {
-            cycles += run_cpu();
             step_over = false;
+            cycles += run_cpu();
         }
 
         if (is_stopped) {
             yield_gui();
-            refresh_screen();
-            continue;
         }
 
         // Run VDP and handle interrupts
@@ -80,6 +83,7 @@ int main()
         if (vdp.v_counter == 261) {
             delay_frame(&st);
             st += MS_PER_FRAME;
+            yield_gui();
         }
 
     }

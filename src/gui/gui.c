@@ -105,11 +105,7 @@ void yield_gui()
         render_trace();
         render_ram_dump();
     } else {
-        igSetNextWindowSize((ImVec2){400,300}, ImGuiCond_Once);
-        igBegin("MasterSystemEmulator", NULL, 0);
-        if (igButton("Start Emulator", (ImVec2){0,0}))
-            main_manu = false;
-        igEnd();
+        render_main_menu();
     }
 
 
