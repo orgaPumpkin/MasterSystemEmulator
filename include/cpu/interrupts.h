@@ -5,6 +5,6 @@
 
 byte handle_nmi();
 byte handle_mi();
-int handle_interrupts(bool MI_interrupt, const byte* opcode, int prevPC);
+int handle_interrupts(bool MI_interrupt, int prevPC);
 
 #endif //MASTERSYSTEMEMULATOR_INTERRUPTS_H

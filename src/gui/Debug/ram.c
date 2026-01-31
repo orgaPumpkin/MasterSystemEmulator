@@ -1,3 +1,4 @@
+#include "gui/debug/ram.h"
 #include "gui/gui.h"
 #include "memory/memory.h"
 

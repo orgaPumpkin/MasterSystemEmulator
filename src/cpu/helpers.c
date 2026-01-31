@@ -1,6 +1,6 @@
 #include "cpu/helpers.h"
 #include "cpu/cpu.h"
-
+#include "cpu/flags.h"
 
 void stack_push(byte value)
 {

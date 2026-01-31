@@ -1,4 +1,9 @@
 #include "cpu/cpu.h"
+
+#include <stdlib.h>
+
+#include "cpu/decoders.h"
+#include "gui/gui.h"
 cpu_t cpu;
 
 void init_cpu()
@@ -13,51 +18,21 @@ void init_cpu()
     cpu.MI_delayed = false;
 }
 
-
-void set_flag(byte mask){cpu.F |= mask;}
-void clear_flag(byte mask) {cpu.F &= ~mask;}
-byte check_flag(byte mask) {return (cpu.F & mask) != 0;}
-void update_flag(byte flag_mask, bool condition)
+const byte* last_opcode = NULL;
+int run_cpu()
 {
-    if (condition) cpu.F |= flag_mask;
-    else cpu.F &= ~flag_mask;
-}
+    prevPC = cpu.PC;
 
-void update_pos_flags(byte value)
-{
-    // set bits 5 and 3 according to src
-    cpu.F = (cpu.F & ~0x28) | (value & 0x28);
-}
+    last_opcode = get_mem_read(cpu.PC);
 
-void update_parity(byte value)
-{
-    int parity = 0;
-    byte tmp = value;
-    for (int i = 0; i < 8; i++)
+    if (last_opcode == NULL)
     {
-        if (tmp & 1) parity++;
-        tmp >>= 1;
+        printf("Attempted to run disabled memory at PC: %04X\n", cpu.PC);
+        cleanup_gui();
+        exit(EXIT_FAILURE);
     }
-    update_flag(FLAG_PV, parity % 2 == 0);
-}
 
-void update_zero(word value)
-{
-    update_flag(FLAG_Z, value == 0);
-}
-
-void update_sign(byte value)
-{
-    update_flag(FLAG_S, value & 0x80);
-}
-
-void update_overflow_add(byte old_val, byte new_val, byte operand)
-{
-    // if the sign of both operands are different from the result, overflow occurred
-    update_flag(FLAG_PV, (old_val ^ new_val) & (operand ^ new_val) & 0x80);
-}
-
-void update_overflow_sub(byte old_val, byte new_val, byte operand)
-{
-    update_flag(FLAG_PV, (old_val ^ operand) & (old_val ^ new_val) & 0x80);
+    cpu.PC++;
+    cpu.R++;
+    return decode(*last_opcode);
 }

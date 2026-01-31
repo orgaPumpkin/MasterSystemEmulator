@@ -9,6 +9,7 @@ SDL_Window *window = NULL;
 ImVec4 clearColor = {0,0,0,0};
 SDL_GLContext gl_context = NULL;
 ImGuiIO* ioptr = NULL;
+bool main_menu = true;
 
 
 const char* GL_GLGS_Init()
@@ -44,17 +45,11 @@ void init_opengl()
 
 void init_gui()
 {
-    init_video();
-    if (!sdl_running) return;
+    // init_video();
+    // if (!sdl_running) return;
 #ifdef _WIN32
     SetProcessDPIAware();
 #endif
-
-  if (SDL_Init(SDL_INIT_VIDEO) < 0)
-  {
-    SDL_Log("failed to init: %s", SDL_GetError());
-    return;
-  }
 
   // choose GL+GLSL versions
   const char* glsl_version = GL_GLGS_Init();
@@ -64,7 +59,7 @@ void init_gui()
 
   float main_scale1 = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
   SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-  window = SDL_CreateWindow("MasterSystemEmulator", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
+  window = SDL_CreateWindow("MasterSystemEmulator", 1000 * main_scale1, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
 
   if (window == NULL)
   {
@@ -87,6 +82,7 @@ void init_gui()
   ImGui_ImplOpenGL3_Init(glsl_version);
 
   igStyleColorsDark(NULL);
+    sdl_running = 1;
 }
 
 void yield_gui()
@@ -97,10 +93,16 @@ void yield_gui()
     ImGui_ImplSDL2_NewFrame();
     igNewFrame();
 
-    render_cpu_regs();
-    render_vdp_regs();
-    render_trace();
-    render_ram_dump();
+    if (!main_menu)
+    {
+        render_cpu_regs();
+        render_vdp_regs();
+        render_trace();
+        render_ram_dump();
+    } else {
+        render_main_menu();
+    }
+
 
     // render
     igRender();

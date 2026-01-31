@@ -4,9 +4,9 @@
 #include "ports/ports.h"
 #include "cpu/decoders.h"
 #include "gui/gui.h"
-#include "gui/keyboard.h"
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
+#include "gui/video.h"
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
@@ -15,8 +15,7 @@
 
 #undef main
 
-
-long currentMillis()
+unsigned long currentMillis()
 {
     struct timeval tp;
 
@@ -24,69 +23,62 @@ long currentMillis()
     return tp.tv_sec * 1000 + tp.tv_usec / 1000;
 }
 
-void delay_frame(long st)
+void delay_frame(unsigned long* st)
 {
-    long elapsed = currentMillis() - st;
-    if (elapsed > MS_PER_FRAME)
-        printf("Running %ld ms behind!\n", elapsed - (long)MS_PER_FRAME);
+    unsigned long elapsed = currentMillis() - *st;
+    if (elapsed > MS_PER_FRAME) {
+        if (elapsed - MS_PER_FRAME > 100)
+            *st = currentMillis() - MS_PER_FRAME;
+    }
     else
     {
-        yield_gui();
         while (elapsed < MS_PER_FRAME)
         {
-            elapsed = currentMillis() - st;
+            elapsed = currentMillis() - *st;
         }
     }
 }
 
+
 int main()
 {
-    const byte* opcode = NULL;
-
     // Initialize tables and memory
     init_cpu();
     init_tables();
     init_vdp();
-    init_mem("roms/bios.sms", NULL, "roms/sonic2.sms");
+    init_gui();
+
+    while (main_menu && sdl_running) {
+        yield_gui();
+    }
+    init_video();
+    init_mem(bios_path, NULL, rom_path);
+
     // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
     // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
     get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
-    init_gui();
-    int cycles = 0;
+
     printf("Started!\n");
-    while (sdl_running && cpu.PC < 0xFFFF)
-    {
-        long st = currentMillis(); // start time
-        // Emulate one scanline
-        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
-        {
-            prevPC = cpu.PC;
-
-            opcode = get_mem_read(cpu.PC);
-
-            if (opcode == NULL)
-            {
-//                fprintf(log_file, "Attempted to run disabled memory at PC: %04X\n", cpu.PC);
-                cleanup_gui();
-                exit(EXIT_FAILURE);
-            }
-
-            cpu.PC++;
-            cpu.R++;
-            cycles += decode(*opcode);
-
-            if (step_over) step_over = false;
+    unsigned long st = currentMillis();
+    int cycles = 0;
+    while (sdl_running) {
+        // Emulate one scanline worth of CPU cycles
+        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND) {
+            step_over = false;
+            cycles += run_cpu();
         }
 
-        // reset cycle count for next scanline
-        cycles = 0;
         // Run VDP and handle interrupts
         bool MI_interrupt = run_vdp();
-        handle_interrupts(MI_interrupt, opcode, prevPC);
 
-        // loop for a set time per frame
-        if (vdp.v_counter == 261)
-            delay_frame(st);
+        cycles = handle_interrupts(MI_interrupt, prevPC);
+
+        // delay for a set time per frame
+        if (vdp.v_counter == 261) {
+            delay_frame(&st);
+            st += MS_PER_FRAME;
+            yield_gui();
+        }
 
     }
     cleanup_gui();

@@ -20,7 +20,7 @@ typedef enum table_state
 
 
 extern table_state_t table_state;
-extern byte d;
+extern int8_t d;
 
 byte* table_r_indirect_read();
 byte* table_r_indirect_write();

@@ -1,7 +1,7 @@
 #include "gui/debug/registers.h"
 #include "gui/gui.h"
-#include "cpu/cpu.h"
 #include "vdp/vdp.h"
+#include "cpu/flags.h"
 
 void render_cpu_regs()
 {
