@@ -37,6 +37,6 @@ void cleanup_gui();
 extern int sdl_running;
 extern bool is_stopped;
 extern bool step_over;
-extern bool main_manu;
+extern bool main_menu;
 
 #endif //MASTERSYSTEMEMULATOR_GUI_H

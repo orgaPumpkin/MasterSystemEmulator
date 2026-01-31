@@ -9,7 +9,7 @@ SDL_Window *window = NULL;
 ImVec4 clearColor = {0,0,0,0};
 SDL_GLContext gl_context = NULL;
 ImGuiIO* ioptr = NULL;
-bool main_manu = true;
+bool main_menu = true;
 
 
 const char* GL_GLGS_Init()
@@ -45,17 +45,11 @@ void init_opengl()
 
 void init_gui()
 {
-    init_video();
-    if (!sdl_running) return;
+    // init_video();
+    // if (!sdl_running) return;
 #ifdef _WIN32
     SetProcessDPIAware();
 #endif
-
-  if (SDL_Init(SDL_INIT_VIDEO) < 0)
-  {
-    SDL_Log("failed to init: %s", SDL_GetError());
-    return;
-  }
 
   // choose GL+GLSL versions
   const char* glsl_version = GL_GLGS_Init();
@@ -88,6 +82,7 @@ void init_gui()
   ImGui_ImplOpenGL3_Init(glsl_version);
 
   igStyleColorsDark(NULL);
+    sdl_running = 1;
 }
 
 void yield_gui()
@@ -98,7 +93,7 @@ void yield_gui()
     ImGui_ImplSDL2_NewFrame();
     igNewFrame();
 
-    if (!main_manu)
+    if (!main_menu)
     {
         render_cpu_regs();
         render_vdp_regs();

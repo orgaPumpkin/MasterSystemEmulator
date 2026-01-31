@@ -50,10 +50,10 @@ int main()
     init_vdp();
     init_gui();
 
-    while (main_manu && sdl_running) {
+    while (main_menu && sdl_running) {
         yield_gui();
     }
-
+    init_video();
     init_mem(bios_path, NULL, rom_path);
 
     // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
@@ -65,13 +65,9 @@ int main()
     int cycles = 0;
     while (sdl_running) {
         // Emulate one scanline worth of CPU cycles
-        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND && (!is_stopped || step_over)) {
+        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND) {
             step_over = false;
             cycles += run_cpu();
-        }
-
-        if (is_stopped) {
-            yield_gui();
         }
 
         // Run VDP and handle interrupts

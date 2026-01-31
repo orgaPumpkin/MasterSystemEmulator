@@ -41,7 +41,6 @@ void init_video()
 
     // set render logic for up scaling
     SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
-    sdl_running = 1;
 }
 
 void yield_video()

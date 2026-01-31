@@ -31,6 +31,6 @@ void render_main_menu()
         printf("%s", rom_path);
     }
 
-    if (igButton("Start Emulator", (ImVec2){0,0})) main_manu = false;
+    if (igButton("Start Emulator", (ImVec2){0,0})) main_menu = false;
     igEnd();
 }
