@@ -29,8 +29,6 @@ void delay_frame(unsigned long* st)
     if (elapsed > MS_PER_FRAME) {
         if (elapsed - MS_PER_FRAME > 100)
             *st = currentMillis() - MS_PER_FRAME;
-        else
-            printf("Running %lu ms behind!\n", elapsed - (unsigned long)MS_PER_FRAME);
     }
     else
     {

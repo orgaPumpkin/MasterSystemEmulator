@@ -1137,17 +1137,19 @@ void trace_instruction(const char* format, ...)
         // overwrite existing entry
         vsnprintf(trace_buffer.lines[existing_entry].instruction, MAX_LINE_LENGTH, format, args);
         va_end(args);
-        return;
     }
+    else
+    {
+        trace_buffer.lines[trace_buffer.index].PC = prevPC;
+        vsnprintf(trace_buffer.lines[trace_buffer.index].instruction, MAX_LINE_LENGTH, format, args);
+        trace_buffer.index++;
+        if (trace_buffer.index >= MAX_INSTRUCTIONS)
+            trace_buffer.index = 0;
 
-    trace_buffer.lines[trace_buffer.index].PC = prevPC;
-    vsnprintf(trace_buffer.lines[trace_buffer.index].instruction, MAX_LINE_LENGTH, format, args);
-    trace_buffer.index++;
-    if (trace_buffer.index >= MAX_INSTRUCTIONS)
-        trace_buffer.index = 0;
-
-    trace_buffer.total_instructions++;
-    if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
-        trace_buffer.total_instructions = MAX_INSTRUCTIONS;
-    va_end(args);
+        trace_buffer.total_instructions++;
+        if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
+            trace_buffer.total_instructions = MAX_INSTRUCTIONS;
+        va_end(args);
+        while (is_stopped && !step_over && sdl_running) { yield_gui(); refresh_screen();}
+    }
 }
