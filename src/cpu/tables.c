@@ -12,7 +12,7 @@ rot_handler table_rot[8];
 ld_rot_handler ld_table_rot[8];
 bli_handler table_bli[4][4];
 table_state_t table_state = DEFAULT;
-byte d = 0;
+int8_t d = 0;
 
 void init_tables()
 {
