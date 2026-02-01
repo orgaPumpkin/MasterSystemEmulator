@@ -3,8 +3,9 @@
 #include "cpu/handlers.h"
 #include "cpu/cpu.h"
 
-bool is_stopped = true;
+bool is_stopped = false;
 bool step_over = false;
+int breakpoint_addr = -1;
 void render_trace()
 {
     igSetNextWindowSize((ImVec2){300, 450}, ImGuiCond_Once);
@@ -19,13 +20,29 @@ void render_trace()
 
     igBeginDisabled(!is_stopped);
     if (igButton("Continue", (ImVec2){0,0})) is_stopped = false;
-    igEndDisabled();
 
     igSameLine(0, -1);
 
-    igBeginDisabled(!is_stopped);
     if (igButton("Step Over", (ImVec2){0,0})) step_over = true;
     igEndDisabled();
+
+    // Breakpoint input for the disassembly view
+    igSeparator();
+    static char addr_input[16] = "0000";
+    igText("Breakpoint:");
+    igSameLine(0, -1);
+    igInputText("##addr", addr_input, sizeof(addr_input), 0, NULL, NULL);
+
+    if (igButton("Set", (ImVec2){0,0}))
+    {
+        int addr = (int)strtol(addr_input, NULL, 16);
+        breakpoint_addr = addr;
+    }
+    igSameLine(0, -1);
+    if (igButton("Remove", (ImVec2){0,0}))
+    {
+        breakpoint_addr = -1;
+    }
 
     // JIT Disassembly view
     igSeparator();
