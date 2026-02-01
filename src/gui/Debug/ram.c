@@ -5,9 +5,12 @@
 void render_ram_dump()
 {
     igSetNextWindowSize((ImVec2){750, 230}, ImGuiCond_Once);
-    igBegin("RAM Dump", NULL, 0);
+    igBegin("Memory Dump", NULL, 0);
 
-    if (igBeginTable("MemoryView", 18,  ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0))
+    igText("Bank Select: %d", *get_mem_read(0xFFFF));
+
+    igSeparator();
+    if (igBeginTable("MemoryView", 18,  ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY  | ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0))
     {
         // create the headers of the table
         igTableSetupColumn("Address", ImGuiTableColumnFlags_WidthFixed, 60, 0);
@@ -18,10 +21,11 @@ void render_ram_dump()
             igTableSetupColumn(header, ImGuiTableColumnFlags_WidthFixed, 25, 0);
         }
         igTableSetupColumn("ASCII", ImGuiTableColumnFlags_WidthFixed, 140, 0);
+        igTableSetupScrollFreeze(0, 1);
         igTableHeadersRow();
 
         // fill the data row with the ram values
-        for (int i = 0; i < PAGE_SIZE/2; i += 16)
+        for (int i = 0; i <= 0xFFFF; i += 16)
         {
             igTableNextRow(0, 0);
 
@@ -33,7 +37,7 @@ void render_ram_dump()
             for (int j = 0; j < 16; j++)
             {
                 igTableSetColumnIndex(j + 1);
-                if (i + j < PAGE_SIZE/2) igText("%02X", mem.ram[i + j]);
+                if (i + j <= 0xFFFF) igText("%02X", *get_mem_read(i + j));
                 else igText("  ");
             }
 
@@ -41,9 +45,9 @@ void render_ram_dump()
             igTableSetColumnIndex(17);
             char ascii[17] = {0};
             // write the 16 ASCII values to the table
-            for (int j = 0; j < 16 && i + j < PAGE_SIZE/2; j++)
+            for (int j = 0; j < 16 && i + j <= 0xFFFF; j++)
             {
-                char c = (char) mem.ram[i + j];
+                char c = (char) *get_mem_read(i + j);
                 if (c >= 32 && c <= 126) ascii[j] = c;
                 else ascii[j] = '.';
             }
