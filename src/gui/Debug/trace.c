@@ -3,9 +3,83 @@
 #include "cpu/handlers.h"
 #include "cpu/cpu.h"
 
-bool is_stopped = false;
+bool is_stopped = true;
 bool step_over = false;
 int breakpoint_addr = -1;
+
+
+
+ImVec4 get_operand_color(const char* operand)
+{
+    if (isalpha(operand[0])) return get_color_vector(100, 200, 255, 255);
+    if (operand[0] == '0' && operand[1] == 'x') return get_color_vector(255, 200, 100, 255);
+    if (operand[0] == '(') return get_color_vector(150, 255, 150, 255);
+}
+
+void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_current)
+{
+
+    if (is_current)
+    {
+        igTextColored(get_color_vector(255, 255, 0, 255), "-> 0x%04X: %s", pc, instruction);
+        return;
+    }
+
+    igTextColored(get_color_vector(148, 146, 141, 255), "    0x%04X: ", pc);
+    igSameLine(0, 0);
+
+    ImVec4 operator_color = get_color_vector(200, 150, 255, 255);
+    ImVec4 operand_color1 = {0};
+    ImVec4 operand_color2 = {0};
+
+
+    char operator[16] = {0};
+    char operands[2][32] = {0};
+    bool found_space = false;
+    int current_operand = 0;
+    for (int i = 0, operator_index = 0, operand_index = 0; instruction[i]; i++)
+    {
+        if (!found_space && instruction[i] == ' ')
+        {
+            found_space = true;
+            continue;
+        }
+        if (found_space)
+        {
+            if (instruction[i] == ',')
+            {
+                current_operand = 1;
+                operand_index = 0;
+                continue;
+            }
+            else if (instruction[i] == ' ' && current_operand == 1 && operand_index == 0) continue;
+            else operands[current_operand][operand_index++] = instruction[i];
+        }
+        else operator[operator_index++] = instruction[i];
+
+    }
+
+    igTextColored(operator_color, "%s", operator);
+    if (operands[0][0] != '\0')
+    {
+        operand_color1 = get_operand_color(operands[0]);
+
+        igSameLine(0, 0);
+        igText(" ");
+        igSameLine(0, 0);
+        igTextColored(operand_color1, "%s", operands[0]);
+
+        if (operands[1][0] != '\0')
+        {
+            operand_color2 = get_operand_color(operands[1]);
+            igSameLine(0, 0);
+            igText(", ");
+            igSameLine(0, 0);
+            igTextColored(operand_color2, "%s", operands[1]);
+        }
+    }
+}
+
 void render_trace()
 {
     igSetNextWindowSize((ImVec2){300, 450}, ImGuiCond_Once);
@@ -31,6 +105,7 @@ void render_trace()
     static char addr_input[16] = "0000";
     igText("Breakpoint:");
     igSameLine(0, -1);
+    igSetNextItemWidth(100);
     igInputText("##addr", addr_input, sizeof(addr_input), 0, NULL, NULL);
 
     if (igButton("Set", (ImVec2){0,0}))
@@ -56,10 +131,10 @@ void render_trace()
         if (instruction->PC == prevPC)
         {
             pc_found = true;
-            igTextColored((ImVec4) {1.0f, 1.0f, 0.0f, 1.0f}, "-> 0x%04X: %s", instruction->PC, instruction->instruction);
+            draw_colored_instruction(instruction->PC, instruction->instruction, true);
             igSetScrollHereY(0.5f);
         }
-        else igText("   0x%04X: %s", instruction->PC, instruction->instruction);
+        else draw_colored_instruction(instruction->PC, instruction->instruction, false);
     }
     if (!pc_found)
     {

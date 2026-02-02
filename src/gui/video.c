@@ -31,6 +31,13 @@ void init_video()
         return;
     }
 
+    SDL_Surface* logo = SDL_LoadBMP("assets/logo.bmp");
+    if (logo)
+    {
+        SDL_SetWindowIcon(sdl_window, logo);
+        SDL_FreeSurface(logo);
+    }
+
     screen_texture = SDL_CreateTexture(
             sdl_renderer,
             SDL_PIXELFORMAT_RGB888,

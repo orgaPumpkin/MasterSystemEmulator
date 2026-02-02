@@ -2,14 +2,62 @@
 #include "gui/gui.h"
 #include "memory/memory.h"
 
+static char search_input[9] = "";
+static int search_value = 0;
+static bool search_active = false;
+static int last_addr = -1;
+
 void render_ram_dump()
 {
     igSetNextWindowSize((ImVec2){750, 230}, ImGuiCond_Once);
     igBegin("Memory Dump", NULL, 0);
 
-    igText("Bank Select: %d", *get_mem_read(0xFFFF));
+    igText("Selected Bank: %d", *get_mem_read(0xFFFF));
+    ImVec4 value_color = get_color_vector(255, 200, 100, 255); // yellow/gold
+    ImVec4 addr_color = get_color_vector(150, 255, 150, 255); // green
+    ImVec4 highlight_color = get_color_vector(255, 100, 100, 255); // red
 
     igSeparator();
+
+    // create search input
+    igText("Search (hex): ");
+    igSameLine(0, 5);
+    igSetNextItemWidth(100); // set width of input box
+    if (igInputText("##search", search_input, sizeof(search_input),ImGuiInputTextFlags_CharsHexadecimal | ImGuiInputTextFlags_CharsUppercase, NULL, NULL))
+    {
+        // when receiving input, update the search value
+        if(strlen(search_input) > 0)
+        {
+            search_value = (int) strtol(search_input, NULL, 16);
+            search_active = true;
+        }
+        else search_active = false;
+    }
+    igSameLine(0, 5);
+    if (igButton("Find Next", (ImVec2){0, 0}) && search_active)
+    {
+        // locate and update the next addr
+        for (int addr = last_addr + 1; addr <= 0xFFFF; addr++)
+        {
+            if (*get_mem_read(addr) == search_value)
+            {
+                last_addr = addr;
+                break;
+            }
+        }
+    }
+    igSameLine(0, 5);
+    if (igButton("Clear", (ImVec2){0, 0}))
+    {
+        // clear search
+        search_input[0] = '\0';
+        search_active = false;
+        last_addr = -1;
+    }
+
+
+
+
     if (igBeginTable("MemoryView", 18,  ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY  | ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0))
     {
         // create the headers of the table
@@ -29,15 +77,27 @@ void render_ram_dump()
         {
             igTableNextRow(0, 0);
 
+            // if last_addr is in this row scroll to it
+            if (last_addr >= i && last_addr < i + 16)
+                igSetScrollHereY(0.5f);
+
             // set column to the first one (address) and fill with the address
             igTableSetColumnIndex(0);
-            igText("%04X", i);
+            igTextColored(addr_color, "%04X", i);
 
             // loop on to the next 16 columns and fill with the ram values
             for (int j = 0; j < 16; j++)
             {
                 igTableSetColumnIndex(j + 1);
-                if (i + j <= 0xFFFF) igText("%02X", *get_mem_read(i + j));
+                if (i + j <= 0xFFFF)
+                {
+                    byte value = *get_mem_read(i + j);
+                    // highlight if matches search value
+                    if (search_active && value == search_value)
+                        igTextColored(highlight_color, "%02X", value);
+                    else
+                        igTextColored(value_color, "%02X", value);
+                }
                 else igText("  ");
             }
 

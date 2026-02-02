@@ -5,8 +5,9 @@
 
 void render_cpu_regs()
 {
-    igSetNextWindowSize((ImVec2){200, 310}, ImGuiCond_Once);
+    igSetNextWindowSize((ImVec2){215, 320}, ImGuiCond_Once);
     igBegin("Z80 Registers", NULL, 0);
+
 
     // flags
     const char* flags = "S Z Y H X P N C";
@@ -19,18 +20,18 @@ void render_cpu_regs()
     // centered flags
     float flags_width = igCalcTextSize(flags, NULL, false, 0).x;
     igSetCursorPosX((avail - flags_width) * 0.5f + igGetCursorPosX());
-    igText("%s", flags);
+    igTextColored(get_color_vector(200, 150, 255, 255), "%s", flags);
 
     // centered flag values
     float values_width = igCalcTextSize(values, NULL, false, 0).x;
     igSetCursorPosX((avail - values_width) * 0.5f + igGetCursorPosX());
-    igText("%s", values);
+    igTextColored(get_color_vector(150, 255, 150, 255), "%s", values);
 
     igSeparator();
 
     // label and value colors
-    ImVec4 label_color = (ImVec4){0.7f, 0.7f, 0.7f, 1.0f};
-    ImVec4 value_color = (ImVec4){1.0f, 1.0f, 1.0f, 1.0f};
+    ImVec4 label_color =  get_color_vector(100, 200, 255, 255);
+    ImVec4 value_color = get_color_vector(255, 200, 100, 255);
 
     // A and F
     igBeginChild_Str("A_box", (ImVec2){85, 35}, true, 0);
@@ -130,11 +131,11 @@ void render_cpu_regs()
 
 void render_vdp_regs()
 {
-    igSetNextWindowSize((ImVec2){130, 460}, ImGuiCond_Once);
+    igSetNextWindowSize((ImVec2){130, 470}, ImGuiCond_Once);
     igBegin("VDP Registers", NULL, 0);
     // label and value colors
-    ImVec4 label_color = (ImVec4){0.7f, 0.7f, 0.7f, 1.0f};
-    ImVec4 value_color = (ImVec4){1.0f, 1.0f, 1.0f, 1.0f};
+    ImVec4 label_color =  get_color_vector(100, 200, 255, 255);
+    ImVec4 value_color = get_color_vector(255, 200, 100, 255);
     for (int i = 0; i < 11; i++)
     {
         char id[16];

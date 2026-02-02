@@ -28,7 +28,6 @@ void render_main_menu()
         };
 
         rom_path = sfd_open_dialog(&opt);
-        printf("%s", rom_path);
     }
 
     if (igButton("Start Emulator", (ImVec2){0,0})) main_menu = false;
