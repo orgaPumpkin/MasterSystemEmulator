@@ -90,57 +90,67 @@ void render_tile(int y, int x, int color, int priority)
 
 void construct_background_tiles()
 {
+    int h_scroll_lock = (vdp.registers[0] & (1 << 6)) != 0;
+    int v_scroll_lock = (vdp.registers[0] & (1 << 7)) != 0;
+
     // scrolling registers
     int h_scroll = vdp.registers[8];
     int v_scroll = vdp.registers[9];
 
     int scrolled_v = (vdp.v_counter + v_scroll) % 224; // vertical scroll wraps every 224 pixels ((24 visible tiles + 4 offscreen) * 8 pixels)
+    int unscrolled_v = vdp.v_counter % 224;
 
-    int tile_y = scrolled_v / 8; // each tile is 8 pixels high
-    int row_in_tile = scrolled_v % 8; // row inside the tile
 
     for (int tile_x = 0; tile_x < 32; tile_x++) // 32 tiles per row (256 / 8)
     {
-        tile_t tile = get_tile(tile_x, tile_y);
-        pattern_t pat = get_pattern(tile.pattern_index);
-
-        int actual_row = tile.v_flip ? 7 - row_in_tile : row_in_tile;
-        // pixel bytes
-        for (int i = 0; i < 4; i++)
+        for (int px = 0; px < 8; px++)
         {
-            // pixel
-            for (int j = 0; j < 2; j++)
-            {
-                // 0000 0000 0000 FF FF :8p
-                int px = i * 2 + j;
-                int screen_x = (tile_x * 8) + px;
+            // 0000 0000 0000 FF FF :8p
+            int screen_x = (tile_x * 8) + px;
+
+            // apply horizontal scroll (if not locked)
+            if (!(h_scroll_lock && vdp.v_counter <16))
                 screen_x = (screen_x + h_scroll) % 256; // horizontal scroll wraps every 256 pixels
 
-                int bit = tile.h_flip ? px : 7 - px;
-                byte cram_index = 0;
-                for (int p = 0; p < 4; p++) cram_index |= ((pat.data[actual_row][p] >> bit) & 1) << p;
+            // lock vertical scroll if enabled and past 192 pixels (24 - 31 tiles)
+            int v = scrolled_v;
+            if (v_scroll_lock && screen_x >= 192)
+                v = unscrolled_v;
 
-                if ((vdp.registers[0] & (1 << 5)) && screen_x < 8)
-                {
-                    cram_index = vdp.registers[7] & 0x0F;
-                    render_tile(vdp.v_counter, screen_x, get_color(cram_index, 1), tile.priority);
-                    continue;
-                }
+            int tile_y = v / 8; // each tile is 8 pixels high
+            int row_in_tile = v % 8; // row inside the tile
 
-                if (cram_index == 0)
-                {
-                    // use backdrop color for transparent pixels (lower 4 bits)
-                    byte backdrop_color = get_color(vdp.registers[7] & 0x0F, 0);
-                    render_tile(vdp.v_counter, screen_x, backdrop_color, 0);
-                    continue;
-                }
+            tile_t tile = get_tile(tile_x, tile_y);
+            pattern_t pat = get_pattern(tile.pattern_index);
 
-                byte color = get_color(cram_index, tile.palette);
+            // calculate row according to vertical flip
+            int actual_row = tile.v_flip ? 7 - row_in_tile : row_in_tile;
 
-                // write to video data
-                render_tile(vdp.v_counter, screen_x, color, tile.priority);
 
+            int bit = tile.h_flip ? px : 7 - px;
+            byte cram_index = 0;
+            for (int p = 0; p < 4; p++) cram_index |= ((pat.data[actual_row][p] >> bit) & 1) << p;
+
+            if ((vdp.registers[0] & (1 << 5)) && screen_x < 8)
+            {
+                cram_index = vdp.registers[7] & 0x0F;
+                render_tile(vdp.v_counter, screen_x, get_color(cram_index, 1), tile.priority);
+                continue;
             }
+
+            if (cram_index == 0)
+            {
+                // use backdrop color for transparent pixels (lower 4 bits)
+                byte backdrop_color = get_color(vdp.registers[7] & 0x0F, 0);
+                render_tile(vdp.v_counter, screen_x, backdrop_color, 0);
+                continue;
+            }
+
+            byte color = get_color(cram_index, tile.palette);
+
+            // write to video data
+            render_tile(vdp.v_counter, screen_x, color, tile.priority);
+
         }
     }
 }

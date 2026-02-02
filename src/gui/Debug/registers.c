@@ -3,6 +3,16 @@
 #include "vdp/vdp.h"
 #include "cpu/flags.h"
 
+#define BOX_WIDTH 95
+#define BOX_HEIGHT 35
+
+#define RENDER_BOX(label, value_format, value) \
+    igBeginChild_Str(label "_box", (ImVec2){BOX_WIDTH, BOX_HEIGHT}, true, 0); \
+    igTextColored(label_color, label); \
+    igSameLine(0, -1); \
+    igTextColored(value_color, value_format, value); \
+    igEndChild();
+
 void render_cpu_regs()
 {
     igSetNextWindowSize((ImVec2){215, 320}, ImGuiCond_Once);
@@ -34,97 +44,34 @@ void render_cpu_regs()
     ImVec4 value_color = get_color_vector(255, 200, 100, 255);
 
     // A and F
-    igBeginChild_Str("A_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "A");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.A);
-    igEndChild();
-
+    RENDER_BOX("A", " $%02X", cpu.A);
     igSameLine(0, 5);
-
-    igBeginChild_Str("F_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "F");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.F);
-    igEndChild();
+    RENDER_BOX("F", " $%02X", cpu.F);
 
     // B and C
-    igBeginChild_Str("B_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "B");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.B);
-    igEndChild();
-
+    RENDER_BOX("B", " $%02X", cpu.B);
     igSameLine(0, 5);
-
-    igBeginChild_Str("C_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "C");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.C);
-    igEndChild();
+    RENDER_BOX("C", " $%02X", cpu.C);
 
     // D and E
-    igBeginChild_Str("D_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "D");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.D);
-    igEndChild();
-
+    RENDER_BOX("D", " $%02X", cpu.D);
     igSameLine(0, 5);
-
-    igBeginChild_Str("E_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "E");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.E);
-    igEndChild();
-
-
+    RENDER_BOX("E", " $%02X", cpu.E);
 
     // H and L
-    igBeginChild_Str("H_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "H");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.H);
-    igEndChild();
-
+    RENDER_BOX("H", " $%02X", cpu.H);
     igSameLine(0, 5);
-
-    igBeginChild_Str("L_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "L");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%02X", cpu.L);
-    igEndChild();
-
+    RENDER_BOX("L", " $%02X", cpu.L);
 
     // IX and IY
-    igBeginChild_Str("IX_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "IX");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%04X", cpu.IX);
-    igEndChild();
-
+    RENDER_BOX("IX", " $%04X", cpu.IX);
     igSameLine(0, 5);
-
-    igBeginChild_Str("IY_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "IY");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%04X", cpu.IY);
-    igEndChild();
+    RENDER_BOX("IY", " $%04X", cpu.IY);
 
     // PC and SP
-    igBeginChild_Str("PC_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "PC");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%04X", cpu.PC);
-    igEndChild();
-
+    RENDER_BOX("PC", " $%04X", cpu.PC);
     igSameLine(0, 5);
-
-    igBeginChild_Str("SP_box", (ImVec2){85, 35}, true, 0);
-    igTextColored(label_color, "SP");
-    igSameLine(0, -1);
-    igTextColored(value_color, " $%04X", cpu.SP);
-    igEndChild();
+    RENDER_BOX("SP", " $%04X", cpu.SP);
 
     igEnd();
 }

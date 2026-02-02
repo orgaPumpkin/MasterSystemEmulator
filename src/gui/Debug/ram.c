@@ -23,6 +23,7 @@ void render_ram_dump()
     igSeparator();
 
     // create search input
+    igAlignTextToFramePadding();
     igText("Search (hex): ");
     igSameLine(0, 5);
     igSetNextItemWidth(100); // set width of input box
@@ -57,8 +58,11 @@ void render_ram_dump()
         search_active = false;
         last_addr = -1;
     }
-    igSeparator();
 
+    igSameLine(0, 5);
+    igDummy((ImVec2){45, 0});
+    igSameLine(0, 5);
+    igAlignTextToFramePadding();
     igText("Address (hex): ");
     igSameLine(0, 5);
     igSetNextItemWidth(100); // set width of input box
