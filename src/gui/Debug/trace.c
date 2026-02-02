@@ -106,7 +106,7 @@ void render_trace()
     igText("Breakpoint:");
     igSameLine(0, -1);
     igSetNextItemWidth(100);
-    igInputText("##addr", addr_input, sizeof(addr_input), 0, NULL, NULL);
+    igInputText("##addr", addr_input, sizeof(addr_input), ImGuiInputTextFlags_CharsHexadecimal | ImGuiInputTextFlags_CharsUppercase, NULL, NULL);
 
     if (igButton("Set", (ImVec2){0,0}))
     {

@@ -7,6 +7,9 @@ static int search_value = 0;
 static bool search_active = false;
 static int last_addr = -1;
 
+static char addr_search_input[9] = "";
+static bool locate_addr = false;
+static int addr_to_locate = 0;
 void render_ram_dump()
 {
     igSetNextWindowSize((ImVec2){750, 230}, ImGuiCond_Once);
@@ -54,10 +57,25 @@ void render_ram_dump()
         search_active = false;
         last_addr = -1;
     }
+    igSeparator();
+
+    igText("Address (hex): ");
+    igSameLine(0, 5);
+    igSetNextItemWidth(100); // set width of input box
+    if(igInputText("##addr_search", addr_search_input, sizeof(addr_search_input),ImGuiInputTextFlags_CharsHexadecimal | ImGuiInputTextFlags_CharsUppercase, NULL, NULL))
+    {
+        if (strlen(addr_search_input) == 0)
+            locate_addr = false;
+    }
+    igSameLine(0, 5);
+    if (igButton("Go to Address", (ImVec2){0, 0}))
+    {
+        addr_to_locate = (int) strtol(addr_search_input, NULL, 16);
+        locate_addr = true;
+    }
 
 
-
-
+    igSeparator();
     if (igBeginTable("MemoryView", 18,  ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY  | ImGuiTableFlags_SizingFixedFit, (ImVec2){0, 0}, 0))
     {
         // create the headers of the table
@@ -81,6 +99,11 @@ void render_ram_dump()
             if (last_addr >= i && last_addr < i + 16)
                 igSetScrollHereY(0.5f);
 
+            if (locate_addr && addr_to_locate >= i && addr_to_locate < i + 16)
+            {
+                igSetScrollHereY(0.5f);
+            }
+
             // set column to the first one (address) and fill with the address
             igTableSetColumnIndex(0);
             igTextColored(addr_color, "%04X", i);
@@ -93,7 +116,7 @@ void render_ram_dump()
                 {
                     byte value = *get_mem_read(i + j);
                     // highlight if matches search value
-                    if (search_active && value == search_value)
+                    if (search_active && value == search_value || (locate_addr && (i + j) == addr_to_locate))
                         igTextColored(highlight_color, "%02X", value);
                     else
                         igTextColored(value_color, "%02X", value);
