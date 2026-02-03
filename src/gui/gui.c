@@ -11,6 +11,15 @@ SDL_GLContext gl_context = NULL;
 ImGuiIO* ioptr = NULL;
 bool main_menu = true;
 
+ImVec4 get_color_vector(byte R, byte G, byte B, byte A)
+{
+    return (ImVec4) {
+            R / 255.0f,
+            G / 255.0f,
+            B / 255.0f,
+            A / 255.0f
+    };
+}
 
 const char* GL_GLGS_Init()
 {
@@ -51,38 +60,47 @@ void init_gui()
     SetProcessDPIAware();
 #endif
 
-  // choose GL+GLSL versions
-  const char* glsl_version = GL_GLGS_Init();
+    // choose GL+GLSL versions
+    const char* glsl_version = GL_GLGS_Init();
 
-  // initialize openGL
-  init_opengl();
+    // initialize openGL
+    init_opengl();
 
-  float main_scale1 = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
-  SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-  window = SDL_CreateWindow("MasterSystemEmulator", 1000 * main_scale1, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
+    float main_scale1 = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
+    SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+    window = SDL_CreateWindow("MasterSystemEmulator", 1000 * main_scale1, SDL_WINDOWPOS_CENTERED, (int)(820 * main_scale1), (int)(730 * main_scale1), window_flags);
 
-  if (window == NULL)
-  {
-    SDL_Log("Failed to create window: %s", SDL_GetError());
-    return;
-  }
+    if (window == NULL)
+    {
+        SDL_Log("Failed to create window: %s", SDL_GetError());
+        return;
+    }
+    SDL_Surface* logo = SDL_LoadBMP("assets/logo.bmp");
+    if (logo)
+    {
+        SDL_SetWindowIcon(window, logo);
+        SDL_FreeSurface(logo);
+    }
 
-  gl_context = SDL_GL_CreateContext(window);
-  SDL_GL_SetSwapInterval(1);  // enable vsync
+    gl_context = SDL_GL_CreateContext(window);
+    SDL_GL_SetSwapInterval(1);  // enable vsync
 
   // setup imgui
-  igCreateContext(NULL);
-  ioptr = igGetIO();
+    igCreateContext(NULL);
+    ioptr = igGetIO();
 #ifdef IMGUI_HAS_DOCK
   ioptr->ConfigFlags |= ImGuiConfigFlags_DockingEnable;           // Enable Docking
   ioptr->ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
 #endif
 
-  ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
-  ImGui_ImplOpenGL3_Init(glsl_version);
+    ImFontAtlas_AddFontFromFileTTF(ioptr->Fonts, "assets/SLIZING.ttf", 16.0f, NULL, NULL);
 
-  igStyleColorsDark(NULL);
-    sdl_running = 1;
+
+    ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
+    ImGui_ImplOpenGL3_Init(glsl_version);
+
+    igStyleColorsDark(NULL);
+        sdl_running = 1;
 }
 
 void yield_gui()

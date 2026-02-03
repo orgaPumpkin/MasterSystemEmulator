@@ -21,6 +21,9 @@ void init_cpu()
 const byte* last_opcode = NULL;
 int run_cpu()
 {
+    if (cpu.PC == breakpoint_addr)
+        is_stopped = true;
+
     prevPC = cpu.PC;
 
     last_opcode = get_mem_read(cpu.PC);

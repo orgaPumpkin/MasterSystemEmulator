@@ -84,7 +84,7 @@ char* r_to_str(const byte* reg)
     if (reg == &cpu._F) return "F'";
     if (reg == &cpu._H) return "H'";
     if (reg == &cpu._L) return "L'";
-    static char buf[11];
+    static char buf[10];
     if (table_state == IX_D) {snprintf(buf, sizeof(buf), "(IX + %d)", d); return buf;}
     if (table_state == IY_D) {snprintf(buf, sizeof(buf), "(IY + %d)", d); return buf;}
     return "(HL)";
@@ -1150,6 +1150,6 @@ void trace_instruction(const char* format, ...)
         if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
             trace_buffer.total_instructions = MAX_INSTRUCTIONS;
         va_end(args);
-        while (is_stopped && !step_over && sdl_running) { yield_gui(); refresh_screen();}
     }
+    while (is_stopped && !step_over && sdl_running) { yield_gui(); refresh_screen();}
 }

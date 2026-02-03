@@ -16,9 +16,7 @@
 #define PAGE_2_END 0xC000
 #define PAGE_3_END 0x10000
 
-#define BANK_SELECT_LOW 0xDFFF
-#define BANK_SELECT_HIGH 0xFFFF
-
+#define BANK_SELECT 0x1FFF
 
 struct memory mem;
 
@@ -45,7 +43,7 @@ byte* const get_mem(word addr)
 
     } else if (addr < PAGE_2_END) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            return mem.banks[mem.bank_select-2] + (addr - PAGE_1_END);
+            return mem.banks[mem.ram[BANK_SELECT]-2] + (addr - PAGE_1_END);
         }
 
     } else {
@@ -64,10 +62,6 @@ byte* const get_mem(word addr)
 
 const byte* const get_mem_read(word addr)
 {
-    // if the ram copy didn't change, return the register. else, return the copy.
-    if ((addr == BANK_SELECT_HIGH || addr == BANK_SELECT_LOW) && !mem.ram_copy_changed) {
-        return &mem.bank_select;
-    }
     return get_mem(addr);
 }
 
@@ -85,15 +79,7 @@ byte* const get_mem_write(word addr)
         // fflush(stdout);
         return (byte*)&mem.trash;   // writing to ROM does nothing
     }
-
-    // high updates the register
-    if (addr == BANK_SELECT_HIGH) {
-        mem.ram_copy_changed = false;
-        return &mem.bank_select;
-    }
-    // low doesn't update the register
-    if (addr == BANK_SELECT_LOW) mem.ram_copy_changed = true;
-
+    
     return get_mem(addr);
 }
 
@@ -106,7 +92,7 @@ word* const get_mem_write_w(word addr)
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path)
 {
-    mem.bank_select = 2;
+    mem.ram[BANK_SELECT] = 2;
     if (rom_path != NULL) {
         FILE* rom_file = fopen(rom_path, "rb");
         if (rom_file == NULL ||

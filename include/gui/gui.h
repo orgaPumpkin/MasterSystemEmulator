@@ -38,5 +38,7 @@ extern int sdl_running;
 extern bool is_stopped;
 extern bool step_over;
 extern bool main_menu;
+extern int breakpoint_addr;
+ImVec4 get_color_vector(byte R, byte G, byte B, byte A);
 
 #endif //MASTERSYSTEMEMULATOR_GUI_H
