@@ -61,6 +61,15 @@ void yield_video()
         // handle imGUI events
         ImGui_ImplSDL2_ProcessEvent(&event);
 
+        if (event.type == SDL_WINDOWEVENT)
+        {
+            if (event.window.event == SDL_WINDOWEVENT_RESIZED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+            {
+                SDL_RenderClear(sdl_renderer);
+                SDL_RenderPresent(sdl_renderer);
+            }
+        }
+
         if (event.type == SDL_QUIT) sdl_running = 0;
         if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE) sdl_running = 0;
         else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_F11)

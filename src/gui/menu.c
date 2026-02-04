@@ -1,8 +1,16 @@
+#include <unistd.h>
 #include "gui/menu.h"
 #include "gui/gui.h"
 #include "sfd.h"
 #include "string.h"
 
+#ifdef _WIN32
+#include <direct.h>
+#define getcwd _getcwd
+#define chdir _chdir
+#else
+#include <unistd.h>
+#endif
 
 const char* bios_path = NULL;
 const char* rom_path = NULL;
@@ -28,6 +36,9 @@ void render_main_menu()
     igSameLine(0, 5);
     igBeginDisabled(!use_bios);
     if (igButton(button_label, (ImVec2){0,0})) {
+        char cwd[1024];
+        getcwd(cwd, sizeof(cwd));
+
         sfd_Options opt = {
             .title        = "Open BIOS File",
             .filter_name  = "ROM Files",
@@ -35,6 +46,7 @@ void render_main_menu()
         };
 
         bios_path = sfd_open_dialog(&opt);
+        chdir(cwd);
     }
     igEndDisabled();
 
@@ -64,6 +76,8 @@ void render_main_menu()
     }
 
     if (igButton(button_label2, (ImVec2){0,0})) {
+        char cwd[1024];
+        getcwd(cwd, sizeof(cwd));
         sfd_Options opt = {
             .title        = "Open ROM File",
             .filter_name  = "ROM Files",
@@ -71,6 +85,7 @@ void render_main_menu()
         };
 
         rom_path = sfd_open_dialog(&opt);
+        chdir(cwd);
     }
 
     if (igButton("Start Emulator", (ImVec2){0,0})) main_menu = false;
