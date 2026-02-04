@@ -3,6 +3,7 @@
 #include "gui/gui.h"
 #include "sfd.h"
 #include "string.h"
+#include "gui/keyboard.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -18,10 +19,23 @@ bool use_bios = false;
 const char* items[] = { "Card", "Cartridge"};
 const char* ROM_type = "Cartridge";
 
+
+SDL_Scancode record_key()
+{
+    SDL_Event event;
+    while (1) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_KEYDOWN) {
+                return event.key.keysym.scancode;
+            }
+        }
+    }
+}
+
 void render_main_menu()
 {
     // window
-    igSetNextWindowSize((ImVec2){400,300}, ImGuiCond_Once);
+    igSetNextWindowSize((ImVec2){500,600}, ImGuiCond_Once);
     igBegin("MasterSystemEmulator", NULL, 0);
 
     // BIOS selection
@@ -93,6 +107,29 @@ void render_main_menu()
                 ROM_type = items[n];
         }
         igEndCombo();
+    }
+
+    igSeparator();
+    // keybinds
+    igText("Keybinds:");
+    SDL_Scancode* kb = get_keybinds();
+    if (igBeginTable("P1binds", 2,  ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY  | ImGuiTableFlags_SizingFixedFit, (ImVec2){0, igGetWindowHeight()-igGetCursorPosY()-50}, 0)) {
+        // create the headers of the table
+        igTableSetupColumn("action", ImGuiTableColumnFlags_WidthFixed, 100, 0);
+        igTableSetupColumn("key", ImGuiTableColumnFlags_WidthFixed, 100, 0);
+        igTableSetupScrollFreeze(0, 1);
+        igTableHeadersRow();
+
+        for (int i = 0; i <= KEY_RESET; i++) {
+            igTableNextRow(0, 0);
+            igTableSetColumnIndex(0);
+            igText(key_names[i]);
+            igTableSetColumnIndex(1);
+            if (igButton(SDL_GetScancodeName(kb[i]), (ImVec2){100,0})) {
+                kb[i] = record_key();
+            }
+        }
+        igEndTable();
     }
 
     igSeparator();
