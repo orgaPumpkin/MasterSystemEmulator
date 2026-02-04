@@ -4,8 +4,8 @@
 
 void render_main_menu();
 
-extern const char* bios_path;
-extern const char* rom_path;
+extern char* bios_path;
+extern char* rom_path;
 extern bool use_bios;
 extern const char* items[];
 extern const char* ROM_type;

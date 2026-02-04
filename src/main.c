@@ -66,8 +66,10 @@ int main()
         init_mem(bios_path, NULL, rom_path);
         get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
     }
-
     if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
+
+    if (bios_path) free(bios_path);
+    if (rom_path) free(rom_path);
 
     printf("Started!\n");
     long double st = currentMillis();

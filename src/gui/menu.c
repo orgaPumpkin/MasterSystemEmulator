@@ -12,11 +12,11 @@
 #include <unistd.h>
 #endif
 
-const char* bios_path = NULL;
-const char* rom_path = NULL;
+char* bios_path = NULL;
+char* rom_path = NULL;
+bool use_bios = false;
 const char* items[] = { "Card", "Cartridge"};
 const char* ROM_type = "Cartridge";
-bool use_bios = false;
 
 void render_main_menu()
 {
@@ -45,28 +45,16 @@ void render_main_menu()
             .filter       = "*.sms|*.rom|*.bin",
         };
 
-        bios_path = sfd_open_dialog(&opt);
+        const char* tmp = sfd_open_dialog(&opt);
+        if (tmp) {
+            bios_path = malloc(strlen(tmp)+1);
+            strcpy(bios_path, tmp);
+        }
         chdir(cwd);
     }
     igEndDisabled();
 
-    // ROM type selection
-    igText("ROM Type: ");
-    igSameLine(0, 5);
-    igSetNextItemWidth(100);
-    if (igBeginCombo("##combo", ROM_type, 0))
-    {
-        for (int n = 0; n < 2; n++)
-        {
-            bool is_selected = (ROM_type == items[n]);
-            if (igSelectable_Bool(items[n], is_selected, 0, (ImVec2){0,0}))
-                ROM_type = items[n];
-            if (is_selected)
-                igSetItemDefaultFocus();   // Set the initial focus when opening the combo (scrolling + for keyboard navigation support in the upcoming navigation branch)
-        }
-        igEndCombo();
-    }
-
+    igSeparator();
     // ROM selection
     char button_label2[100] = "Select ROM: ";
     if (rom_path) {
@@ -84,10 +72,30 @@ void render_main_menu()
             .filter       = "*.sms|*.rom|*.bin",
         };
 
-        rom_path = sfd_open_dialog(&opt);
+        const char* tmp = sfd_open_dialog(&opt);
+        if (tmp) {
+            rom_path = malloc(strlen(tmp)+1);
+            strcpy(rom_path, tmp);
+        }
         chdir(cwd);
     }
 
-    if (igButton("Start Emulator", (ImVec2){0,0})) main_menu = false;
+    // ROM type selection
+    igText("ROM Type: ");
+    igSameLine(0, 5);
+    igSetNextItemWidth(120);
+    if (igBeginCombo("##combo", ROM_type, 0))
+    {
+        for (int n = 0; n < 2; n++)
+        {
+            bool is_selected = (ROM_type == items[n]);
+            if (igSelectable_Bool(items[n], is_selected, 0, (ImVec2){0,0}))
+                ROM_type = items[n];
+        }
+        igEndCombo();
+    }
+
+    igSeparator();
+    if (igButton("Start Emulator", (ImVec2){150,0})) main_menu = false;
     igEnd();
 }

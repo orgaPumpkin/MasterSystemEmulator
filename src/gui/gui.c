@@ -93,7 +93,7 @@ void init_gui()
   ioptr->ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
 #endif
 
-    ImFontAtlas_AddFontFromFileTTF(ioptr->Fonts, "assets/SLIZING.ttf", 16.0f, NULL, NULL);
+    ImFontAtlas_AddFontFromFileTTF(ioptr->Fonts, "assets/IBMPlexMono-Medium.ttf", 19.0f , NULL, NULL);
 
 
     ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
@@ -107,7 +107,7 @@ void yield_gui()
 {
     yield_video();
     static byte debug = 0;
-    if (debug == 0) {
+    if (debug == 0 || is_stopped) {
         // start imgui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL2_NewFrame();
@@ -144,7 +144,7 @@ void yield_gui()
         SDL_GL_SwapWindow(window);
     }
     debug++;
-    debug %= 8;
+    debug %= 4;
 }
 
 
