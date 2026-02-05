@@ -101,8 +101,6 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
             printf("Warning: could not read BIOS file\n");
         }
         fclose(rom_file);
-    } else {
-        printf("Warning: missing BIOS file\n");
     }
 
     if (card_path != NULL) {

@@ -93,7 +93,7 @@ void init_gui()
   ioptr->ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;         // Enable Multi-Viewport / Platform Windows
 #endif
 
-    ImFontAtlas_AddFontFromFileTTF(ioptr->Fonts, "assets/SLIZING.ttf", 16.0f, NULL, NULL);
+    ImFontAtlas_AddFontFromFileTTF(ioptr->Fonts, "assets/IBMPlexMono-Medium.ttf", 19.0f , NULL, NULL);
 
 
     ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
@@ -106,31 +106,33 @@ void init_gui()
 void yield_gui()
 {
     yield_video();
-    // start imgui frame
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplSDL2_NewFrame();
-    igNewFrame();
+    static byte debug = 0;
+    if (debug == 0 || is_stopped) {
+        // start imgui frame
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplSDL2_NewFrame();
+        igNewFrame();
 
-    if (!main_menu)
-    {
-        render_cpu_regs();
-        render_vdp_regs();
-        render_trace();
-        render_ram_dump();
-    } else {
-        render_main_menu();
-    }
+        if (!main_menu)
+        {
+            render_cpu_regs();
+            render_vdp_regs();
+            render_trace();
+            render_ram_dump();
+        } else {
+            render_main_menu();
+        }
 
 
-    // render
-    igRender();
-    SDL_GL_MakeCurrent(window, gl_context);
-    glViewport(0, 0, (int)ioptr->DisplaySize.x, (int)ioptr->DisplaySize.y);
-    glClearColor(clearColor.x, clearColor.y, clearColor.z, clearColor.w);
-    glClear(GL_COLOR_BUFFER_BIT);
-    ImGui_ImplOpenGL3_RenderDrawData(igGetDrawData());
+        // render
+        igRender();
+        SDL_GL_MakeCurrent(window, gl_context);
+        glViewport(0, 0, (int)ioptr->DisplaySize.x, (int)ioptr->DisplaySize.y);
+        glClearColor(clearColor.x, clearColor.y, clearColor.z, clearColor.w);
+        glClear(GL_COLOR_BUFFER_BIT);
+        ImGui_ImplOpenGL3_RenderDrawData(igGetDrawData());
 #ifdef IMGUI_HAS_DOCK
-	if (ioptr->ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        if (ioptr->ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
         {
             SDL_Window* backup_current_window = SDL_GL_GetCurrentWindow();
             SDL_GLContext backup_current_context = SDL_GL_GetCurrentContext();
@@ -139,7 +141,10 @@ void yield_gui()
             SDL_GL_MakeCurrent(backup_current_window, backup_current_context);
         }
 #endif
-    SDL_GL_SwapWindow(window);
+        SDL_GL_SwapWindow(window);
+    }
+    debug++;
+    debug %= 4;
 }
 
 

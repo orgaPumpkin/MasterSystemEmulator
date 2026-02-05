@@ -10,22 +10,22 @@
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
-#define CYCLES_PER_SECOND 3579545
+#define CYCLES_PER_SECOND (3579540 + 1000000)
 #define MS_PER_FRAME (1000.0 / 60.0)
 
 #undef main
 
-unsigned long currentMillis()
+long double currentMillis()
 {
     struct timeval tp;
 
     gettimeofday(&tp, NULL);
-    return tp.tv_sec * 1000 + tp.tv_usec / 1000;
+    return tp.tv_sec * 1000 + tp.tv_usec / 1000.0;
 }
 
-void delay_frame(unsigned long* st)
+void delay_frame(long double* st)
 {
-    unsigned long elapsed = currentMillis() - *st;
+    long double elapsed = currentMillis() - *st;
     if (elapsed > MS_PER_FRAME) {
         if (elapsed - MS_PER_FRAME > 100)
             *st = currentMillis() - MS_PER_FRAME;
@@ -51,15 +51,28 @@ int main()
     while (main_menu && sdl_running) {
         yield_gui();
     }
-    init_video();
-    init_mem(bios_path, NULL, rom_path);
 
-    // get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    // get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
-    get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
+    if (!sdl_running) {
+        cleanup_gui();
+        return 0;
+    }
+
+    init_video();
+
+    if (ROM_type == items[0]) {
+        init_mem(bios_path, rom_path, NULL);
+        get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+    } else {
+        init_mem(bios_path, NULL, rom_path);
+        get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
+    }
+    if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
+
+    if (bios_path) free(bios_path);
+    if (rom_path) free(rom_path);
 
     printf("Started!\n");
-    unsigned long st = currentMillis();
+    long double st = currentMillis();
     int cycles = 0;
     while (sdl_running) {
         // Emulate one scanline worth of CPU cycles
@@ -67,17 +80,18 @@ int main()
             step_over = false;
             cycles += run_cpu();
         }
+        cycles -= CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND;
 
         // Run VDP and handle interrupts
         bool MI_interrupt = run_vdp();
 
-        cycles = handle_interrupts(MI_interrupt, prevPC);
+        cycles += handle_interrupts(MI_interrupt, prevPC);
 
         // delay for a set time per frame
         if (vdp.v_counter == 261) {
+            yield_gui();
             delay_frame(&st);
             st += MS_PER_FRAME;
-            yield_gui();
         }
 
     }

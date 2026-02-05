@@ -70,10 +70,11 @@ void yield_video()
             }
         }
 
-        if (event.type == SDL_QUIT) sdl_running = 0;
-        if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE) sdl_running = 0;
+        if (event.type == SDL_QUIT || (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)) sdl_running = 0;
         else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_F11)
         {
+            SDL_RenderClear(sdl_renderer);
+            SDL_RenderPresent(sdl_renderer);
             full_screen = !full_screen;
             if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
             else SDL_SetWindowFullscreen(sdl_window, 0);
