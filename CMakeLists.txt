@@ -8,6 +8,7 @@ set(CIMGUI_IMGUI_DIR ${CIMGUI_DIR}/imgui)
 set(CIMGUI_BACKENDS ${CIMGUI_IMGUI_DIR}/backends)
 set(GL3W_DIR ${CIMGUI_IMGUI_DIR}/examples/libs/gl3w)
 set(SFD_PATH ${CMAKE_SOURCE_DIR}/libraries/sfd)
+set(CJSON_PATH ${CMAKE_SOURCE_DIR}/libraries/cJSON)
 
 # simple file dialog (sfd) sources
 set(SFD_SOURCES
@@ -15,6 +16,13 @@ set(SFD_SOURCES
 )
 set(SFD_HEADERS
         ${SFD_PATH}/src/sfd.h
+)
+
+set(CJSON_SOURCES
+        ${CJSON_PATH}/cJSON.c
+)
+set(CJSON_HEADERS
+        ${CJSON_PATH}/cJSON.h
 )
 
 # ImGui / cimgui sources
@@ -86,8 +94,12 @@ endif()
 add_library(sfd STATIC ${SFD_SOURCES} ${SFD_HEADERS})
 target_include_directories(sfd PUBLIC ${SFD_PATH}/src)
 
+add_library(cjson STATIC ${CJSON_SOURCES} ${CJSON_HEADERS})
+target_include_directories(cjson PUBLIC ${CJSON_PATH})
+
 # Project sources and headers
 include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/libraries)
 file(GLOB_RECURSE HEADER_FILES
         ${CMAKE_SOURCE_DIR}/include/*.h
 )
@@ -99,7 +111,7 @@ add_executable(MasterSystemEmulator ${SOURCE_FILES} ${HEADER_FILES})
 target_compile_definitions(MasterSystemEmulator PUBLIC -DCIMGUI_USE_OPENGL3 -DCIMGUI_USE_SDL2)
 
 # Link required libraries
-target_link_libraries(MasterSystemEmulator PRIVATE SDL2 cimgui_sdl sfd)
+target_link_libraries(MasterSystemEmulator PRIVATE SDL2 cimgui_sdl sfd cjson)
 
 # Mingw console option
 if(MINGW)

@@ -1,6 +1,8 @@
 #include "gui/video.h"
 #include "vdp/vdp.h"
 #include "gui/gui.h"
+#include "cpu/flags.h"
+
 #define WIDTH 256
 #define HEIGHT 192
 #define COLOR_SCALE 85
@@ -71,13 +73,23 @@ void yield_video()
         }
 
         if (event.type == SDL_QUIT || (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)) sdl_running = 0;
-        else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_F11)
+        else if (event.type == SDL_KEYDOWN)
         {
-            SDL_RenderClear(sdl_renderer);
-            SDL_RenderPresent(sdl_renderer);
-            full_screen = !full_screen;
-            if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
-            else SDL_SetWindowFullscreen(sdl_window, 0);
+            if (event.key.keysym.sym == SDLK_F11)
+            {
+                SDL_RenderClear(sdl_renderer);
+                SDL_RenderPresent(sdl_renderer);
+                full_screen = !full_screen;
+                if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+                else SDL_SetWindowFullscreen(sdl_window, 0);
+            }
+            else if (event.key.keysym.sym == SDLK_ESCAPE)
+            {
+                init_cpu();
+                init_vdp();
+                SDL_RenderClear(sdl_renderer);
+                SDL_RenderPresent(sdl_renderer);
+            }
         }
     }
 }

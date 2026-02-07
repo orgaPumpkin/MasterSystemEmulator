@@ -56,7 +56,6 @@ int main()
         cleanup_gui();
         return 0;
     }
-
     init_video();
 
     if (ROM_type == items[0]) {
@@ -67,9 +66,8 @@ int main()
         get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
     }
     if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
+    menu_cleanup();
 
-    if (bios_path) free(bios_path);
-    if (rom_path) free(rom_path);
 
     printf("Started!\n");
     long double st = currentMillis();

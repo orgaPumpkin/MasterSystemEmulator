@@ -100,7 +100,7 @@ void init_gui()
     ImGui_ImplOpenGL3_Init(glsl_version);
 
     igStyleColorsDark(NULL);
-        sdl_running = 1;
+    sdl_running = 1;
 }
 
 void yield_gui()

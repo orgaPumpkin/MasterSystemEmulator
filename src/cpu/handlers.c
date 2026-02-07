@@ -1114,42 +1114,53 @@ byte RLD()
 
 trace_buffer_t trace_buffer = {0};
 int prevPC = 0xFFFF;
+pc_lookup_t *pc_map = NULL;
 void trace_instruction(const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-
-    int existing_entry = -1;
-    int start_index = trace_buffer.total_instructions < MAX_INSTRUCTIONS ? 0 : trace_buffer.index;
-
-    for (int i = 0; i < trace_buffer.total_instructions; i++)
+    pc_lookup_t* entry = NULL;
+    HASH_FIND(hh, pc_map, &prevPC, sizeof(word), entry);
+    // existing entry
+    if (entry != NULL)
     {
-        int index = (start_index + i) % MAX_INSTRUCTIONS;
-        if (trace_buffer.lines[index].PC == prevPC)
-        {
-            existing_entry = index;
-            break;
-        }
-    }
-
-    if (existing_entry != -1)
-    {
-        // overwrite existing entry
-        vsnprintf(trace_buffer.lines[existing_entry].instruction, MAX_LINE_LENGTH, format, args);
-        va_end(args);
+        vsnprintf(trace_buffer.lines[entry->buffer_index].instruction,MAX_LINE_LENGTH, format, args);
     }
     else
     {
+        // override existing entry (circular buffer)
+        if (trace_buffer.total_instructions >= MAX_INSTRUCTIONS)
+        {
+            word old_pc = trace_buffer.lines[trace_buffer.index].PC;
+            pc_lookup_t* old_entry = NULL;
+            HASH_FIND(hh, pc_map, &old_pc, sizeof(word), old_entry); // find the old entry
+            // remove it from the hashmap
+            if (old_entry != NULL)
+            {
+                HASH_DEL(pc_map, old_entry);
+                free(old_entry);
+            }
+        }
+
         trace_buffer.lines[trace_buffer.index].PC = prevPC;
         vsnprintf(trace_buffer.lines[trace_buffer.index].instruction, MAX_LINE_LENGTH, format, args);
-        trace_buffer.index++;
-        if (trace_buffer.index >= MAX_INSTRUCTIONS)
-            trace_buffer.index = 0;
 
-        trace_buffer.total_instructions++;
-        if (trace_buffer.total_instructions > MAX_INSTRUCTIONS)
-            trace_buffer.total_instructions = MAX_INSTRUCTIONS;
-        va_end(args);
+        // add the new entry to the hashmap
+        pc_lookup_t* new_entry = malloc(sizeof(pc_lookup_t));
+        new_entry->PC = prevPC;
+        new_entry->buffer_index = trace_buffer.index;
+        HASH_ADD(hh, pc_map, PC, sizeof(word), new_entry);
+
+        // update the circular buffer
+        trace_buffer.index = (trace_buffer.index + 1) % MAX_INSTRUCTIONS;
+        if (trace_buffer.total_instructions < MAX_INSTRUCTIONS)
+            trace_buffer.total_instructions++;
     }
-    while (is_stopped && !step_over && sdl_running) { yield_gui(); refresh_screen();}
+
+    va_end(args);
+    while (is_stopped && !step_over && sdl_running)
+    {
+        yield_gui();
+        refresh_screen();
+    }
 }

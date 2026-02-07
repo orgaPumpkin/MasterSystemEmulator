@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "stdio.h"
+#include "uthash/uthash.h"
 
 // ALU handlers
 byte ADD_A(byte* reg);
@@ -159,7 +160,7 @@ byte RRD();
 byte RLD();
 
 #define MAX_LINE_LENGTH 20
-#define MAX_INSTRUCTIONS 100
+#define MAX_INSTRUCTIONS 10000
 typedef struct
 {
     char instruction[MAX_LINE_LENGTH];
@@ -171,6 +172,13 @@ typedef struct
     int total_instructions;
     int index;
 } trace_buffer_t;
+typedef struct {
+    word PC;
+    int buffer_index;
+    UT_hash_handle hh;
+} pc_lookup_t;
+
+extern pc_lookup_t* pc_map;
 extern trace_buffer_t trace_buffer;
 extern int prevPC;
 #endif //MASTERSYSTEMEMULATOR_HANDLERS_H
