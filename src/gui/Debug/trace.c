@@ -25,7 +25,7 @@ void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_curr
         return;
     }
 
-    igTextColored(get_color_vector(148, 146, 141, 255), "    0x%04X: ", pc);
+    igTextColored(get_color_vector(148, 146, 141, 255), "   0x%04X: ", pc);
     igSameLine(0, 0);
 
     ImVec4 operator_color = get_color_vector(200, 150, 255, 255);
@@ -123,24 +123,24 @@ void render_trace()
     igSeparator();
     igBeginChild_Str("JIT_Disassembly", (ImVec2){0,0}, false, 0);
     int start_index = trace_buffer.total_instructions < MAX_INSTRUCTIONS ? 0 : trace_buffer.index;
-    bool pc_found = false;
+
+    // look up current pc entry in the hashmap
+    pc_lookup_t* current_entry = NULL;
+    HASH_FIND(hh, pc_map, &prevPC, sizeof(word), current_entry);
+
     for (int i = 0; i < trace_buffer.total_instructions; i++)
     {
         int index = (start_index + i) % MAX_INSTRUCTIONS;
         trace_instruction_t* instruction = &trace_buffer.lines[index];
-        if (instruction->PC == prevPC)
+        // highlight current instruction
+        if (current_entry != NULL && index == current_entry->buffer_index)
         {
-            pc_found = true;
             draw_colored_instruction(instruction->PC, instruction->instruction, true);
             igSetScrollHereY(0.5f);
         }
         else draw_colored_instruction(instruction->PC, instruction->instruction, false);
     }
-    if (!pc_found)
-    {
-        igTextColored((ImVec4) {1.0f, 0.0f, 0.0f, 1.0f}, "-> 0x%04X: ???", cpu.PC);
-        igSetScrollHereY(0.5f);
-    }
+
     igEndChild();
     igEnd();
 }

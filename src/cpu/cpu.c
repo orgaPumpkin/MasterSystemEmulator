@@ -13,6 +13,7 @@ void init_cpu()
     cpu.I = 0x00;
     cpu.IX = 0xFFFF;
     cpu.IY = 0xFFFF;
+    cpu.PC = 0;
     cpu.IFF = 0;    // both IFF1 and IFF2 cleared
     cpu.IM = 1; // only support interrupt mode 1
     cpu.MI_delayed = false;
