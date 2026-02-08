@@ -14,23 +14,25 @@ const char* key_names[] = {
     "P2 Right",
     "P2 Button 1",
     "P2 Button 2",
-    "Reset"
+    "Reset",
+    "Hard reset"
 };
 
 SDL_Scancode kb[] = {
-    SDL_SCANCODE_UP,      // KEY_UP1
-    SDL_SCANCODE_DOWN,    // KEY_DOWN1
-    SDL_SCANCODE_LEFT,    // KEY_LEFT1
-    SDL_SCANCODE_RIGHT,   // KEY_RIGHT1
-    SDL_SCANCODE_K,       // KEY_BUTTON11
-    SDL_SCANCODE_L,       // KEY_BUTTON21
-    SDL_SCANCODE_W,       // KEY_UP2
-    SDL_SCANCODE_S,       // KEY_DOWN2
-    SDL_SCANCODE_A,       // KEY_LEFT2
-    SDL_SCANCODE_D,       // KEY_RIGHT2
-    SDL_SCANCODE_V,       // KEY_BUTTON12
-    SDL_SCANCODE_B,       // KEY_BUTTON22
-    SDL_SCANCODE_R        // KEY_RESET
+    SDL_SCANCODE_UP,        // KEY_UP1
+    SDL_SCANCODE_DOWN,      // KEY_DOWN1
+    SDL_SCANCODE_LEFT,      // KEY_LEFT1
+    SDL_SCANCODE_RIGHT,     // KEY_RIGHT1
+    SDL_SCANCODE_K,         // KEY_BUTTON11
+    SDL_SCANCODE_L,         // KEY_BUTTON21
+    SDL_SCANCODE_W,         // KEY_UP2
+    SDL_SCANCODE_S,         // KEY_DOWN2
+    SDL_SCANCODE_A,         // KEY_LEFT2
+    SDL_SCANCODE_D,         // KEY_RIGHT2
+    SDL_SCANCODE_V,         // KEY_BUTTON12
+    SDL_SCANCODE_B,         // KEY_BUTTON22
+    SDL_SCANCODE_R,         // KEY_RESET
+    SDL_SCANCODE_ESCAPE     // KEY_HARD_RESET
 };
 
 SDL_Scancode* get_keybinds()

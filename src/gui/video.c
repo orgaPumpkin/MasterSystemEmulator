@@ -2,6 +2,7 @@
 #include "vdp/vdp.h"
 #include "gui/gui.h"
 #include "cpu/flags.h"
+#include "gui/keyboard.h"
 
 #define WIDTH 256
 #define HEIGHT 192
@@ -75,6 +76,7 @@ void yield_video()
         if (event.type == SDL_QUIT || (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)) sdl_running = 0;
         else if (event.type == SDL_KEYDOWN)
         {
+            SDL_Scancode* kb = get_keybinds();
             if (event.key.keysym.sym == SDLK_F11)
             {
                 SDL_RenderClear(sdl_renderer);
@@ -83,7 +85,7 @@ void yield_video()
                 if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
                 else SDL_SetWindowFullscreen(sdl_window, 0);
             }
-            else if (event.key.keysym.sym == SDLK_ESCAPE)
+            else if (event.key.keysym.scancode == kb[KEY_HARD_RESET])
             {
                 init_cpu();
                 init_vdp();
