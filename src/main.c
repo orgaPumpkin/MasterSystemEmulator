@@ -10,7 +10,7 @@
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
-#define CYCLES_PER_SECOND (3579540 + 1000000)
+#define CYCLES_PER_SECOND (3579540 + 500000)
 #define MS_PER_FRAME (1000.0 / 60.0)
 
 #undef main

@@ -317,7 +317,7 @@ byte ADD_RP_RP(word* reg_1, word* reg_2)
 {
     trace_instruction("ADD %s, %s\n", rp_to_str(reg_1), rp_to_str(reg_2));
     ADD_W(reg_1, reg_2);
-    return get_rp_cycles(7, 15, reg_1);
+    return get_rp_cycles(11, 15, reg_1);
 }
 
 byte LD_MEM_RP_R(word* rp, byte* reg)
@@ -337,6 +337,7 @@ byte LD_MEM_NN_RP(word nn, word* rp)
 {
     trace_instruction("LD (0x%04X), %s\n", nn, rp_to_str(rp));
     LD_W(get_mem_write_w(nn), rp);
+    if (rp == &cpu.HL) return 16;
     return 20;
 }
 byte LD_MEM_NN_R(word nn, byte* reg)
