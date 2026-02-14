@@ -7,10 +7,11 @@
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
 #include "gui/video.h"
+#include "psg/psg.h"
 
 // 262 scan lines per frame, 60 frames per second
 #define SCAN_LINES_PER_SECOND (262 * 60)
-#define CYCLES_PER_SECOND (3579540 + 500000)
+#define CYCLES_PER_SECOND (3579540)
 #define MS_PER_FRAME (1000.0 / 60.0)
 
 #undef main
@@ -57,6 +58,7 @@ int main()
         return 0;
     }
     init_video();
+    init_psg();
 
     if (ROM_type == items[0]) {
         init_mem(bios_path, rom_path, NULL);
@@ -76,7 +78,11 @@ int main()
         // Emulate one scanline worth of CPU cycles
         while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND) {
             step_over = false;
-            cycles += run_cpu();
+            int this_cycles = run_cpu();
+            cycles += this_cycles;
+            for (int i = 0; i < this_cycles; i++) {
+                generate_sound();
+            }
         }
         cycles -= CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND;
 

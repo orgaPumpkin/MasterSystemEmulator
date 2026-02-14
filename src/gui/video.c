@@ -15,7 +15,7 @@ float main_scale = 3.0f;
 
 void init_video()
 {
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) return;
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) return;
     main_scale = ImGui_ImplSDL2_GetContentScaleForDisplay(0) * 3;
     SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_SHOWN);
     sdl_window = SDL_CreateWindow("Video Output", 30 * main_scale, SDL_WINDOWPOS_CENTERED, (int)(WIDTH * main_scale), (int)(HEIGHT * main_scale), window_flags);

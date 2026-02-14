@@ -4,6 +4,7 @@
 #include "vdp/vdp_commands.h"
 #include "cpu/cpu.h"
 #include "gui/keyboard.h"
+#include "psg/psg.h"
 #include "vdp/vdp.h"
 
 
@@ -59,6 +60,7 @@ void write_port(byte port, byte value)
         }
     } else if (port <= 0x7F) {
         ports.psg = value;
+        send_psg_command(value);    // notify psg of command
     } else if (port <= 0xBF) {
         if (port % 2 == 0) {
             ports.vdp_data = value;
