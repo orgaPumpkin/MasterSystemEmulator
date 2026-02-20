@@ -24,6 +24,8 @@ struct ports
     byte vdp_command;
 };
 
+void init_ports();
+
 byte read_port(byte port);
 void write_port(byte port, byte value);
 

@@ -134,7 +134,7 @@ void render_main_menu()
                 igTableSetupScrollFreeze(0, 1);
                 igTableHeadersRow();
 
-                for (int i = 0; i <= KEY_RESET; i++) {
+                for (int i = 0; i <= KEY_HARD_RESET; i++) {
                     igTableNextRow(0, 0);
                     igTableSetColumnIndex(0);
                     igText(key_names[i]);

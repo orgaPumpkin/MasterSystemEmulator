@@ -17,7 +17,8 @@ enum keys {
     KEY_RIGHT2,
     KEY_BUTTON12,
     KEY_BUTTON22,
-    KEY_RESET
+    KEY_RESET,
+    KEY_HARD_RESET
 };
 
 extern const char* key_names[];

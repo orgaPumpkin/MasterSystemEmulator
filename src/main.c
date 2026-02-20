@@ -7,11 +7,13 @@
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
 #include "gui/video.h"
+#include "psg/psg.h"
 
 // 262 scan lines per frame, 60 frames per second
-#define SCAN_LINES_PER_SECOND (262 * 60)
-#define CYCLES_PER_SECOND (3579540 + 1000000)
-#define MS_PER_FRAME (1000.0 / 60.0)
+#define FRAME_RATE 50
+#define SCAN_LINES_PER_SECOND (262 * FRAME_RATE)
+#define CYCLES_PER_SECOND (3579540)
+#define MS_PER_FRAME (1000.0 / FRAME_RATE)
 
 #undef main
 
@@ -47,6 +49,7 @@ int main()
     init_tables();
     init_vdp();
     init_gui();
+    init_ports();
 
     while (main_menu && sdl_running) {
         yield_gui();
@@ -57,6 +60,7 @@ int main()
         return 0;
     }
     init_video();
+    init_psg();
 
     if (ROM_type == items[0]) {
         init_mem(bios_path, rom_path, NULL);
@@ -66,20 +70,12 @@ int main()
         get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
     }
     if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
-    menu_cleanup();
 
 
     printf("Started!\n");
     long double st = currentMillis();
     int cycles = 0;
     while (sdl_running) {
-        // Emulate one scanline worth of CPU cycles
-        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND) {
-            step_over = false;
-            cycles += run_cpu();
-        }
-        cycles -= CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND;
-
         // Run VDP and handle interrupts
         bool MI_interrupt = run_vdp();
 
@@ -92,6 +88,16 @@ int main()
             st += MS_PER_FRAME;
         }
 
+        // Emulate one scanline worth of CPU cycles
+        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND) {
+            step_over = false;
+            int this_cycles = run_cpu();
+            cycles += this_cycles;
+            for (int i = 0; i < this_cycles; i++) {
+                generate_sound();
+            }
+        }
+        cycles -= CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND;
     }
     cleanup_gui();
     return 0;

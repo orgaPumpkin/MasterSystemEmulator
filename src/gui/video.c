@@ -2,6 +2,8 @@
 #include "vdp/vdp.h"
 #include "gui/gui.h"
 #include "cpu/flags.h"
+#include "gui/keyboard.h"
+#include "ports/ports.h"
 
 #define WIDTH 256
 #define HEIGHT 192
@@ -14,7 +16,7 @@ float main_scale = 3.0f;
 
 void init_video()
 {
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) return;
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) return;
     main_scale = ImGui_ImplSDL2_GetContentScaleForDisplay(0) * 3;
     SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_SHOWN);
     sdl_window = SDL_CreateWindow("Video Output", 30 * main_scale, SDL_WINDOWPOS_CENTERED, (int)(WIDTH * main_scale), (int)(HEIGHT * main_scale), window_flags);
@@ -75,6 +77,7 @@ void yield_video()
         if (event.type == SDL_QUIT || (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)) sdl_running = 0;
         else if (event.type == SDL_KEYDOWN)
         {
+            SDL_Scancode* kb = get_keybinds();
             if (event.key.keysym.sym == SDLK_F11)
             {
                 SDL_RenderClear(sdl_renderer);
@@ -83,10 +86,19 @@ void yield_video()
                 if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
                 else SDL_SetWindowFullscreen(sdl_window, 0);
             }
-            else if (event.key.keysym.sym == SDLK_ESCAPE)
+            else if (event.key.keysym.scancode == kb[KEY_HARD_RESET])
             {
+                if (ROM_type == items[0]) {
+                    init_mem(bios_path, rom_path, NULL);
+                    get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+                } else {
+                    init_mem(bios_path, NULL, rom_path);
+                    get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
+                }
+                if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
                 init_cpu();
                 init_vdp();
+                init_ports();
                 SDL_RenderClear(sdl_renderer);
                 SDL_RenderPresent(sdl_renderer);
             }
