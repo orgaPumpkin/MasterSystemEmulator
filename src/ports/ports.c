@@ -10,6 +10,11 @@
 
 struct ports ports;
 
+void init_ports()
+{
+    ports.vdp_status = 0x1F;
+}
+
 byte read_port(byte port)
 {
     byte res = *get_mem_read(cpu.PC - 1);

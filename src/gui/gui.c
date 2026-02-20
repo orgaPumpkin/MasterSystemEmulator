@@ -151,4 +151,5 @@ void yield_gui()
 void cleanup_gui()
 {
     cleanup_video();
+    menu_cleanup();
 }

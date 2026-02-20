@@ -5,11 +5,10 @@
 
 psg_t psg;
 SDL_AudioDeviceID device_id;
-// SDL_AudioStream *stream;
 void init_psg()
 {
-    psg.volume[0] = 0xF;
-    psg.tone[0] = 0;
+    psg.volume[0] = 0x0;
+    psg.tone[0] = 0xFF;
     psg.volume[1] = 0xF;
     psg.tone[1] = 0;
     psg.volume[2] = 0xF;

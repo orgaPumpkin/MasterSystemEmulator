@@ -8,9 +8,17 @@ cpu_t cpu;
 
 void init_cpu()
 {
-    cpu.F = 0x40;
-    cpu.SP = 0xDFF0;
+    cpu.AF = 0x40;
+    cpu._AF = 0x00;
+    cpu.BC = 0x00;
+    cpu._BC = 0x00;
+    cpu.DE = 0x00;
+    cpu._DE = 0x00;
+    cpu.HL = 0x00;
+    cpu._HL = 0x00;
     cpu.I = 0x00;
+    cpu.R = 0x00;
+    cpu.SP = 0xDFF0;
     cpu.IX = 0xFFFF;
     cpu.IY = 0xFFFF;
     cpu.PC = 0;

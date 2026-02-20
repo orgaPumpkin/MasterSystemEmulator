@@ -12,7 +12,7 @@ typedef struct{
     word tone[3];
     byte noise : 4;
 
-    byte counter[4];
+    word counter[4];
     bool output[4];
 
 

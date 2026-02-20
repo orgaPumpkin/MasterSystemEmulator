@@ -3,6 +3,7 @@
 #include "gui/gui.h"
 #include "cpu/flags.h"
 #include "gui/keyboard.h"
+#include "ports/ports.h"
 
 #define WIDTH 256
 #define HEIGHT 192
@@ -87,8 +88,17 @@ void yield_video()
             }
             else if (event.key.keysym.scancode == kb[KEY_HARD_RESET])
             {
+                if (ROM_type == items[0]) {
+                    init_mem(bios_path, rom_path, NULL);
+                    get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
+                } else {
+                    init_mem(bios_path, NULL, rom_path);
+                    get_ports()->memory_enables = 0b10101011; // Enable I/O, RAM and cartridge
+                }
+                if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
                 init_cpu();
                 init_vdp();
+                init_ports();
                 SDL_RenderClear(sdl_renderer);
                 SDL_RenderPresent(sdl_renderer);
             }
