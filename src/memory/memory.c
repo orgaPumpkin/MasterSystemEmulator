@@ -25,9 +25,11 @@ byte* const get_mem(word addr)
     // memory enables are inverted (0-enabled, 1-disabled)
     const byte mem_enables = get_ports()->memory_enables;
 
+    byte* bank = mem.ram + BANK_SELECT-2;
+
     if (addr < PAGE_0_END) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM (has precedence over internal)
-            return mem.cartridge + addr;
+            return mem.banks[*bank > 32 ? 0 : *bank] + (addr - 0);
         } else if (!(mem_enables & CARD_MASK)) {    // card ROM
             return mem.card + addr;
         } else if (addr <= PAGE_SIZE/2 && (!(mem_enables & BIOS_MASK) || addr < 0x400)) {    // internal ROM (first 1k is always enabled)
@@ -35,15 +37,17 @@ byte* const get_mem(word addr)
         }
 
     } else if (addr < PAGE_1_END) {
+        bank++;
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            return mem.cartridge + addr;
+            return mem.banks[*bank > 32 ? 1 : *bank] + (addr - PAGE_0_END);
         } else if (!(mem_enables & CARD_MASK)) {    // card ROM
             return mem.card + addr;
         }
 
     } else if (addr < PAGE_2_END) {
+        bank+=2;
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            return mem.banks[mem.ram[BANK_SELECT]-2] + (addr - PAGE_1_END);
+            return mem.banks[*bank > 32 ? 2 : *bank] + (addr - PAGE_1_END);
         }
 
     } else {
@@ -92,6 +96,8 @@ word* const get_mem_write_w(word addr)
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path)
 {
+    mem.ram[BANK_SELECT-2] = 0;
+    mem.ram[BANK_SELECT-1] = 1;
     mem.ram[BANK_SELECT] = 2;
     if (rom_path != NULL) {
         FILE* rom_file = fopen(rom_path, "rb");
@@ -116,7 +122,6 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
     if (cart_path != NULL) {
         FILE* cart_file = fopen(cart_path, "rb");
         if (cart_file != NULL) {
-            fread(mem.cartridge, 1, PAGE_SIZE*2, cart_file);
 
             // initialize banks
             fread(mem.banks, 1, BANK_COUNT*PAGE_SIZE, cart_file);
