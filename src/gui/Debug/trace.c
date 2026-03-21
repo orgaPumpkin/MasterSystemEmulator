@@ -13,6 +13,7 @@ ImVec4 get_operand_color(const char* operand)
     if (isalpha(operand[0])) return get_color_vector(100, 200, 255, 255);
     if (operand[0] == '0' && operand[1] == 'x') return get_color_vector(255, 200, 100, 255);
     if (operand[0] == '(') return get_color_vector(150, 255, 150, 255);
+    return get_color_vector(255, 200, 100, 255);
 }
 
 void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_current)

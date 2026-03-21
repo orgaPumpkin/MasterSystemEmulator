@@ -161,9 +161,18 @@ void render_main_menu()
         {
             main_menu = false;
             rom_path = roms_library[i].path;
-            printf("Playing: %s\n", roms_library[i].path);
         }
-        if (i < library_count - 1) igSameLine(0, -1);
+
+        // calculate overflow games
+        if (i < library_count - 1)
+        {
+            ImVec2 rect_max, win_pos;
+            rect_max = igGetItemRectMax();
+            win_pos = igGetWindowPos();
+            float next_x = rect_max.x + igGetStyle()->ItemSpacing.x + 100;
+            if (next_x < win_pos.x + igGetWindowWidth())
+                igSameLine(0, -1);
+        }
     }
     igEnd();
 }
