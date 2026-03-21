@@ -1,7 +1,7 @@
 #include "psg/psg.h"
-
+#include "gui/menu.h"
 #include <SDL_audio.h>
-#include <SDL.h>
+
 
 psg_t psg;
 SDL_AudioDeviceID device_id;
@@ -16,6 +16,15 @@ void init_psg()
     psg.volume[3] = 0xF;
     psg.noise = 0;
 
+
+    psg.noise_lfsr = 0x8000; // lsf initial state
+    psg.noise_counter = 0x10; // initial noise counter
+
+    for (int i = 0; i < 4; i++)
+    {
+        psg.output[i] = 0;
+        psg.counter[i] = 0;
+    }
 
     SDL_AudioSpec spec = {0};
     spec.freq = 3579540/16;
@@ -37,6 +46,7 @@ void latch_command(byte command)
     } else {
         if (psg.latch_channel == 3) {
             psg.noise = command & 0x0F; // set noise bits
+            psg.noise_lfsr  = 0x8000; // reset noise lfsr
         } else {
             // set 4 lower bits of tone
             psg.tone[psg.latch_channel] = (psg.tone[psg.latch_channel] & 0xFFF0) | (command & 0x000F);
@@ -51,6 +61,7 @@ void data_command(byte command)
     } else {
         if (psg.latch_channel == 3) {
             psg.noise = command & 0x0F; // set noise bits
+            psg.noise_lfsr  = 0x8000; // reset noise lfsr
         } else {
             // set 6 upper bits of tone
             psg.tone[psg.latch_channel] = (psg.tone[psg.latch_channel] & 0x000F) | ((command & 0x3F) << 4);
@@ -60,12 +71,29 @@ void data_command(byte command)
 
 void send_psg_command(byte command)
 {
-    if (command & 0x80) {
-        latch_command(command);
-    } else {
-        data_command(command);
-    }
+    if (command & 0x80) latch_command(command);
+    else data_command(command);
 }
+
+
+static void clock_noise_lfsr()
+{
+    byte type = (psg.noise >> 2) & 0x1;
+    word feedback;
+
+    if (type) {
+        // xor tap at bits 0 and 3
+        feedback = (psg.noise_lfsr & 0x0001) ^ ((psg.noise_lfsr >> 3) & 0x0001);
+    } else {
+        // tap only bit 0
+        feedback = psg.noise_lfsr & 0x0001;
+    }
+
+    psg.noise_lfsr = (psg.noise_lfsr >> 1) | (feedback << 15);
+    psg.output[3] = psg.noise_lfsr & 0x0001;
+}
+
+
 
 void psg_output()
 {
@@ -85,6 +113,7 @@ void psg_output()
 
 void generate_sound()
 {
+    if (!use_sound) return;
     static byte divider = 0;
 
     if (++divider == 16) {
@@ -100,7 +129,27 @@ void generate_sound()
             }
         }
 
-        // TODO: noise channel
+
+        // noise channel
+        byte nf = psg.noise & 0x03;
+        if (nf == 3)
+        {
+            static byte prev_ch2 = 0;
+            if (psg.output[2] == 0 && prev_ch2 == 1) clock_noise_lfsr();
+            prev_ch2 = psg.output[2];
+        }
+        else
+        {
+            // fixed divider
+            word dividers[3] = { 0x10, 0x20, 0x40 };
+
+            if (psg.noise_counter == 0)
+            {
+                clock_noise_lfsr();
+                psg.noise_counter = dividers[nf];
+            }
+            psg.noise_counter--;
+        }
 
         // produce sound output
         psg_output();
