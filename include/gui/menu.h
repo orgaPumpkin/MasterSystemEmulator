@@ -8,6 +8,7 @@ void menu_cleanup();
 extern char* bios_path;
 extern char* rom_path;
 extern bool use_bios;
+extern bool use_sound;
 extern const char* items[];
 extern const char* ROM_type;
 
