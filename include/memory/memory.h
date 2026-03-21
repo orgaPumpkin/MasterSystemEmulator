@@ -9,7 +9,6 @@
 struct memory {
     byte rom[PAGE_SIZE/2];      // 8K OS ROM
     byte card[PAGE_SIZE*2];     // 32K card
-    byte cartridge[PAGE_SIZE*2];// 32K cartridge
     byte banks[BANK_COUNT][PAGE_SIZE];   // 6 banks of 16K ROM from cartridge
     byte ram[PAGE_SIZE/2];      // 8K RAM
     word trash;                 // to return when reading from unmapped memory
