@@ -6,8 +6,7 @@
 bool is_stopped = true;
 bool step_over = false;
 int breakpoint_addr = -1;
-
-
+bool follow_pc = true;
 
 ImVec4 get_operand_color(const char* operand)
 {
@@ -114,11 +113,9 @@ void render_trace()
         breakpoint_addr = addr;
     }
     igSameLine(0, -1);
-    if (igButton("Remove", (ImVec2){0,0}))
-    {
-        breakpoint_addr = -1;
-    }
-
+    if (igButton("Remove", (ImVec2){0,0})) breakpoint_addr = -1;
+    
+    igCheckbox("Follow PC", &follow_pc);
     // JIT Disassembly view
     igSeparator();
     igBeginChild_Str("JIT_Disassembly", (ImVec2){0,0}, false, 0);
@@ -136,7 +133,7 @@ void render_trace()
         if (current_entry != NULL && index == current_entry->buffer_index)
         {
             draw_colored_instruction(instruction->PC, instruction->instruction, true);
-            igSetScrollHereY(0.5f);
+            if (follow_pc) igSetScrollHereY(0.5f);
         }
         else draw_colored_instruction(instruction->PC, instruction->instruction, false);
     }

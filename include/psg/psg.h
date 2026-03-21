@@ -4,7 +4,8 @@
 #include "types.h"
 
 
-typedef struct{
+typedef struct
+{
     byte latch_channel : 2;
     bool latch_volume;
 
@@ -15,6 +16,8 @@ typedef struct{
     word counter[4];
     bool output[4];
 
+    word noise_lfsr;
+    word noise_counter;
 
 } psg_t;
 
