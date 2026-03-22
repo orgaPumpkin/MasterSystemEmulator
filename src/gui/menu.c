@@ -60,15 +60,12 @@ void render_main_menu()
         if (tmp) {
             rom_path = malloc(strlen(tmp)+1);
             strcpy(rom_path, tmp);
+            roms_library[library_count].path = rom_path;
+            roms_library[library_count].name = strrchr(rom_path, '\\') ? strrchr(rom_path, '\\')+1 : rom_path;
+            library_count = (library_count + 1) % MAX_LIB_CAPACITY;
+            save_config_json(get_keybinds(), KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
         }
         chdir(cwd);
-
-        roms_library[library_count].path = rom_path;
-        roms_library[library_count].name = strrchr(rom_path, '\\') ? strrchr(rom_path, '\\')+1 : rom_path;
-        library_count = (library_count + 1) % MAX_LIB_CAPACITY;
-        save_config_json(get_keybinds(), KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
-
-
     }
 
     // BIOS selection

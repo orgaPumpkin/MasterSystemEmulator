@@ -1,7 +1,3 @@
-//
-// Created by Cyber_User on 11/16/2025.
-//
-
 #ifndef MASTERSYSTEMEMULATOR_HELPERS_H
 #define MASTERSYSTEMEMULATOR_HELPERS_H
 
