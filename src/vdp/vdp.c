@@ -114,7 +114,7 @@ void construct_background_tiles()
 
             // lock vertical scroll if enabled and past 192 pixels (24 - 31 tiles)
             int v = scrolled_v;
-            if (v_scroll_lock && screen_x >= 192)
+            if (v_scroll_lock && screen_x >= VISIBLE_SCREEN_HEIGHT)
                 v = unscrolled_v;
 
             int tile_y = v / 8; // each tile is 8 pixels high

@@ -11,7 +11,8 @@
 
 // 262 scan lines per frame, 60 frames per second
 #define FRAME_RATE 50
-#define SCAN_LINES_PER_SECOND (262 * FRAME_RATE)
+#define SCAN_LINES_PER_FRAME 262
+#define SCAN_LINES_PER_SECOND (SCAN_LINES_PER_FRAME * FRAME_RATE)
 #define CYCLES_PER_SECOND (3579540)
 #define MS_PER_FRAME (1000.0 / FRAME_RATE)
 
@@ -82,7 +83,7 @@ int main()
         cycles += handle_interrupts(MI_interrupt, prevPC);
 
         // delay for a set time per frame
-        if (vdp.v_counter == 261) {
+        if (vdp.v_counter == SCAN_LINES_PER_FRAME-1) {
             yield_gui();
             delay_frame(&st);
             st += MS_PER_FRAME;

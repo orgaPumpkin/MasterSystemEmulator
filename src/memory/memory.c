@@ -29,7 +29,7 @@ byte* const get_mem(word addr)
 
     if (addr < PAGE_0_END) {
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM (has precedence over internal)
-            return mem.banks[*bank > 32 ? 0 : *bank] + (addr - 0);
+            return mem.banks[*bank > BANK_COUNT ? 0 : *bank] + (addr - 0);
         } else if (!(mem_enables & CARD_MASK)) {    // card ROM
             return mem.card + addr;
         } else if (addr <= PAGE_SIZE/2 && (!(mem_enables & BIOS_MASK) || addr < 0x400)) {    // internal ROM (first 1k is always enabled)
@@ -39,7 +39,7 @@ byte* const get_mem(word addr)
     } else if (addr < PAGE_1_END) {
         bank++;
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            return mem.banks[*bank > 32 ? 1 : *bank] + (addr - PAGE_0_END);
+            return mem.banks[*bank > BANK_COUNT ? 1 : *bank] + (addr - PAGE_0_END);
         } else if (!(mem_enables & CARD_MASK)) {    // card ROM
             return mem.card + addr;
         }
@@ -47,7 +47,7 @@ byte* const get_mem(word addr)
     } else if (addr < PAGE_2_END) {
         bank+=2;
         if (!(mem_enables & CART_MASK)) {  // cartridge ROM
-            return mem.banks[*bank > 32 ? 2 : *bank] + (addr - PAGE_1_END);
+            return mem.banks[*bank > BANK_COUNT ? 2 : *bank] + (addr - PAGE_1_END);
         }
 
     } else {
