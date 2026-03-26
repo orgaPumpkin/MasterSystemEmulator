@@ -1,4 +1,4 @@
-#include "../include/config_handler.h"
+#include "config_handler.h"
 #include "gui/keyboard.h"
 
 static char* get_config_path()

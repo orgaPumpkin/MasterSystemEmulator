@@ -28,6 +28,7 @@ void init_video()
 
     // renderer
     sdl_renderer = SDL_CreateRenderer(sdl_window, -1, SDL_RENDERER_ACCELERATED);
+    SDL_RenderSetVSync(sdl_renderer, 0);
     if (!sdl_renderer)
     {
         SDL_DestroyWindow(sdl_window);

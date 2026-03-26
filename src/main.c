@@ -9,11 +9,11 @@
 #include "gui/video.h"
 #include "psg/psg.h"
 
-// 262 scan lines per frame, 60 frames per second
+// 313 scan lines per frame, 50 frames per second
 #define FRAME_RATE 50
-#define SCAN_LINES_PER_FRAME 262
+#define SCAN_LINES_PER_FRAME 313
 #define SCAN_LINES_PER_SECOND (SCAN_LINES_PER_FRAME * FRAME_RATE)
-#define CYCLES_PER_SECOND (3579540)
+#define CYCLES_PER_SCAN_LINE (CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
 #define MS_PER_FRAME (1000.0 / FRAME_RATE)
 
 #undef main
@@ -74,31 +74,33 @@ int main()
 
 
     printf("Started!\n");
-    long double st = currentMillis();
-    int cycles = 0;
-    while (sdl_running) {
-        // Run VDP and handle interrupts
-        bool MI_interrupt = run_vdp();
 
-        cycles += handle_interrupts(MI_interrupt, prevPC);
+    long double st = currentMillis();   // frame's start time
+    int cycles = 0; // number of cycles executed in the current scanline
+    while (sdl_running) {
+        // Run VDP (draw a scanline) and handle interrupts
+        bool MI_interrupt = run_vdp();
+        cycles += handle_interrupts(MI_interrupt);
 
         // delay for a set time per frame
         if (vdp.v_counter == SCAN_LINES_PER_FRAME-1) {
-            yield_gui();
+            yield_gui();    // render frame and GUI
             delay_frame(&st);
-            st += MS_PER_FRAME;
+            st += MS_PER_FRAME; //
         }
 
         // Emulate one scanline worth of CPU cycles
-        while (cycles < CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND) {
-            step_over = false;
+        while (cycles < CYCLES_PER_SCAN_LINE) {
+            step_over = false;  // reset the step over flag when running the instruction
             int this_cycles = run_cpu();
             cycles += this_cycles;
+            // generate sound each cycle
             for (int i = 0; i < this_cycles; i++) {
                 generate_sound();
             }
         }
-        cycles -= CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND;
+        // reset cycle counter (allow spillover to the next frame of extra cycles)
+        cycles -= CYCLES_PER_SCAN_LINE;
     }
     cleanup_gui();
     return 0;

@@ -1,9 +1,9 @@
-#include "../../include/vdp/vram.h"
+#include "vdp/vram.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#include "../../include/vdp/vdp.h"
+#include "vdp/vdp.h"
 
 vram_t vram;
 
@@ -20,7 +20,7 @@ void init_vdp_test()
 
     FILE* vram_file = fopen("../vram.bin", "rb");
     if (vram_file == NULL ||
-        fread(vram.data, 1, 0x4000, vram_file) != 0x4000)
+        fread(vram.data, 1, VRAM_SIZE, vram_file) != VRAM_SIZE)
     {
         printf("Warning: could not read VRAM file\n");
     }
@@ -81,7 +81,7 @@ sprite_t get_sprite(byte index)
 pattern_t get_pattern(word index)
 {
     // addr must be inside VRAM
-    if (index * 32 >= 0x4000) {
+    if (index * 32 >= VRAM_SIZE) {
         printf("Warning: access to invalid pattern index %d\n", index);
         index = 0;
     }

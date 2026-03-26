@@ -15,7 +15,7 @@
 
 void render_cpu_regs()
 {
-    igSetNextWindowSize((ImVec2){215, 320}, ImGuiCond_Once);
+    igSetNextWindowSize((ImVec2){215, 325}, ImGuiCond_Once);
     igBegin("Z80 Registers", NULL, 0);
 
 
@@ -69,7 +69,7 @@ void render_cpu_regs()
     RENDER_BOX("IY", " $%04X", cpu.IY);
 
     // PC and SP
-    RENDER_BOX("PC", " $%04X", cpu.PC);
+    RENDER_BOX("PC", " $%04X", prevPC);
     igSameLine(0, 5);
     RENDER_BOX("SP", " $%04X", cpu.SP);
 

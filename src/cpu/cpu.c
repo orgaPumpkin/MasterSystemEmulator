@@ -28,8 +28,10 @@ void init_cpu()
 }
 
 const byte* last_opcode = NULL;
+int prevPC = 0xFFFF;
 int run_cpu()
 {
+    // stop on breakpoint
     if (cpu.PC == breakpoint_addr)
         is_stopped = true;
 
@@ -46,5 +48,6 @@ int run_cpu()
 
     cpu.PC++;
     cpu.R++;
+    // decode and run instruction
     return decode(*last_opcode);
 }

@@ -6,7 +6,7 @@
 
 
 #define VISIBLE_SCREEN_HEIGHT 192
-#define TOTAL_SCREEN_HEIGHT 262
+#define TOTAL_SCREEN_HEIGHT 313
 #define FRAME_INTERRUPT_ENABLED (vdp.registers[1] & (1 << 5))
 #define LINE_INTERRUPT_ENABLED (vdp.registers[0] & (1 << 4))
 vdp_t vdp;
@@ -30,53 +30,6 @@ void init_vdp()
     vdp.v_counter = 0;
     vdp.pending_interrupt = 0;
     vdp.received_first_byte = false;
-}
-
-// return: is there an interrupt waiting
-bool run_vdp()
-{
-    line_constructor();
-
-    vdp.pending_interrupt |= gen_vdp_interrupt();
-
-    vdp.v_counter = (vdp.v_counter + 1) % TOTAL_SCREEN_HEIGHT;  // increment vertical counter
-    return vdp.pending_interrupt;
-}
-
-bool gen_vdp_interrupt()
-{
-    bool new_interrupt = 0;
-
-    // reload line interrupt counter if out of visible screen
-    if (vdp.v_counter > VISIBLE_SCREEN_HEIGHT) {
-        vdp.line_int_counter = vdp.registers[0xA];
-    }
-
-    // if last line in frame and frame int enabled
-    if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT) {
-        set_vdp_status_bit(7);  // set frame interrupt flag
-        refresh_screen();
-        if (FRAME_INTERRUPT_ENABLED)
-            new_interrupt = 1;  // assert interrupt
-    }
-
-    // if line interrupt counter reaches zero
-    if (vdp.line_int_counter == 0) {
-        vdp.line_int_counter = vdp.registers[0xA];  // reload line interrupt counter
-        if (LINE_INTERRUPT_ENABLED) {
-            new_interrupt = 1;  // assert interrupt
-        }
-
-    } else {
-        vdp.line_int_counter--;  // decrement line interrupt counter
-    }
-
-    return new_interrupt;
-}
-
-void clear_vdp_interrupt()
-{
-    vdp.pending_interrupt = 0;
 }
 
 
@@ -252,4 +205,53 @@ void line_constructor()
     }
     construct_background_tiles();
     construct_sprites();
+}
+
+
+bool gen_vdp_interrupt()
+{
+    bool new_interrupt = 0;
+
+    // reload line interrupt counter if out of visible screen
+    if (vdp.v_counter > VISIBLE_SCREEN_HEIGHT) {
+        vdp.line_int_counter = vdp.registers[0xA];
+    }
+
+    // if last line in frame and frame int enabled
+    if (vdp.v_counter == VISIBLE_SCREEN_HEIGHT) {
+        set_vdp_status_bit(7);  // set frame interrupt flag
+        refresh_screen();
+        if (FRAME_INTERRUPT_ENABLED)
+            new_interrupt = 1;  // assert interrupt
+    }
+
+    // if line interrupt counter reaches zero
+    if (vdp.line_int_counter == 0) {
+        vdp.line_int_counter = vdp.registers[0xA];  // reload line interrupt counter
+        if (LINE_INTERRUPT_ENABLED) {
+            new_interrupt = 1;  // assert interrupt
+        }
+
+    } else {
+        vdp.line_int_counter--;  // decrement line interrupt counter
+    }
+
+    return new_interrupt;
+}
+
+void clear_vdp_interrupt()
+{
+    vdp.pending_interrupt = 0;
+}
+
+
+// return: is there an interrupt waiting
+bool run_vdp()
+{
+    line_constructor();
+
+    vdp.pending_interrupt |= gen_vdp_interrupt();
+
+    vdp.v_counter = (vdp.v_counter + 1) % TOTAL_SCREEN_HEIGHT;  // increment vertical counter
+    return vdp.pending_interrupt;
 }

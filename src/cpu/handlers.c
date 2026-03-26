@@ -350,6 +350,7 @@ byte LD_RP_MEM_NN(word* rp, word nn)
 {
     trace_instruction("LD %s, (0x%04X)\n", rp_to_str(rp), nn);
     LD_W(rp, get_mem_read_w(nn));
+    // if (rp == &cpu.HL) return 16;
     return 20;
 }
 byte LD_R_MEM_NN(byte* r, word nn)
@@ -1114,7 +1115,6 @@ byte RLD()
 
 
 trace_buffer_t trace_buffer = {0};
-int prevPC = 0xFFFF;
 pc_lookup_t *pc_map = NULL;
 void trace_instruction(const char* format, ...)
 {

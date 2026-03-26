@@ -18,7 +18,7 @@
 
 #define BANK_SELECT 0x1FFF
 
-struct memory mem;
+memory_t mem;
 
 byte* const get_mem(word addr)
 {
@@ -79,8 +79,6 @@ const word* const get_mem_read_w(word addr)
 byte* const get_mem_write(word addr)
 {
     if (addr < PAGE_2_END) {
-        // printf("Warning: write to ROM at address 0x%04X. PC: 0x%04X\n", addr, cpu.PC);
-        // fflush(stdout);
         return (byte*)&mem.trash;   // writing to ROM does nothing
     }
     
@@ -96,9 +94,12 @@ word* const get_mem_write_w(word addr)
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path)
 {
+    // initialize bank selects
     mem.ram[BANK_SELECT-2] = 0;
     mem.ram[BANK_SELECT-1] = 1;
     mem.ram[BANK_SELECT] = 2;
+
+    // initialize internal rom
     if (rom_path != NULL) {
         FILE* rom_file = fopen(rom_path, "rb");
         if (rom_file == NULL ||
@@ -110,7 +111,6 @@ void init_mem(const char* rom_path, const char* card_path, const char* cart_path
     }
 
     if (card_path != NULL) {
-
         FILE* card_file = fopen(card_path, "rb");
         if (card_file != NULL) {
             fread(mem.card, 1, PAGE_SIZE*2, card_file);
