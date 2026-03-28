@@ -1,10 +1,12 @@
 #ifndef MASTERSYSTEMEMULATOR_VRAM_H
 #define MASTERSYSTEMEMULATOR_VRAM_H
 
-#include "../types.h"
+#include "types.h"
+
+#define VRAM_SIZE 0x4000
 
 typedef struct vram_t {
-    byte data[0x4000];  // 16KB of VRAM
+    byte data[VRAM_SIZE];  // 16KB of VRAM
     byte cram[32];      // 32 bytes of CRAM
 } vram_t;
 
@@ -35,9 +37,10 @@ pattern_t get_pattern(word index);
 pattern_t get_sprite_pattern(byte index);
 byte get_color(byte index, bool palette);
 
+extern vram_t vram;
+
 // for debug purposes only!
 vram_t* get_vram();
 void init_vdp_test();
-extern vram_t vram;
 
 #endif //MASTERSYSTEMEMULATOR_VRAM_H

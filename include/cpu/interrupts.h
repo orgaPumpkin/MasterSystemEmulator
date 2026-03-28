@@ -3,8 +3,6 @@
 
 #include "types.h"
 
-byte handle_nmi();
-byte handle_mi();
-int handle_interrupts(bool MI_interrupt, int prevPC);
+int handle_interrupts(bool MI_interrupt);
 
 #endif //MASTERSYSTEMEMULATOR_INTERRUPTS_H

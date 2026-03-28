@@ -6,19 +6,18 @@
 #define PAGE_SIZE 0x4000
 #define BANK_COUNT 32
 
-struct memory {
+typedef struct {
     byte rom[PAGE_SIZE/2];      // 8K OS ROM
     byte card[PAGE_SIZE*2];     // 32K card
-    byte banks[BANK_COUNT][PAGE_SIZE];   // 6 banks of 16K ROM from cartridge
+    byte banks[BANK_COUNT][PAGE_SIZE];   // 32 banks of 16K ROM from cartridge
     byte ram[PAGE_SIZE/2];      // 8K RAM
     word trash;                 // to return when reading from unmapped memory
-}__attribute__((packed));
+} memory_t;
 
 const byte* const get_mem_read(word addr);
 const word* const get_mem_read_w(word addr);
 byte* const get_mem_write(word addr);
 word* const get_mem_write_w(word addr);
-extern struct memory mem;
 
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path);
 

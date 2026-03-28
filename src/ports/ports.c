@@ -8,7 +8,7 @@
 #include "vdp/vdp.h"
 
 
-struct ports ports;
+ports_t ports;
 
 void init_ports()
 {
@@ -17,6 +17,7 @@ void init_ports()
 
 byte read_port(byte port)
 {
+    // default return value
     byte res = *get_mem_read(cpu.PC - 1);
 
     if (port <= 0x3F) {
@@ -42,6 +43,7 @@ byte read_port(byte port)
         } else {
             res = ports.vdp_status;
             ports.vdp_status = 0x1F; // vdp status is cleared after read
+            vdp.received_first_byte = false;
         }
     } else if (!(ports.memory_enables & (1 << 2))) {   // if io is enabled
         // input ports
@@ -84,11 +86,9 @@ void write_port(byte port, byte value)
 
 // set bit at pos to 1, the port is cleared automatically after read
 void set_vdp_status_bit(byte pos){ ports.vdp_status = ports.vdp_status | 1 << pos; }
-void write_v_counter(byte value){ ports.v_counter = value; }
-void write_h_counter(byte value){ ports.h_counter = value; }
 
 // Function for debugging/internal purposes only!
-struct ports* get_ports()
+ports_t* get_ports()
 {
     return &ports;
 }

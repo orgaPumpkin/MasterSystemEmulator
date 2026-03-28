@@ -54,8 +54,6 @@ void init_opengl()
 
 void init_gui()
 {
-    // init_video();
-    // if (!sdl_running) return;
 #ifdef _WIN32
     SetProcessDPIAware();
 #endif
@@ -105,8 +103,11 @@ void init_gui()
 
 void yield_gui()
 {
+    // show video
     yield_video();
+
     static byte debug = 0;
+    // update debug windows once per 4 frames for efficiency
     if (debug == 0 || is_stopped) {
         // start imgui frame
         ImGui_ImplOpenGL3_NewFrame();

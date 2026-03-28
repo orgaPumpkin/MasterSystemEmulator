@@ -180,5 +180,4 @@ typedef struct {
 
 extern pc_lookup_t* pc_map;
 extern trace_buffer_t trace_buffer;
-extern int prevPC;
 #endif //MASTERSYSTEMEMULATOR_HANDLERS_H
