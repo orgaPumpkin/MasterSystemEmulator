@@ -60,23 +60,17 @@ void render_main_menu()
         if (tmp) {
             rom_path = malloc(strlen(tmp)+1);
             strcpy(rom_path, tmp);
+            roms_library[library_count].path = rom_path;
+            roms_library[library_count].name = strrchr(rom_path, '\\') ? strrchr(rom_path, '\\')+1 : rom_path;
+            library_count = (library_count + 1) % MAX_LIB_CAPACITY;
+            save_config_json(get_keybinds(), KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
         }
         chdir(cwd);
-
-        roms_library[library_count].path = rom_path;
-        roms_library[library_count].name = strrchr(rom_path, '\\') ? strrchr(rom_path, '\\')+1 : rom_path;
-        library_count = (library_count + 1) % MAX_LIB_CAPACITY;
-        save_config_json(get_keybinds(), KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
-
-
     }
 
     // BIOS selection
     igSameLine(0, 15);
     igCheckbox("Use BIOS", &use_bios);
-
-    igSameLine(0, 15);
-    igCheckbox("Use Sound", &use_sound);
 
     igSameLine(0, 15);
     char button_label[100] = "Select BIOS: ";
@@ -105,6 +99,10 @@ void render_main_menu()
         chdir(cwd);
     }
     igEndDisabled();
+
+    // enable sound
+    igSameLine(0, 15);
+    igCheckbox("Use Sound", &use_sound);
 
     // ROM type selection
     igSameLine(0, 15);
@@ -144,6 +142,7 @@ void render_main_menu()
                     igTableSetColumnIndex(1);
                     if (igButton(SDL_GetScancodeName(kb[i]), (ImVec2){100,0})) {
                         kb[i] = record_key();
+                        save_config_json(kb, KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
                     }
                 }
                 igEndTable();

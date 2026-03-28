@@ -2,12 +2,13 @@
 #include "gui/menu.h"
 #include <SDL_audio.h>
 
+#define SOUND_CLOCK_DIVIDER 16
 
 psg_t psg;
 SDL_AudioDeviceID device_id;
 void init_psg()
 {
-    psg.volume[0] = 0x0;
+    psg.volume[0] = 0xF;
     psg.tone[0] = 0xFF;
     psg.volume[1] = 0xF;
     psg.tone[1] = 0;
@@ -16,18 +17,17 @@ void init_psg()
     psg.volume[3] = 0xF;
     psg.noise = 0;
 
-
-    psg.noise_lfsr = 0x8000; // lsf initial state
-    psg.noise_counter = 0x10; // initial noise counter
-
     for (int i = 0; i < 4; i++)
     {
         psg.output[i] = 0;
         psg.counter[i] = 0;
     }
 
+    psg.noise_lfsr = 0x8000; // lsf initial state
+    psg.counter[3] = 0x10; // initial noise counter
+
     SDL_AudioSpec spec = {0};
-    spec.freq = 3579540/16;
+    spec.freq = CYCLES_PER_SECOND/SOUND_CLOCK_DIVIDER;
     spec.format = AUDIO_S16SYS;
     spec.channels = 1;
     spec.samples = 1024;
@@ -81,9 +81,11 @@ static void clock_noise_lfsr()
     byte type = (psg.noise >> 2) & 0x1;
     word feedback;
 
+    // white noise
     if (type) {
         // xor tap at bits 0 and 3
         feedback = (psg.noise_lfsr & 0x0001) ^ ((psg.noise_lfsr >> 3) & 0x0001);
+    // periodic noise
     } else {
         // tap only bit 0
         feedback = psg.noise_lfsr & 0x0001;
@@ -99,13 +101,19 @@ void psg_output()
 {
     word output = 0;
 
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
         if (psg.output[i]) {
             output += 0xF - psg.volume[i];  // output is inverted, 0 volume is max output and 0xF is silence
         } else {
             output -= 0xF - psg.volume[i];
         }
     }
+
+    // noise channel
+    if (psg.output[3]) {
+        output += (0xF - psg.volume[3]) * 2;
+    }
+
     output *= 0x1000 / 0x3F; // scale output to 16 bits
     // make sound
     SDL_QueueAudio(device_id, &output, sizeof(output));
@@ -116,7 +124,8 @@ void generate_sound()
     if (!use_sound) return;
     static byte divider = 0;
 
-    if (++divider == 16) {
+    // sound runs on a clock that's divided by 16
+    if (++divider == SOUND_CLOCK_DIVIDER) {
         divider = 0;
 
         // sound channels
@@ -129,12 +138,13 @@ void generate_sound()
             }
         }
 
-
         // noise channel
-        byte nf = psg.noise & 0x03;
+        byte nf = psg.noise & 0x03; // noise frequency bits
         if (nf == 3)
         {
+            // noise frequency tied to tone channel 2
             static byte prev_ch2 = 0;
+            // detect channel 2 output flip
             if (psg.output[2] == 0 && prev_ch2 == 1) clock_noise_lfsr();
             prev_ch2 = psg.output[2];
         }
@@ -143,12 +153,12 @@ void generate_sound()
             // fixed divider
             word dividers[3] = { 0x10, 0x20, 0x40 };
 
-            if (psg.noise_counter == 0)
+            if (psg.counter[3] == 0)
             {
                 clock_noise_lfsr();
-                psg.noise_counter = dividers[nf];
+                psg.counter[3] = dividers[nf];
             }
-            psg.noise_counter--;
+            psg.counter[3]--;
         }
 
         // produce sound output

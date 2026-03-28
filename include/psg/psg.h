@@ -3,22 +3,21 @@
 
 #include "types.h"
 
+#define CYCLES_PER_SECOND 3579540
 
 typedef struct
 {
-    byte latch_channel : 2;
     bool latch_volume;
+    byte latch_channel : 2;
+
+    byte noise : 4;
+    word noise_lfsr;
 
     byte volume[4];
     word tone[3];
-    byte noise : 4;
 
     word counter[4];
     bool output[4];
-
-    word noise_lfsr;
-    word noise_counter;
-
 } psg_t;
 
 

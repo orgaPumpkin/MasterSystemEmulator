@@ -20,7 +20,7 @@ byte handle_mi()
     return 13;  // MI takes 2 additional cycles
 }
 
-int handle_interrupts(bool MI_interrupt, int prevPC)
+int handle_interrupts(bool MI_interrupt)
 {
     int cycles = 0;
     // NMI has priority over MI
@@ -37,6 +37,7 @@ int handle_interrupts(bool MI_interrupt, int prevPC)
                 if (*last_opcode == 0xED || *last_opcode == 0xDD || *last_opcode == 0xFD) cpu.PC++;
                 cpu.PC++;
             }
+            // handle interrupt
             cycles += handle_mi();
         }
         clear_vdp_interrupt();

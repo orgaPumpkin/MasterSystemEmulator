@@ -6,11 +6,10 @@
 #define WIDTH 256
 #define HEIGHT 192
 
-#define WIDTH 256
-#define HEIGHT 192
+#define VDP_REGISTER_COUNT 11
 
 typedef struct vdp_t {
-    byte registers[11];         // the 11 VDP registers
+    byte registers[VDP_REGISTER_COUNT]; // the 11 VDP registers
     word v_counter;             // vertical (line) counter
     byte h_counter;             // horizontal counter
     byte line_int_counter;      // line interrupt counter
@@ -34,14 +33,9 @@ extern vdp_t vdp;
 extern video_data_t video_data[HEIGHT][WIDTH];
 
 
-
-
 void init_vdp();
 
 bool run_vdp();
 
-bool gen_vdp_interrupt();
-
 void clear_vdp_interrupt();
-void line_constructor();
 #endif //MASTERSYSTEMEMULATOR_VDP_H
