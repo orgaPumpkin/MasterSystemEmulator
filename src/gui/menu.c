@@ -73,9 +73,6 @@ void render_main_menu()
     igCheckbox("Use BIOS", &use_bios);
 
     igSameLine(0, 15);
-    igCheckbox("Use Sound", &use_sound);
-
-    igSameLine(0, 15);
     char button_label[100] = "Select BIOS: ";
     if (bios_path) {
         strncat(button_label, strrchr(bios_path, '\\') ? strrchr(bios_path, '\\')+1 : bios_path, sizeof(button_label)-1);
@@ -102,6 +99,10 @@ void render_main_menu()
         chdir(cwd);
     }
     igEndDisabled();
+
+    // enable sound
+    igSameLine(0, 15);
+    igCheckbox("Use Sound", &use_sound);
 
     // ROM type selection
     igSameLine(0, 15);
