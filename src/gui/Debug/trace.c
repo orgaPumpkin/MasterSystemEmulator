@@ -3,7 +3,7 @@
 #include "cpu/handlers.h"
 #include "cpu/cpu.h"
 
-bool is_stopped = true;
+bool is_stopped = false;
 bool step_over = false;
 int breakpoint_addr = -1;
 bool follow_pc = true;

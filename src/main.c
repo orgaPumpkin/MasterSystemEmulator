@@ -61,7 +61,7 @@ int main()
         return 0;
     }
     init_video();
-    init_psg();
+    init_psg(true);
 
     if (ROM_type == items[0]) {
         init_mem(bios_path, rom_path, NULL);

@@ -21,7 +21,7 @@ typedef struct
 } psg_t;
 
 
-void init_psg();
+void init_psg(bool open_audio_device);
 void send_psg_command(byte command);
 
 void generate_sound();

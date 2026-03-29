@@ -6,7 +6,7 @@
 
 psg_t psg;
 SDL_AudioDeviceID device_id;
-void init_psg()
+void init_psg(bool open_audio_device)
 {
     psg.volume[0] = 0xF;
     psg.tone[0] = 0xFF;
@@ -26,14 +26,16 @@ void init_psg()
     psg.noise_lfsr = 0x8000; // lsf initial state
     psg.counter[3] = 0x10; // initial noise counter
 
-    SDL_AudioSpec spec = {0};
-    spec.freq = CYCLES_PER_SECOND/SOUND_CLOCK_DIVIDER;
-    spec.format = AUDIO_S16SYS;
-    spec.channels = 1;
-    spec.samples = 1024;
-    device_id = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
+    if (open_audio_device) {
+        SDL_AudioSpec spec = {0};
+        spec.freq = CYCLES_PER_SECOND/SOUND_CLOCK_DIVIDER;
+        spec.format = AUDIO_S16SYS;
+        spec.channels = 1;
+        spec.samples = 1024;
+        device_id = SDL_OpenAudioDevice(NULL, 0, &spec, NULL, 0);
 
-    SDL_PauseAudioDevice(device_id, 0); // start audio
+        SDL_PauseAudioDevice(device_id, 0); // start audio
+    }
 }
 
 void latch_command(byte command)

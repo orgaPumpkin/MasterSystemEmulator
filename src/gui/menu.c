@@ -100,10 +100,6 @@ void render_main_menu()
     }
     igEndDisabled();
 
-    // enable sound
-    igSameLine(0, 15);
-    igCheckbox("Use Sound", &use_sound);
-
     // ROM type selection
     igSameLine(0, 15);
     igText("ROM Type: ");
@@ -150,6 +146,14 @@ void render_main_menu()
         }
         igEnd();
     }
+
+    igCheckbox("Start Paused", &is_stopped);
+
+    // enable sound
+    igSameLine(0, 15);
+    igCheckbox("Enable Sound", &use_sound);
+
+
 
     igSeparator();
     igDummy((ImVec2){0, 25.0f});

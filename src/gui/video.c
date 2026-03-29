@@ -4,6 +4,7 @@
 #include "cpu/flags.h"
 #include "gui/keyboard.h"
 #include "ports/ports.h"
+#include "psg/psg.h"
 
 #define WIDTH 256
 #define HEIGHT 192
@@ -100,6 +101,7 @@ void yield_video()
                 init_cpu();
                 init_vdp();
                 init_ports();
+                init_psg(false);
                 SDL_RenderClear(sdl_renderer);
                 SDL_RenderPresent(sdl_renderer);
             }
