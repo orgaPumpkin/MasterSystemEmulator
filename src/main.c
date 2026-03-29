@@ -84,9 +84,9 @@ int main()
 
         // delay for a set time per frame
         if (vdp.v_counter == SCAN_LINES_PER_FRAME-1) {
-            yield_gui();    // render frame and GUI
+            yield_gui();    // render GUI
             delay_frame(&st);
-            st += MS_PER_FRAME; //
+            st += MS_PER_FRAME;
         }
 
         // Emulate one scanline worth of CPU cycles

@@ -104,6 +104,7 @@ void yield_video()
                 init_psg(false);
                 SDL_RenderClear(sdl_renderer);
                 SDL_RenderPresent(sdl_renderer);
+                step_over = true;
             }
         }
     }
