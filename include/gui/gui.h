@@ -7,13 +7,15 @@
 #include <stdio.h>
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
+
+#include "types.h"
 #ifdef _MSC_VER
 #include <windows.h>
 #endif
 #include <GL/gl.h>
-#include <GL/glu.h>
 
 #ifdef _WIN32
+#include <GL/glu.h>
 #include <windows.h>        // SetProcessDPIAware()
 #endif
 
