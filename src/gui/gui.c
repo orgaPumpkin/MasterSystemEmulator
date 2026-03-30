@@ -127,6 +127,7 @@ void yield_gui()
 
         // render
         igRender();
+        igEndFrame();
         SDL_GL_MakeCurrent(window, gl_context);
         glViewport(0, 0, (int)ioptr->DisplaySize.x, (int)ioptr->DisplaySize.y);
         glClearColor(clearColor.x, clearColor.y, clearColor.z, clearColor.w);
