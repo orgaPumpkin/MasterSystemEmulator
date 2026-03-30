@@ -91,7 +91,6 @@ int main()
 
         // Emulate one scanline worth of CPU cycles
         while (cycles < CYCLES_PER_SCAN_LINE) {
-            step_over = false;  // reset the step over flag when running the instruction
             int this_cycles = run_cpu();
             cycles += this_cycles;
             // generate sound each cycle

@@ -127,6 +127,11 @@ void refresh_screen()
 
     uint32_t* dst = (uint32_t*)format;
 
+    if (!dst)    {
+        SDL_UnlockTexture(screen_texture);
+        return;
+    }
+
     for (int y = 0; y < HEIGHT; y++)
     {
         for (int x = 0; x < WIDTH; x++)

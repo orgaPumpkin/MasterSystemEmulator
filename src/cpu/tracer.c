@@ -56,4 +56,5 @@ void trace_instruction(const char* format, ...)
         yield_gui();
         refresh_screen();
     }
+    step_over = false;
 }
