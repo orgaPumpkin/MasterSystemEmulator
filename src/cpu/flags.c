@@ -47,3 +47,22 @@ void update_overflow_sub(byte old_val, byte new_val, byte operand)
 {
     update_flag(FLAG_PV, (old_val ^ operand) & (old_val ^ new_val) & 0x80);
 }
+
+void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc)
+{
+    // Carry flag
+    update_flag(FLAG_C, rotated_out_bit);
+
+    update_pos_flags(result);
+    // N and H always reset
+    clear_flag(FLAG_N);
+    clear_flag(FLAG_H);
+
+    // for rotation of registers, also set/unst sign, zero and parity flags
+    if (!is_acc)
+    {
+        update_sign(result);
+        update_zero(result);
+        update_parity(result);
+    }
+}

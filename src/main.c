@@ -2,7 +2,6 @@
 #include <sys/time.h>
 #include "cpu/cpu.h"
 #include "ports/ports.h"
-#include "cpu/decoders.h"
 #include "gui/gui.h"
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
@@ -63,6 +62,7 @@ int main()
     init_video();
     init_psg(true);
 
+    // if the ROM is a card
     if (ROM_type == items[0]) {
         init_mem(bios_path, rom_path, NULL);
         get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
