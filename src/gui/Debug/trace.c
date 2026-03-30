@@ -1,9 +1,9 @@
 #include "gui/debug/trace.h"
 #include "gui/gui.h"
-#include "cpu/handlers.h"
 #include "cpu/cpu.h"
+#include "cpu/tracer.h"
 
-bool is_stopped = true;
+bool is_stopped = false;
 bool step_over = false;
 int breakpoint_addr = -1;
 bool follow_pc = true;
@@ -16,12 +16,18 @@ ImVec4 get_operand_color(const char* operand)
     return get_color_vector(255, 200, 100, 255);
 }
 
-void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_current)
+void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_current, bool is_break)
 {
 
     if (is_current)
     {
         igTextColored(get_color_vector(255, 255, 0, 255), "-> 0x%04X: %s", pc, instruction);
+        return;
+    }
+
+    if (is_break)
+    {
+        igTextColored(get_color_vector(255, 0, 0, 255), "   0x%04X: %s", pc, instruction);
         return;
     }
 
@@ -113,8 +119,11 @@ void render_trace()
         int addr = (int)strtol(addr_input, NULL, 16);
         breakpoint_addr = addr;
     }
+
     igSameLine(0, -1);
+    igBeginDisabled(breakpoint_addr == -1);
     if (igButton("Remove", (ImVec2){0,0})) breakpoint_addr = -1;
+    igEndDisabled();
     
     igCheckbox("Follow PC", &follow_pc);
     // JIT Disassembly view
@@ -133,10 +142,12 @@ void render_trace()
         // highlight current instruction
         if (current_entry != NULL && index == current_entry->buffer_index)
         {
-            draw_colored_instruction(instruction->PC, instruction->instruction, true);
+            draw_colored_instruction(instruction->PC, instruction->instruction, true, false);
             if (follow_pc) igSetScrollHereY(0.5f);
+        } else if (breakpoint_addr != -1 && instruction->PC == breakpoint_addr) {
+            draw_colored_instruction(instruction->PC, instruction->instruction, false, true);
         }
-        else draw_colored_instruction(instruction->PC, instruction->instruction, false);
+        else draw_colored_instruction(instruction->PC, instruction->instruction, false, false);
     }
 
     igEndChild();

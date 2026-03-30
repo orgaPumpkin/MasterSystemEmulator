@@ -27,13 +27,11 @@ void ADC_B(byte* dst, byte* src);
 void ADC_W(word* dst, word* src);
 
 void SUB_B(byte* dst, byte* src);
-void SUB_W(word* dst, word* src);
 
 void SBC_B(byte* dst, byte* src);
 void SBC_W(word* dst, word* src);
 
 void AND_B(byte* src);
-void AND_W(word* dst, word* src);
 
 void XOR_B(byte* src);
 void OR_B(byte* src);
@@ -42,5 +40,4 @@ void CP_B(byte* src);
 void EX_W(word* mem_1, word* mem_2);
 void EX_B(byte* mem_1, byte* mem_2);
 
-void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc);
 #endif //MASTERSYSTEMEMULATOR_HELPERS_H

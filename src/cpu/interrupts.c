@@ -31,11 +31,12 @@ int handle_interrupts(bool MI_interrupt)
     } else if (MI_interrupt && !cpu.MI_delayed) {
         // if the maskable interrupt flip-flop is set, handle the interrupt
         if (cpu.IFF & 1) {
-            // if the instruction is a block instruction (or HALT), the interrupt should return to the next instruction
+            // if the instruction is a block instruction (or HALT)
             if (prevPC == cpu.PC) {
-                // if the instruction is a prefixed block instruction
-                if (*last_opcode == 0xED || *last_opcode == 0xDD || *last_opcode == 0xFD) cpu.PC++;
+                // make sure the interrupt return's to the next instruction
                 cpu.PC++;
+                // if the instruction is a prefixed block instruction, skip the prefix byte too
+                if (*last_opcode == 0xED || *last_opcode == 0xDD || *last_opcode == 0xFD) cpu.PC++;
             }
             // handle interrupt
             cycles += handle_mi();

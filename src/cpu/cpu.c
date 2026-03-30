@@ -42,8 +42,8 @@ int run_cpu()
     if (last_opcode == NULL)
     {
         printf("Attempted to run disabled memory at PC: %04X\n", cpu.PC);
-        cleanup_gui();
-        exit(EXIT_FAILURE);
+        cpu.PC = 0;
+        return 0;
     }
 
     cpu.PC++;

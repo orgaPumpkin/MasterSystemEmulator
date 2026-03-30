@@ -4,6 +4,7 @@
 #include "cpu/flags.h"
 #include "gui/keyboard.h"
 #include "ports/ports.h"
+#include "psg/psg.h"
 
 #define WIDTH 256
 #define HEIGHT 192
@@ -100,8 +101,10 @@ void yield_video()
                 init_cpu();
                 init_vdp();
                 init_ports();
+                init_psg(false);
                 SDL_RenderClear(sdl_renderer);
                 SDL_RenderPresent(sdl_renderer);
+                step_over = true;
             }
         }
     }
@@ -123,6 +126,11 @@ void refresh_screen()
     SDL_LockTexture(screen_texture, NULL, &format, &access);
 
     uint32_t* dst = (uint32_t*)format;
+
+    if (!dst)    {
+        SDL_UnlockTexture(screen_texture);
+        return;
+    }
 
     for (int y = 0; y < HEIGHT; y++)
     {

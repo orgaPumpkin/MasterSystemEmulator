@@ -2,7 +2,6 @@
 #include <sys/time.h>
 #include "cpu/cpu.h"
 #include "ports/ports.h"
-#include "cpu/decoders.h"
 #include "gui/gui.h"
 #include "vdp/vdp.h"
 #include "cpu/interrupts.h"
@@ -61,8 +60,9 @@ int main()
         return 0;
     }
     init_video();
-    init_psg();
+    init_psg(true);
 
+    // if the ROM is a card
     if (ROM_type == items[0]) {
         init_mem(bios_path, rom_path, NULL);
         get_ports()->memory_enables = 0b11001011; // Enable I/O, RAM and card
@@ -84,14 +84,13 @@ int main()
 
         // delay for a set time per frame
         if (vdp.v_counter == SCAN_LINES_PER_FRAME-1) {
-            yield_gui();    // render frame and GUI
+            yield_gui();    // render GUI
             delay_frame(&st);
-            st += MS_PER_FRAME; //
+            st += MS_PER_FRAME;
         }
 
         // Emulate one scanline worth of CPU cycles
         while (cycles < CYCLES_PER_SCAN_LINE) {
-            step_over = false;  // reset the step over flag when running the instruction
             int this_cycles = run_cpu();
             cycles += this_cycles;
             // generate sound each cycle
