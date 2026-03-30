@@ -100,10 +100,6 @@ void render_main_menu()
     }
     igEndDisabled();
 
-    // enable sound
-    igSameLine(0, 15);
-    igCheckbox("Use Sound", &use_sound);
-
     // ROM type selection
     igSameLine(0, 15);
     igText("ROM Type: ");
@@ -140,10 +136,12 @@ void render_main_menu()
                     igTableSetColumnIndex(0);
                     igText(key_names[i]);
                     igTableSetColumnIndex(1);
+                    igPushID_Int(i);
                     if (igButton(SDL_GetScancodeName(kb[i]), (ImVec2){100,0})) {
                         kb[i] = record_key();
                         save_config_json(kb, KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
                     }
+                    igPopID();
                 }
                 igEndTable();
             }
@@ -151,16 +149,26 @@ void render_main_menu()
         igEnd();
     }
 
+    igCheckbox("Start Paused", &is_stopped);
+
+    // enable sound
+    igSameLine(0, 15);
+    igCheckbox("Enable Sound", &use_sound);
+
+
+
     igSeparator();
     igDummy((ImVec2){0, 25.0f});
 
     for (int i = 0; i < library_count; i++)
     {
+        igPushID_Int(i);
         if (igButton(roms_library[i].name, (ImVec2){100, 100}))
         {
             main_menu = false;
             rom_path = roms_library[i].path;
         }
+        igPopID();
 
         // calculate overflow games
         if (i < library_count - 1)

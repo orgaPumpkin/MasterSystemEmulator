@@ -149,7 +149,6 @@ void SUB_B(byte* dst, byte* src)
     update_flag(FLAG_C, old < *src);
     *dst = result;
 }
-void SUB_W(word* dst, word* src) {}
 
 void SBC_B(byte* dst, byte* src)
 {
@@ -198,7 +197,6 @@ void AND_B(byte* src)
     clear_flag(FLAG_N); // not subtract
     set_flag(FLAG_H); // half carry
 }
-void AND_W(word* dst, word* src) {}
 
 void XOR_B(byte* src)
 {
@@ -248,22 +246,4 @@ void EX_B(byte* mem_1, byte* mem_2)
     byte temp = *mem_1;
     *mem_1 = *mem_2;
     *mem_2 = temp;
-}
-void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc)
-{
-    // Carry flag
-    update_flag(FLAG_C, rotated_out_bit);
-
-    update_pos_flags(result);
-    // N and H always reset
-    clear_flag(FLAG_N);
-    clear_flag(FLAG_H);
-
-    // for rotation of registers, also set/unst sign, zero and parity flags
-    if (!is_acc)
-    {
-        update_sign(result);
-        update_zero(result);
-        update_parity(result);
-    }
 }

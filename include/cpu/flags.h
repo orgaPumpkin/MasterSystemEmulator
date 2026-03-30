@@ -22,5 +22,6 @@ void update_zero(word value);
 void update_sign(byte value);
 void update_overflow_add(byte old_val, byte new_val, byte operand);
 void update_overflow_sub(byte old_val, byte new_val, byte operand);
+void update_flags_rotate(byte result, byte rotated_out_bit, int is_acc);
 
 #endif //MASTERSYSTEMEMULATOR_FLAGS_H
