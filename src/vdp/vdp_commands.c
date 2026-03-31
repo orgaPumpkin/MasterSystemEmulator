@@ -53,7 +53,7 @@ void get_vdp_data(byte* port)
 {
     if (vdp.mode == 0) {
         *port = vram.data[vdp.addr];
-        vdp.addr = (++vdp.addr) % VRAM_SIZE; // wrap around address if exceeding VRAM size
     }
+    vdp.addr = (++vdp.addr) % VRAM_SIZE; // wrap around address if exceeding VRAM size
     // fprintf(stdout,"PC: 0x%04X, read data: 0x%02X from VRAM at addr: 0x%04X\n", cpu.PC, *port, vdp.addr);
 }
