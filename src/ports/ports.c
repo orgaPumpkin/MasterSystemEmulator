@@ -30,7 +30,8 @@ byte read_port(byte port)
         }
     } else if (port <= 0x7F) {
         if (port % 2 == 0) {
-            ports.v_counter = vdp.v_counter;
+            // v_counter gets adjusted by 0x39 when it exceeds 0xF2
+            ports.v_counter = (vdp.v_counter > 0xF2 ? vdp.v_counter - 0x39 : vdp.v_counter) & 0x00FF;
             res = ports.v_counter;
         } else {
             ports.h_counter = vdp.h_counter;

@@ -4,7 +4,7 @@
 #include "types.h"
 
 #define PAGE_SIZE 0x4000
-#define BANK_COUNT 32
+#define BANK_COUNT 256
 
 typedef struct {
     byte rom[PAGE_SIZE/2];      // 8K OS ROM
