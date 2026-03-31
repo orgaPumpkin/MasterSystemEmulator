@@ -1,0 +1,48 @@
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+#ifndef MASTERSYSTEMEMULATOR_CPU_H
+#define MASTERSYSTEMEMULATOR_CPU_H
+
+#include "types.h"
+#include "tables.h"
+
+typedef struct cpu_t
+{
+    // 8-bit registers and their 16-bit combinations
+    union{struct{byte C, B;}; word BC;};
+    union{struct{byte E, D;}; word DE;};
+    union{struct{byte L, H;}; word HL;};
+    union{struct{byte F, A;}; word AF;};
+
+    // Shadow 8-bit registers and their 16-bit combinations
+    union{struct{byte _C, _B;}; word _BC;};
+    union{struct{byte _E, _D;}; word _DE;};
+    union{struct{byte _L, _H;}; word _HL;};
+    union{struct{byte _F, _A;}; word _AF;};
+
+    // Lower and Higher bytes of the index registers and their 16-bit combinations
+    union {struct {byte IXL, IXH;}; word IX;};
+    union {struct {byte IYL, IYH;}; word IY;};
+
+    // 16-bit registers
+    word SP, PC;
+
+    // Memory Refresh and Interrupt Vector 8-bit registers
+    byte R, I;
+
+    // interrupts:
+    byte IFF; // Interrupt Flip-Flop (IFF1 - bit 0 and IFF2 - bit 1), to check if set use (cpu.IFF & 1) or (cpu.IFF & 2)
+    byte IM; // Interrupt Mode (Only support mode 1)
+
+    bool MI_delayed; // whether the maskable interrupt is disabled for one instruction
+} cpu_t;
+
+extern cpu_t cpu;
+
+void init_cpu();
+
+int run_cpu();
+
+extern const byte* last_opcode;
+extern int prevPC;
+
+#endif //MASTERSYSTEMEMULATOR_CPU_H
