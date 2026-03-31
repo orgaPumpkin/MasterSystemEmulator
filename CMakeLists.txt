@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.27.8)
 project(MasterSystemEmulator C CXX)
 set(CMAKE_C_STANDARD 11)
-
+file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
 # Paths
 set(CIMGUI_DIR ${CMAKE_SOURCE_DIR}/libraries/cimgui)
 set(CIMGUI_IMGUI_DIR ${CIMGUI_DIR}/imgui)
