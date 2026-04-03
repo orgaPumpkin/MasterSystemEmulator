@@ -48,6 +48,7 @@ int run_cpu()
 
     cpu.PC++;
     cpu.R++;
+    opcode_bytes=1;
     // decode and run instruction
     return decode(*last_opcode);
 }
