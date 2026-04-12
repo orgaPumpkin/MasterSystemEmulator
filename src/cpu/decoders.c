@@ -58,6 +58,7 @@ byte ED_z3(decoded_opcode_t* ED_decoded);
 byte ED_z5(decoded_opcode_t* ED_decoded);
 byte ED_z7(decoded_opcode_t* ED_decoded);
 
+int opcode_bytes = 0;
 
 decoded_opcode_t split_opcode(byte opcode)
 {
@@ -436,7 +437,8 @@ byte CB_prefix()
     // Handle CB prefixed opcodes
     decoded_opcode_t CB_decoded = split_opcode(*get_mem_read(cpu.PC));
     cpu.PC++;
-    if (table_state == DEFAULT) cpu.R++;    // R is incremented up to 2 time each instruction
+    opcode_bytes++;
+    if (table_state == DEFAULT) cpu.R++;    // R is incremented up to 2 times each instruction
     // Get the register or memory location to operate on (depending on table_state)
     byte* reg = table_state == DEFAULT ? (byte*) TABLE_R_READ(CB_decoded.z) : table_r_indirect_read();
     byte* copy_reg_res = (byte*) TABLE_R_WRITE(CB_decoded.z);
@@ -465,6 +467,7 @@ byte ED_prefix()
     decoded_opcode_t ED_decoded = split_opcode(*get_mem_read(cpu.PC));
     cpu.PC++;
     cpu.R++;
+    opcode_bytes++;
     if (ED_decoded.x  == 0 || ED_decoded.x == 3) return 1; // undefined opcodes
 
     // x = 1
@@ -557,13 +560,15 @@ byte _D_prefix(bool is_ix)
     byte opcode = *get_mem_read(cpu.PC);
     cpu.PC++;
     cpu.R++;
+    opcode_bytes++;
     byte cycles;
     // Handle DD, ED or FD prefixed opcodes (NONI)
     if (opcode == 0xDD || opcode == 0xED || opcode == 0xFD) return NONI();
     // if the opcode uses (HL), or is CB, read the displacement byte
     if (uses_mem_hl(opcode) || opcode == 0xCB)
     {
-        d = *get_mem_read(cpu.PC);
+        // read the displacement byte
+        d = (int8_t)*get_mem_read(cpu.PC);
         cpu.PC++;
         // change the table state to IX_D or IY_D
         table_state = is_ix ? IX_D : IY_D;
