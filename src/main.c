@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <sys/time.h>
 #include "cpu/cpu.h"
+#include "cpu/decoders.h"
 #include "ports/ports.h"
 #include "gui/gui.h"
 #include "vdp/vdp.h"
@@ -12,7 +13,7 @@
 #define FRAME_RATE 50
 #define SCAN_LINES_PER_FRAME 313
 #define SCAN_LINES_PER_SECOND (SCAN_LINES_PER_FRAME * FRAME_RATE)
-#define CYCLES_PER_SCAN_LINE (CYCLES_PER_SECOND / SCAN_LINES_PER_SECOND)
+#define CYCLES_PER_SCAN_LINE (int)((CYCLES_PER_SECOND / (float)SCAN_LINES_PER_SECOND)+0.5) // round to nearest integer
 #define MS_PER_FRAME (1000.0 / FRAME_RATE)
 
 #undef main
@@ -92,6 +93,9 @@ int main()
         // Emulate one scanline worth of CPU cycles
         while (cycles < CYCLES_PER_SCAN_LINE) {
             int this_cycles = run_cpu();
+            // fetch/execute overlapping
+            this_cycles -= opcode_bytes*4;
+            if (this_cycles < opcode_bytes*4) this_cycles = opcode_bytes*4;
             cycles += this_cycles;
             // generate sound each cycle
             for (int i = 0; i < this_cycles; i++) {
