@@ -1,3 +1,6 @@
 .idea
 cmake-build-debug
-roms/*.sms
+roms
+!roms/roms.md
+trace.log
+imgui.ini

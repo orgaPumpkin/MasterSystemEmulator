@@ -1,17 +1,18 @@
 #ifndef MASTERSYSTEMEMULATOR_MEMORY_H
 #define MASTERSYSTEMEMULATOR_MEMORY_H
 
-#include "../../include/types.h"
+#include "types.h"
 
-struct memory {
-    byte rom[0x2000];       // 8K OS ROM
-    byte ram[0x2000];       // 8K RAM
-    byte card[0x8000];      // 32K card
-    byte cartridge[0x8000]; // 32K cartridge
-    byte banks[6][0x4000];  // 6 banks of 16K ROM from cartridge
-    byte bank_select;
-    bool changedDFFF;
-}__attribute__((packed));
+#define PAGE_SIZE 0x4000
+#define BANK_COUNT 256
+
+typedef struct {
+    byte rom[PAGE_SIZE/2];      // 8K OS ROM
+    byte card[PAGE_SIZE*2];     // 32K card
+    byte banks[BANK_COUNT][PAGE_SIZE];   // 32 banks of 16K ROM from cartridge
+    byte ram[PAGE_SIZE/2];      // 8K RAM
+    word trash;                 // to return when reading from unmapped memory
+} memory_t;
 
 const byte* const get_mem_read(word addr);
 const word* const get_mem_read_w(word addr);

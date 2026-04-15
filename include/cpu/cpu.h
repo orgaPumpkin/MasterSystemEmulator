@@ -2,7 +2,7 @@
 #ifndef MASTERSYSTEMEMULATOR_CPU_H
 #define MASTERSYSTEMEMULATOR_CPU_H
 
-#include "../types.h"
+#include "types.h"
 #include "tables.h"
 
 typedef struct cpu_t
@@ -25,10 +25,24 @@ typedef struct cpu_t
 
     // 16-bit registers
     word SP, PC;
+
+    // Memory Refresh and Interrupt Vector 8-bit registers
+    byte R, I;
+
+    // interrupts:
+    byte IFF; // Interrupt Flip-Flop (IFF1 - bit 0 and IFF2 - bit 1), to check if set use (cpu.IFF & 1) or (cpu.IFF & 2)
+    byte IM; // Interrupt Mode (Only support mode 1)
+
+    bool MI_delayed; // whether the maskable interrupt is disabled for one instruction
 } cpu_t;
 
 extern cpu_t cpu;
 
+void init_cpu();
 
+int run_cpu();
+
+extern const byte* last_opcode;
+extern int prevPC;
 
 #endif //MASTERSYSTEMEMULATOR_CPU_H

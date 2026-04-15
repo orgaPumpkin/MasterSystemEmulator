@@ -1,7 +1,7 @@
 #ifndef MASTERSYSTEMEMULATOR_PORTS_H
 #define MASTERSYSTEMEMULATOR_PORTS_H
 
-#include "../types.h"
+#include "types.h"
 
 // 3E: Memory Enables
 // 3F: Joystick port control
@@ -12,9 +12,9 @@
 // DC: Joystick port
 // DD: Joystick port
 
-struct ports
+typedef struct
 {
-    byte memory_enables;
+    byte memory_enables;    // 7:expansion slot, 6:cartridge, 5:card, 4:ram, 3:internal rom, 2: joysticks
     byte io_control;
     byte psg;
     byte v_counter;
@@ -22,15 +22,15 @@ struct ports
     byte vdp_data;
     byte vdp_status;
     byte vdp_command;
-};
+} ports_t;
+
+void init_ports();
 
 byte read_port(byte port);
 void write_port(byte port, byte value);
 
-void write_vdp_status(byte value);
-void write_v_counter(byte value);
-void write_h_counter(byte value);
+void set_vdp_status_bit(byte pos);
 
-struct ports* get_ports();
+ports_t* get_ports();
 
 #endif //MASTERSYSTEMEMULATOR_PORTS_H
