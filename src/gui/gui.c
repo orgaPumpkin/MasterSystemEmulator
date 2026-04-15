@@ -11,6 +11,8 @@ SDL_GLContext gl_context = NULL;
 ImGuiIO* ioptr = NULL;
 bool main_menu = true;
 
+// input: RGBA byte components
+// output: returns n cimgui color with normalized float channels
 ImVec4 get_color_vector(byte R, byte G, byte B, byte A)
 {
     return (ImVec4) {
@@ -52,6 +54,7 @@ void init_opengl()
     SDL_GetCurrentDisplayMode(0, &current);
 }
 
+// output: initializes the main GUI window with cimgui
 void init_gui()
 {
 #ifdef _WIN32
@@ -101,6 +104,7 @@ void init_gui()
     sdl_running = 1;
 }
 
+// output: polls GUI events and renders one UI frame
 void yield_gui()
 {
     // show video
@@ -150,6 +154,7 @@ void yield_gui()
 }
 
 
+// output: releases GUI resources
 void cleanup_gui()
 {
     cleanup_video();

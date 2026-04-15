@@ -1,6 +1,7 @@
 #include "config_handler.h"
 #include "gui/keyboard.h"
 
+// output: returns the config path for the current system
 static char* get_config_path()
 {
     static char path[512];
@@ -29,7 +30,9 @@ static char* get_config_path()
 }
 
 
-void save_config_json(SDL_Scancode* keybinds, int keybinds_count, library_item_t* roms_library, int library_count, bool use_bios, char* bios_path)
+// input: keybinds, library items, and their counts to save to the config
+// output: writes the config JSON
+void save_config_json(SDL_Scancode* keybinds, int keybinds_count, library_item_t* roms_library, int library_count)
 {
     cJSON* root = cJSON_CreateObject(); // root json object
 
@@ -66,7 +69,9 @@ void save_config_json(SDL_Scancode* keybinds, int keybinds_count, library_item_t
     free(json_string);
 }
 
-void load_config_json(SDL_Scancode* keybinds, int keybinds_count, library_item_t* roms_library, int* library_count, bool* use_bios, char** bios_path)
+// input: buffers for the keybinds and library and pointers to their counts
+// output: loads the config JSON to the provided structures
+void load_config_json(SDL_Scancode* keybinds, int keybinds_count, library_item_t* roms_library, int* library_count)
 {
     // open config.json from appdata
     FILE* file = fopen(get_config_path(), "r");

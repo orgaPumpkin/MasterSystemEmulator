@@ -3,6 +3,7 @@
 #include "sfd.h"
 #include "string.h"
 #include "gui/keyboard.h"
+#include "config_handler.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -22,6 +23,7 @@ const char* items[] = { "Card", "Cartridge"};
 const char* ROM_type = "Cartridge";
 static bool show_keybinds_window = false;
 
+// output: returns the next SDL scancode pressed by the user
 SDL_Scancode record_key()
 {
     SDL_Event event;
@@ -38,10 +40,10 @@ SDL_Scancode record_key()
 library_item_t roms_library[MAX_LIB_CAPACITY];
 int library_count = 0;
 
-#include "config_handler.h"
+// output: renders and updates the main menu
 void render_main_menu()
 {
-    load_config_json(get_keybinds(), KEY_RESET + 1, roms_library, &library_count, &use_bios, &bios_path);
+    load_config_json(get_keybinds(), KEY_RESET + 1, roms_library, &library_count);
     ImGuiViewport* viewport = igGetMainViewport();
     igSetNextWindowPos(viewport->Pos, ImGuiCond_Always, (ImVec2){0, 0});
     igSetNextWindowSize(viewport->Size, ImGuiCond_Always);
@@ -63,7 +65,7 @@ void render_main_menu()
             roms_library[library_count].path = rom_path;
             roms_library[library_count].name = strrchr(rom_path, '\\') ? strrchr(rom_path, '\\')+1 : rom_path;
             library_count = (library_count + 1) % MAX_LIB_CAPACITY;
-            save_config_json(get_keybinds(), KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
+            save_config_json(get_keybinds(), KEY_RESET + 1, roms_library, library_count);
         }
         chdir(cwd);
     }
@@ -139,7 +141,7 @@ void render_main_menu()
                     igPushID_Int(i);
                     if (igButton(SDL_GetScancodeName(kb[i]), (ImVec2){100,0})) {
                         kb[i] = record_key();
-                        save_config_json(kb, KEY_RESET + 1, roms_library, library_count, use_bios, bios_path);
+                        save_config_json(kb, KEY_RESET + 1, roms_library, library_count);
                     }
                     igPopID();
                 }
@@ -184,6 +186,7 @@ void render_main_menu()
     igEnd();
 }
 
+// output: frees dynamically allocated menu strings
 void menu_cleanup()
 {
     for (int i = 0; i < library_count; i++)
