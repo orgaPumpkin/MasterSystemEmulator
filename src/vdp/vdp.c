@@ -12,6 +12,7 @@
 vdp_t vdp;
 
 video_data_t video_data[HEIGHT][WIDTH];
+// output: initializes VDP registers and state
 void init_vdp()
 {
     // Initialize VDP registers to power-on values
@@ -33,6 +34,8 @@ void init_vdp()
 }
 
 
+// input: screen coordinates, color byte, and priority flag
+// output: writes one pixel to the video buffer
 void render_tile(int y, int x, int color, int priority)
 {
     video_data[y][x].RR = color & 3;
@@ -41,6 +44,7 @@ void render_tile(int y, int x, int color, int priority)
     video_data[y][x].priority = priority;
 }
 
+// output: renders the current scanline's background tiles to the video buffer
 void construct_background_tiles()
 {
     int h_scroll_lock = (vdp.registers[0] & (1 << 6)) != 0;
@@ -58,16 +62,15 @@ void construct_background_tiles()
     {
         for (int px = 0; px < 8; px++)
         {
-            // 0000 0000 0000 FF FF :8p
             int screen_x = (tile_x * 8) + px;
 
             // apply horizontal scroll (if not locked)
             if (!(h_scroll_lock && vdp.v_counter <16))
                 screen_x = (screen_x + h_scroll) % 256; // horizontal scroll wraps every 256 pixels
 
-            // lock vertical scroll if enabled and past 192 pixels (24 - 31 tiles)
+            // lock vertical scroll if enabled and past 192 pixels (tiles 24 - 31)
             int v = scrolled_v;
-            if (v_scroll_lock && screen_x >= VISIBLE_SCREEN_HEIGHT)
+            if (v_scroll_lock && screen_x >= 192)
                 v = unscrolled_v;
 
             int tile_y = v / 8; // each tile is 8 pixels high
@@ -108,13 +111,15 @@ void construct_background_tiles()
     }
 }
 
-byte get_sprite_pixel(sprite_t sprite, int x_in_sprite, int row_inside_sprite)
+// input: a sprite, x offset and y offset in the sprite
+// output: a 4 bit pixel color index from the sprite pattern
+byte get_sprite_pixel(sprite_t sprite, int x_in_sprite, int y_in_sprite)
 {
-    pattern_t pat = get_sprite_pattern(sprite.pattern_index);
+    pattern_t pattern = get_sprite_pattern(sprite.pattern_index);
     int pixel = 0;
     int bit = 7 - x_in_sprite;
 
-    byte* line = pat.data[row_inside_sprite];
+    byte* line = pattern.data[y_in_sprite];
 
     for (int byte_in_row = 0; byte_in_row < 4; byte_in_row++) {
         pixel |= ((line[byte_in_row] >> bit) & 1) << byte_in_row;
@@ -124,6 +129,7 @@ byte get_sprite_pixel(sprite_t sprite, int x_in_sprite, int row_inside_sprite)
 }
 
 
+// output: renders visible scanline sprites and updates collision/overflow flags
 void construct_sprites()
 {
     int sprite_counter = 0;
@@ -184,6 +190,7 @@ void construct_sprites()
     }
 }
 
+// output: builds one scanline of background and sprite pixels
 void line_constructor()
 {
     if (vdp.v_counter < 0 || vdp.v_counter >= HEIGHT) return;
@@ -208,6 +215,7 @@ void line_constructor()
 }
 
 
+// output: whether there is a new interrupt from the VDP
 bool gen_vdp_interrupt()
 {
     bool new_interrupt = 0;
@@ -239,13 +247,14 @@ bool gen_vdp_interrupt()
     return new_interrupt;
 }
 
+// output: clears pending VDP interrupt request
 void clear_vdp_interrupt()
 {
     vdp.pending_interrupt = 0;
 }
 
 
-// return: is there an interrupt waiting
+// output: constructs one scanline and updates the VDP state, returns whether there is a pending interrupt
 bool run_vdp()
 {
     line_constructor();

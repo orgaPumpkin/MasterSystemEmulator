@@ -1,8 +1,9 @@
-#include <stdio.h>
 #include "vdp/vdp_commands.h"
 #include "vdp/vdp.h"
 #include "vdp/vram.h"
 
+// input: byte written to the VDP command port
+// output: updates command latch, mode, address or VDP register
 void send_vdp_command(byte command)
 {
     if (vdp.received_first_byte)
@@ -15,14 +16,6 @@ void send_vdp_command(byte command)
         if (vdp.mode == 2 && (command & 0x0F) < VDP_REGISTER_COUNT) {
             // write value to register
             vdp.registers[command & 0x0F] = vdp.first_command;
-        //     fprintf(stdout,"PC: 0x%04X, wrote 0x%02X to VDP register %X\n", cpu.PC,
-        //             vdp.first_command, command & 0x0F);
-        // } else {
-        //     fprintf(stdout,"PC: 0x%04X, mode: %s, addr: 0x%04X\n", cpu.PC,
-        //         vdp.mode == 0 ? "VRAM read" :
-        //         vdp.mode == 1 ? "VRAM write" :
-        //         vdp.mode == 2 ? "Register write" : "CRAM write",
-        //         vdp.addr);
         }
         // other commands just set mode and address
         vdp.received_first_byte = false;
@@ -33,6 +26,8 @@ void send_vdp_command(byte command)
     }
 }
 
+// input: byte written to the VDP data port
+// output: writes data to VRAM/CRAM and increments VDP address
 void send_vdp_data(byte data)
 {
     // command is reset when data sent
@@ -42,18 +37,15 @@ void send_vdp_data(byte data)
     if (vdp.mode != 3) vram.data[vdp.addr] = data;
     else vram.cram[vdp.addr & 0x1F] = data;
 
-    // if (data != 0)  // avoid flooding the log with zero writes
-    //     fprintf(stdout,"PC: 0x%04X, wrote data: 0x%02X to %s at addr: 0x%04X\n", cpu.PC, data,
-    //             vdp.mode != 3 ? "VRAM" : "CRAM", vdp.mode != 3 ? vdp.addr : vdp.addr & 0x1F);
-
     vdp.addr = (++vdp.addr) % VRAM_SIZE; // wrap around address if exceeding VRAM size
 }
 
+// input: the port to write the VDP data byte to
+// output: reads data from if mode is 0 and increments VDP address
 void get_vdp_data(byte* port)
 {
     if (vdp.mode == 0) {
         *port = vram.data[vdp.addr];
     }
     vdp.addr = (++vdp.addr) % VRAM_SIZE; // wrap around address if exceeding VRAM size
-    // fprintf(stdout,"PC: 0x%04X, read data: 0x%02X from VRAM at addr: 0x%04X\n", cpu.PC, *port, vdp.addr);
 }

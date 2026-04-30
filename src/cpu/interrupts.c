@@ -4,6 +4,7 @@
 #include "gui/keyboard.h"
 #include "vdp/vdp.h"
 
+// output: handles a non maskable interrupt and returns cycles taken
 byte handle_nmi()
 {
     cpu.IFF = cpu.IFF & 0xFE;   // reset interrupt flip-flop 1
@@ -12,6 +13,7 @@ byte handle_nmi()
     return 11;
 }
 
+// output: handles a maskable interrupt and returns cycles taken
 byte handle_mi()
 {
     cpu.IFF = 0;  // clear both interrupt flip-flops
@@ -20,6 +22,8 @@ byte handle_mi()
     return 13;  // MI takes 2 additional cycles
 }
 
+// input: whether a maskable interrupt request is pending
+// output: handles all interrupts and returns extra cycles taken
 int handle_interrupts(bool MI_interrupt)
 {
     int cycles = 0;

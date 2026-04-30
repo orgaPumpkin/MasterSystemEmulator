@@ -37,10 +37,8 @@ pattern_t get_pattern(word index);
 pattern_t get_sprite_pattern(byte index);
 byte get_color(byte index, bool palette);
 
-extern vram_t vram;
-
-// for debug purposes only!
-vram_t* get_vram();
 void init_vdp_test();
+
+extern vram_t vram;
 
 #endif //MASTERSYSTEMEMULATOR_VRAM_H

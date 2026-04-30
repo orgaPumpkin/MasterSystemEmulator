@@ -21,11 +21,9 @@
 #endif
 
 void save_config_json(SDL_Scancode* keybinds, int keybinds_count,
-                      library_item_t* roms_library, int library_count,
-                      bool use_bios, char* bios_path);
+                      library_item_t* roms_library, int library_count);
 
 void load_config_json(SDL_Scancode* keybinds, int keybinds_count,
-                      library_item_t* roms_library, int* library_count,
-                      bool* use_bios, char** bios_path);
+                      library_item_t* roms_library, int* library_count);
 
 #endif //MASTERSYSTEMEMULATOR_CONFIG_HANDLER_H

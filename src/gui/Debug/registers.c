@@ -13,6 +13,7 @@
     igTextColored(value_color, value_format, value); \
     igEndChild();
 
+// output: renders the CPU registers and flags debug window
 void render_cpu_regs()
 {
     igSetNextWindowSize((ImVec2){215, 325}, ImGuiCond_Once);
@@ -76,6 +77,7 @@ void render_cpu_regs()
     igEnd();
 }
 
+// output: renders the VDP register debug window
 void render_vdp_regs()
 {
     igSetNextWindowSize((ImVec2){130, 470}, ImGuiCond_Once);
