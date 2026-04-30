@@ -10,11 +10,14 @@
 
 ports_t ports;
 
+// output: initializes default values for the ports
 void init_ports()
 {
     ports.vdp_status = 0x1F;
 }
 
+// input: port address byte
+// output: the byte value read from the selected port
 byte read_port(byte port)
 {
     // default return value
@@ -58,6 +61,8 @@ byte read_port(byte port)
     return res;
 }
 
+// input: port address byte and value byte to write
+// output: writes the value to the selected port
 void write_port(byte port, byte value)
 {
     if (port <= 0x3F) {
@@ -85,10 +90,12 @@ void write_port(byte port, byte value)
 
 // ports that only the vdp can write to, and are read only to the cpu
 
-// set bit at pos to 1, the port is cleared automatically after read
+// input: status bit index to set
+// output: sets the bit at the index, the port is cleared automatically after read
 void set_vdp_status_bit(byte pos){ ports.vdp_status = ports.vdp_status | 1 << pos; }
 
 // Function for debugging/internal purposes only!
+// output: returns a pointer to the ports structure
 ports_t* get_ports()
 {
     return &ports;

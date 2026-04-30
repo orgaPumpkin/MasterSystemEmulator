@@ -35,11 +35,13 @@ SDL_Scancode kb[] = {
     SDL_SCANCODE_ESCAPE     // KEY_HARD_RESET
 };
 
+// output: the keybinds table
 SDL_Scancode* get_keybinds()
 {
     return kb;
 }
 
+// output: controller bits for IO port A
 byte get_io_a()
 {
     const byte* keyboard = SDL_GetKeyboardState(NULL);
@@ -56,6 +58,7 @@ byte get_io_a()
 
     return ~res;    // inputs are active low
 }
+// output: returns active-low controller bits for IO port B
 byte get_io_b()
 {
     const byte* keyboard = SDL_GetKeyboardState(NULL);
@@ -73,6 +76,7 @@ byte get_io_b()
 }
 
 
+// output: returns true on reset key rising edge
 bool reset_interrupt()
 {
     static bool lastState = false;

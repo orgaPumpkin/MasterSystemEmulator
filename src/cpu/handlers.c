@@ -12,6 +12,8 @@
 #define RP_LO(reg) ((byte*)(reg))
 #define RP_HI(reg) ((byte*)(reg) + 1)
 
+// input: condition index from decoded opcode
+// output: returns the appropriate string for that condition
 char* str_cc(byte index)
 {
     switch (index)
@@ -28,6 +30,8 @@ char* str_cc(byte index)
     }
 }
 
+// input: cycle amount for different registers and the register used by the operation (pointer)
+// output: returns the correct cycle count
 byte get_reg_cycles(byte default_cycles, byte hl_cycles, byte ixiy_d_cycles, byte ixiy_l_h_cycles, const byte* reg)
 {
     if (reg == TABLE_R_READ(2)) return hl_cycles;
@@ -36,12 +40,16 @@ byte get_reg_cycles(byte default_cycles, byte hl_cycles, byte ixiy_d_cycles, byt
     return default_cycles;
 }
 
+// input: default and IX/IY cycle counts and the register pair used by the operation (pointer)
+// output: returns the correct cycle count
 byte get_rp_cycles(byte default_cycles, byte ixiy_cycles, const word* reg)
 {
     if (table_state == IX_D || table_state == IY_D) return ixiy_cycles;
     return default_cycles;
 }
 
+// input: register pair pointer
+// output: returns the appropriate string for that register pair
 char* rp_to_str(const word* reg)
 {
     if (reg == &cpu.AF) return "AF";
@@ -60,6 +68,8 @@ char* rp_to_str(const word* reg)
     return 0;
 }
 
+// input: register or indirect memory pointer
+// output: returns the appropriate string for that register or memory location
 char* r_to_str(const byte* reg)
 {
     if (reg == &cpu.A) return "A";
@@ -87,6 +97,7 @@ char* r_to_str(const byte* reg)
     return "(HL)";
 }
 
+// all handlers return the number of cycles taken by the instruction
 // ALU_r handlers
 byte ADD_A(byte* reg)
 {
@@ -363,6 +374,7 @@ byte LD_R_N(byte* r, byte n)
     return get_reg_cycles(7, 10, 19, 11, r);
 }
 
+// Load from special registers (I and R), effects flags differently
 byte LD_R_Special(byte *reg_1, byte *reg_2)
 {
     trace_instruction("LD %s, %s\n", r_to_str(reg_1), r_to_str(reg_2));
@@ -524,6 +536,7 @@ byte LD_RP_RP(word* reg_1, word* reg_2)
     LD_W(reg_1, reg_2);
     return get_rp_cycles(6, 10, reg_2);
 }
+
 byte HALT()
 {
     trace_instruction("HALT\n");
@@ -753,6 +766,7 @@ byte RETN()
 {
     trace_instruction("RETN\n");
     cpu.PC = stack_pop_w();
+    // restore IFF1 from IFF2
     cpu.IFF = (cpu.IFF & 2) ? (cpu.IFF | 1) : (cpu.IFF & ~1); // IFF1 = IFF2
     return 14;
 }

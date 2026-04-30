@@ -18,6 +18,7 @@
 
 #undef main
 
+// output: returns the current time in milliseconds
 long double currentMillis()
 {
     struct timeval tp;
@@ -26,15 +27,20 @@ long double currentMillis()
     return tp.tv_sec * 1000 + tp.tv_usec / 1000.0;
 }
 
+// input: pointer to the frame start time
+// output: waits until one frame duration has elapsed
 void delay_frame(long double* st)
 {
     long double elapsed = currentMillis() - *st;
     if (elapsed > MS_PER_FRAME) {
+        // program is running behind
         if (elapsed - MS_PER_FRAME > 100)
+            // if it's more than 100ms behind, reset the timer to avoid long delays
             *st = currentMillis() - MS_PER_FRAME;
     }
     else
     {
+        // accurate delay loop
         while (elapsed < MS_PER_FRAME)
         {
             elapsed = currentMillis() - *st;
@@ -42,8 +48,9 @@ void delay_frame(long double* st)
     }
 }
 
-
-int main()
+// output: initializes the emulator's CPU, memory, video and GUI resources, and handles the main menu loop
+// returns whether initialization was successful
+int setup()
 {
     // Initialize tables and memory
     init_cpu();
@@ -52,14 +59,17 @@ int main()
     init_gui();
     init_ports();
 
+    // main menu loop
     while (main_menu && sdl_running) {
         yield_gui();
     }
 
+    // if the user closed the window while in the main menu
     if (!sdl_running) {
         cleanup_gui();
         return 0;
     }
+
     init_video();
     init_psg(true);
 
@@ -73,11 +83,20 @@ int main()
     }
     if (use_bios) get_ports()->memory_enables = 0b11100011; // Enable I/O, RAM and BIOS
 
+    return 1;
+}
 
+// output: main program loop, runs the GUI and emulation
+int main()
+{
+    // initialize emulator and show main menu
+    if (!setup()) return 0;
     printf("Started!\n");
+
 
     long double st = currentMillis();   // frame's start time
     int cycles = 0; // number of cycles executed in the current scanline
+    // main emulation loop
     while (sdl_running) {
         // Run VDP (draw a scanline) and handle interrupts
         bool MI_interrupt = run_vdp();
@@ -105,6 +124,7 @@ int main()
         // reset cycle counter (allow spillover to the next frame of extra cycles)
         cycles -= CYCLES_PER_SCAN_LINE;
     }
+
     cleanup_gui();
     return 0;
 }

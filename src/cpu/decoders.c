@@ -60,6 +60,8 @@ byte ED_z7(decoded_opcode_t* ED_decoded);
 
 int opcode_bytes = 0;
 
+// input: raw opcode byte
+// output: returns opcode fields split into x/y/z/p/q
 decoded_opcode_t split_opcode(byte opcode)
 {
     decoded_opcode_t decoded;
@@ -71,6 +73,8 @@ decoded_opcode_t split_opcode(byte opcode)
     return decoded;
 }
 
+// input: opcode byte to execute
+// output: dispatches decoded instruction and returns cycle count
 byte decode(byte opcode)
 {
     decoded_opcode_t split = split_opcode(opcode);
@@ -545,6 +549,8 @@ byte ED_z7(decoded_opcode_t* ED_decoded)
 }
 
 
+// input: opcode byte
+// output: returns whether the opcode uses (HL) memory access
 bool uses_mem_hl(byte opcode)
 {
     // Return true if the opcode uses (HL) memory access
@@ -555,6 +561,8 @@ bool uses_mem_hl(byte opcode)
             (opcode >= 0x34 && opcode <= 0x36));
 }
 
+// input: true for DD (IX) prefix, false for FD (IY) prefix
+// output: decodes and executes IX/IY prefixed opcode variant
 byte _D_prefix(bool is_ix)
 {
     byte opcode = *get_mem_read(cpu.PC);

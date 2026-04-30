@@ -20,9 +20,11 @@
 
 memory_t mem;
 
+// input: memory address word
+// output: the mapped byte pointer for that address
 byte* const get_mem(word addr)
 {
-    // memory enables are inverted (0-enabled, 1-disabled)
+    // memory enables are active low (0-enabled, 1-disabled)
     const byte mem_enables = get_ports()->memory_enables;
 
     byte* bank = mem.ram + BANK_SELECT-2;
@@ -64,11 +66,15 @@ byte* const get_mem(word addr)
     return get_mem(cpu.PC - 1);
 }
 
+// input: memory address word
+// output: a byte pointer for the mapped address
 const byte* const get_mem_read(word addr)
 {
     return get_mem(addr);
 }
 
+// input: memory address word
+// output: a word pointer for the mapped address
 const word* const get_mem_read_w(word addr)
 {
     if (addr == 0x7FFF || addr == 0xBFFF)
@@ -76,6 +82,8 @@ const word* const get_mem_read_w(word addr)
     return (word* const)get_mem_read(addr);
 }
 
+// input: memory address word
+// output: a byte pointer for the mapped address only if it's writable
 byte* const get_mem_write(word addr)
 {
     if (addr < PAGE_2_END) {
@@ -86,12 +94,16 @@ byte* const get_mem_write(word addr)
 }
 
 
+// input: 16-bit memory address
+// output: a word pointer for the mapped address only if it's writable
 word* const get_mem_write_w(word addr)
 {
     return (word* const)get_mem_write(addr);
 }
 
 
+// input: optional BIOS, card, and cartridge file paths
+// output: initializes memory banks and loads ROM data
 void init_mem(const char* rom_path, const char* card_path, const char* cart_path)
 {
     // initialize bank selects

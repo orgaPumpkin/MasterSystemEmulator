@@ -14,6 +14,7 @@ bli_handler table_bli[4][4];
 table_state_t table_state = DEFAULT;
 int8_t d = 0;
 
+// output: initializes register pointers and opcode lookup tables
 void init_tables()
 {
     // 8-bit registers (entry 6 is for memory at address HL)
@@ -112,6 +113,8 @@ void init_tables()
 }
 
 
+// input: condition index
+// output: returns the current condition value
 bool table_cc_get(int index)
 {
     byte cc_mask = table_cc_mask[index];
@@ -119,6 +122,7 @@ bool table_cc_get(int index)
     return set == index % 2;    // Odd indexes check for set, even indexes for not set
 }
 
+// output: returns memory read pointer for (HL), (IX+d) or (IY+d) according to the current table state
 byte* table_r_indirect_read()
 {
     switch (table_state)
@@ -134,6 +138,7 @@ byte* table_r_indirect_read()
     }
 }
 
+// output: returns memory write pointer for (HL), (IX+d) or (IY+d)
 byte* table_r_indirect_write()
 {
     switch (table_state)
@@ -149,6 +154,8 @@ byte* table_r_indirect_write()
     }
 }
 
+// input: true to map HL tables to IX, false to map to IY
+// output: remaps HL entries in register tables
 void remap_tables_hl(bool is_ix)
 {
     if (is_ix)
@@ -166,6 +173,7 @@ void remap_tables_hl(bool is_ix)
     table_rp2[2] = &cpu.IY;
 }
 
+// output: restores remapped table entries back to HL
 void restore_tables()
 {
     table_r[4] = &cpu.H;
