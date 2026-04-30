@@ -6,6 +6,7 @@
 #include "gui/gui.h"
 cpu_t cpu;
 
+// output: resets CPU registers, flags, and interrupt state
 void init_cpu()
 {
     cpu.AF = 0x40;
@@ -29,6 +30,7 @@ void init_cpu()
 
 const byte* last_opcode = NULL;
 int prevPC = 0xFFFF;
+// output: fetches, decodes, executes one opcode and returns cycle count
 int run_cpu()
 {
     // stop on breakpoint

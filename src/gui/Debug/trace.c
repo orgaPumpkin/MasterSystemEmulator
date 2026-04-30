@@ -8,6 +8,8 @@ bool step_over = false;
 int breakpoint_addr = -1;
 bool follow_pc = true;
 
+// input: operand text from the disassembly
+// output: returns the color to be used to draw that operand
 ImVec4 get_operand_color(const char* operand)
 {
     if (isalpha(operand[0])) return get_color_vector(100, 200, 255, 255);
@@ -16,6 +18,8 @@ ImVec4 get_operand_color(const char* operand)
     return get_color_vector(255, 200, 100, 255);
 }
 
+// input: instruction address and text and current/breakpoint flags
+// output: draws one instruction row in the trace window
 void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_current, bool is_break)
 {
 
@@ -86,6 +90,7 @@ void draw_colored_instruction(uint16_t pc, const char* instruction, bool is_curr
     }
 }
 
+// output: renders and updates the disassembly debug window
 void render_trace()
 {
     igSetNextWindowSize((ImVec2){300, 450}, ImGuiCond_Once);
@@ -139,10 +144,12 @@ void render_trace()
     {
         int index = (start_index + i) % MAX_INSTRUCTIONS;
         trace_instruction_t* instruction = &trace_buffer.lines[index];
-        // highlight current instruction
+
+        // highlight current instruction and breakpoint instruction in different colors
         if (current_entry != NULL && index == current_entry->buffer_index)
         {
             draw_colored_instruction(instruction->PC, instruction->instruction, true, false);
+            // if follow pc is enabled, scroll to the current instruction
             if (follow_pc) igSetScrollHereY(0.5f);
         } else if (breakpoint_addr != -1 && instruction->PC == breakpoint_addr) {
             draw_colored_instruction(instruction->PC, instruction->instruction, false, true);

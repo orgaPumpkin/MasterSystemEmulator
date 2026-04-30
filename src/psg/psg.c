@@ -6,6 +6,8 @@
 
 psg_t psg;
 SDL_AudioDeviceID device_id;
+// input: whether to open and start SDL audio output
+// output: initializes PSG registers and audio device
 void init_psg(bool open_audio_device)
 {
     psg.volume[0] = 0xF;
@@ -38,6 +40,8 @@ void init_psg(bool open_audio_device)
     }
 }
 
+// input: PSG latch command byte
+// output: updates channel latch state and low register bits
 void latch_command(byte command)
 {
     psg.latch_channel = (command >> 5) & 0x3;   // get channel from bits 5 and 6
@@ -56,6 +60,8 @@ void latch_command(byte command)
     }
 }
 
+// input: PSG data command byte
+// output: updates latched channel's register data
 void data_command(byte command)
 {
     if (psg.latch_volume) {
@@ -71,6 +77,8 @@ void data_command(byte command)
     }
 }
 
+// input: raw PSG command byte
+// output: handles the command
 void send_psg_command(byte command)
 {
     if (command & 0x80) latch_command(command);
@@ -78,6 +86,7 @@ void send_psg_command(byte command)
 }
 
 
+// output: advances the noise LFSR and updates noise channel output bit
 static void clock_noise_lfsr()
 {
     byte type = (psg.noise >> 2) & 0x1;
@@ -99,6 +108,7 @@ static void clock_noise_lfsr()
 
 
 
+// output: mixes PSG channel outputs and queues one audio sample
 void psg_output()
 {
     word output = 0;
@@ -121,6 +131,7 @@ void psg_output()
     SDL_QueueAudio(device_id, &output, sizeof(output));
 }
 
+// output: advances PSG clocks and produces sound
 void generate_sound()
 {
     if (!use_sound) return;
