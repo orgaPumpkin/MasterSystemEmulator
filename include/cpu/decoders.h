@@ -13,6 +13,6 @@ decoded_opcode_t split_opcode(byte opcode);
 
 byte decode(byte opcode);
 
-
+extern int opcode_bytes;
 
 #endif //MASTERSYSTEMEMULATOR_DECODERS_H
