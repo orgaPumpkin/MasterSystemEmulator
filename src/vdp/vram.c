@@ -7,17 +7,9 @@
 
 vram_t vram;
 
+// output: loads VRAM/CRAM test images from local files (useful video debugging and development)
 void init_vdp_test()
 {
-    // vram.cram[1] = 0b00001111;
-    // vram.data[0x3801] = 0;
-    // vram.data[0x3800] = 1;
-    // vram.data[0x3801 + 32 * 2] = 0;
-    // vram.data[0x3800 + 32 * 2] = 1;
-    // for (int i = 0; i < 32; i++) {
-    //     vram.data[i+32] = 0x11;
-    // }
-
     FILE* vram_file = fopen("../vram.bin", "rb");
     if (vram_file == NULL ||
         fread(vram.data, 1, VRAM_SIZE, vram_file) != VRAM_SIZE)
@@ -35,6 +27,8 @@ void init_vdp_test()
 
 }
 
+// input: tile coordinates
+// output: decoded tile attributes of the tile
 tile_t get_tile(byte h, byte v) {
     // 32 horizontal tiles, 24 visible vertical tiles + 4 offscreen
     if (h >= 32 || v >= 28) {
@@ -59,6 +53,8 @@ tile_t get_tile(byte h, byte v) {
     return tile;
 }
 
+// input: sprite table index
+// output: decoded sprite attributes
 sprite_t get_sprite(byte index)
 {
     // up to 64 sprites
@@ -78,6 +74,8 @@ sprite_t get_sprite(byte index)
     return sprite;
 }
 
+// input: pattern index
+// output: 32 bytes of pattern data
 pattern_t get_pattern(word index)
 {
     // addr must be inside VRAM
@@ -91,19 +89,19 @@ pattern_t get_pattern(word index)
     return pattern;
 }
 
+// input: partial pattern index
+// output: 32 bytes of pattern data, with the 9th bit of the index coming from R6 bit 3
 pattern_t get_sprite_pattern(byte index)
 {
     word pattern_index = (word)index | (vdp.registers[6] & 0b100) << 6; // bit 3 of R6 is the 9th bit of pattern index
     return get_pattern(pattern_index);
 }
 
+// input: color index and palette select bit
+// output: returns CRAM color byte from the selected palette entry
 byte get_color(byte index, bool palette)
 {
     index = (index & 0x0F) | ((int)palette) << 4; // select palette by setting bit 4
     return vram.cram[index];
 }
 
-vram_t* get_vram()
-{
-    return &vram;
-}

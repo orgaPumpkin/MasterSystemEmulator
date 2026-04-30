@@ -8,6 +8,8 @@
 
 trace_buffer_t trace_buffer = {0};
 pc_lookup_t *pc_map = NULL;
+// input: instruction format string and its arguments
+// output: records/updates one trace line and handles stopping
 void trace_instruction(const char* format, ...)
 {
     va_list args;

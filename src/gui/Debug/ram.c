@@ -10,6 +10,7 @@ static int last_addr = -1;
 static char addr_search_input[9] = "";
 static bool locate_addr = false;
 static int addr_to_locate = 0;
+// output: renders searchable memory dump and address navigation UI
 void render_ram_dump()
 {
     igSetNextWindowSize((ImVec2){750, 230}, ImGuiCond_Once);

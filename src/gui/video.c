@@ -15,6 +15,7 @@ SDL_Renderer* sdl_renderer = NULL;
 SDL_Texture* screen_texture = NULL;
 float main_scale = 3.0f;
 
+// output: initializes the video window, renderer and frame texture
 void init_video()
 {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) return;
@@ -56,6 +57,7 @@ void init_video()
     SDL_RenderSetLogicalSize(sdl_renderer, WIDTH, HEIGHT);
 }
 
+// output: handles SDL events for the video output
 void yield_video()
 {
     if (!sdl_running) return;
@@ -79,6 +81,7 @@ void yield_video()
         if (event.type == SDL_QUIT || (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)) sdl_running = 0;
         else if (event.type == SDL_KEYDOWN)
         {
+            // handle fullscreen toggle
             SDL_Scancode* kb = get_keybinds();
             if (event.key.keysym.sym == SDLK_F11)
             {
@@ -88,6 +91,7 @@ void yield_video()
                 if (full_screen) SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
                 else SDL_SetWindowFullscreen(sdl_window, 0);
             }
+            // handle hard reset
             else if (event.key.keysym.scancode == kb[KEY_HARD_RESET])
             {
                 if (ROM_type == items[0]) {
@@ -110,6 +114,7 @@ void yield_video()
     }
 }
 
+// output: closes video renderer and window resources
 void cleanup_video()
 {
     if (!sdl_running) return;
@@ -118,6 +123,7 @@ void cleanup_video()
     SDL_Quit();
 }
 
+// output: converts video_data into pixels and renders it
 void refresh_screen()
 {
     void* format = NULL;
@@ -153,6 +159,7 @@ void refresh_screen()
 }
 
 
+// output: draws and presents the current VDP scanline
 void refresh_line()
 {
     if (vdp.v_counter > HEIGHT) return;
